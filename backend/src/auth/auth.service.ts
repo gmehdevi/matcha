@@ -1,4 +1,3 @@
-// backend/src/auth/auth.service.ts
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { pool } from '../db';
 import * as bcrypt from 'bcrypt';
