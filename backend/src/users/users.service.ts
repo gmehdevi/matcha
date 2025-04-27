@@ -33,25 +33,6 @@ export class UsersService {
         HttpStatus.INTERNAL_SERVER_ERROR,
       );
     }
-     
-    const exists = await pool.query('SELECT id FROM auth_users WHERE email = $1', [email]);
-    if (exists.rows.length) {
-      throw new HttpException('Email already exists', HttpStatus.BAD_REQUEST);
-    }
-    const hashed = await bcrypt.hash(password, 10);
-    const authRes = await pool.query(
-      `INSERT INTO auth_users (email, password, session_token)
-       VALUES ($1, $2, $3) RETURNING id`,
-      [email, hashed, uuidv4()],
-    );
-    const authUserId = authRes.rows[0].id;
-
-    const userRes = await pool.query(
-      `INSERT INTO users (auth_user_id, first_name, last_name)
-       VALUES ($1, $2, $3) RETURNING *`,
-      [authUserId, firstName, lastName],
-    );
-    return userRes.rows[0];
   }
 
   async findOne(userId: number) {
