@@ -13,7 +13,7 @@ docker compose up -d
 
 If you want to wipe and restart everything.
 ```
-docker copmose rm -s -f 
+docker compose rm -s -f 
 # -s to stop containers
 # -f to remove generated volumes
 ```

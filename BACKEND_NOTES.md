@@ -1,11 +1,5 @@
 # Backend
 
-## Docker commands
-
-```
-docker compose up
-```
-
 ## pgAdmin:
 1. Visit http://localhost:5050
 2. Login 
