@@ -13,9 +13,9 @@ services:
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
-      - ./db-init:/docker-entrypoint-initdb.d 
+      - ./db-init:/docker-entrypoint-initdb.d
     networks:
-      - app-network # Define a network
+      - app-network
 
   backend:
     build: ./backend

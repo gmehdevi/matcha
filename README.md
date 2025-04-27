@@ -17,3 +17,8 @@ docker copmose rm -s -f
 # -s to stop containers
 # -f to remove generated volumes
 ```
+
+Remove generated env files.
+```
+./gen_env.sh clean
+```
