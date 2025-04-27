@@ -8,12 +8,14 @@ services:
     ports:
       - "5432:5432"
     environment:
-      POSTGRES_USER: matcha_user
-      POSTGRES_PASSWORD: matcha_pass
-      POSTGRES_DB: matcha_db
+      POSTGRES_USER: ${POSTGRES_SUPERUSER}
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./db-init:/docker-entrypoint-initdb.d 
+    networks:
+      - app-network # Define a network
 
   backend:
     build: ./backend
@@ -22,17 +24,19 @@ services:
     ports:
       - "3000:3000"
     environment:
-      NODE_ENV: development
+      NODE_ENV: ${NODE_ENV:-development}
       DB_HOST: postgres
       DB_PORT: 5432
-      DB_USER: matcha_user
-      DB_PASSWORD: matcha_pass
-      DB_NAME: matcha_db
-      JWT_SECRET: "your_jwt_secret_here"
+      DB_USER: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${POSTGRES_DB}
+      JWT_SECRET: ${JWT_SECRET}
     depends_on:
       - postgres
     volumes:
       - ./backend:/app
+    networks:
+      - app-network
 
   frontend:
     build: ./frontend
@@ -40,12 +44,14 @@ services:
     ports:
       - "5173:5173"
     environment:
-      NODE_ENV: development
-      VITE_API_URL: "http://localhost:3000/api"
+      NODE_ENV: ${NODE_ENV:-development}
+      VITE_API_URL: ${VITE_API_URL}
     depends_on:
       - backend
     volumes:
       - ./frontend:/app
+    networks:
+      - app-network
 
   pgadmin:
     image: dpage/pgadmin4
@@ -54,13 +60,19 @@ services:
     ports:
       - "5050:80"
     environment:
-      PGADMIN_DEFAULT_EMAIL: admin@admin.com
-      PGADMIN_DEFAULT_PASSWORD: admin
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
     depends_on:
       - postgres
     volumes:
       - pgadmin_data:/var/lib/pgadmin
+    networks:
+      - app-network
 
 volumes:
   postgres_data:
   pgadmin_data:
+
+networks:
+  app-network:
+    driver: bridge
