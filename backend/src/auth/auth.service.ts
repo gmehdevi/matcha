@@ -21,16 +21,9 @@ export class AuthService {
     if (!valid) {
       throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
     }
-    // Fetch first name for payload
-    const userRes = await pool.query(
-      'SELECT first_name FROM users WHERE auth_user_id = $1',
-      [authUser.id]
-    );
-    const firstName = userRes.rows[0]?.first_name;
     const payload = {
       sub: authUser.id,
       email: authUser.email,
-      firstName,
     };
     return this.jwtService.sign(payload);
   }

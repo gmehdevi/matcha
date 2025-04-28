@@ -23,17 +23,14 @@ CREATE TABLE users (
 CREATE OR REPLACE FUNCTION is_authenticated()
 RETURNS BOOLEAN AS $$
 DECLARE
-  _email TEXT;
-  _token UUID;
+  _authId INTEGER;
 BEGIN
   -- Retrieve the current session settings, must be set before a query with SET LOCAL
-  _email := current_setting('rls.email', true);
-  _token := (current_setting('rls.session_token', true))::uuid;
+  _authId := current_setting('rls.authId', true);
 
   RETURN EXISTS (
     SELECT 1 FROM auth_users
-    WHERE email = _email
-    AND session_token = _token
+    WHERE id = _authId
   );
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
@@ -45,18 +42,8 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 -- > 1
 CREATE OR REPLACE FUNCTION get_current_auth_user_id()
 RETURNS INTEGER AS $$
-DECLARE
-  _email TEXT;
-  _token UUID;
 BEGIN
-  _email := current_setting('rls.email', true);
-  _token := (current_setting('rls.session_token', true))::uuid;
-
-  RETURN (
-    SELECT id FROM auth_users
-    WHERE email = _email
-    AND session_token = _token
-  ); 
+  RETURN (current_setting('rls.authId', true)); 
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 

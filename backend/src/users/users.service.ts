@@ -12,19 +12,18 @@ export class UsersService {
     const hashedPassword = await bcrypt.hash(password, 10);
     const sessionToken = uuidv4();
     try {
-      await pool.query("BEGIN");
-      await pool.query(`SET LOCAL rls.email = '${email}'`);
-      await pool.query(`SET LOCAL rls.session_token = '${sessionToken}'`);
+      await pool.query("BEGIN"); // IF there is an error before COMMIT, postgress roles everything back.
+      const step = await pool.query(`
+        INSERT INTO auth_users (email, password, session_token)
+        VALUES ($1, $2, $3) RETURNING id`,
+        [email, hashedPassword, sessionToken]);
+      const authId = step.rows[0].id;
+      await pool.query(`SET LOCAL rls.authId = '${authId}'`);
       await pool.query(`
-        WITH inserted_auth_user AS (
-          INSERT INTO auth_users (email, password, session_token)
-          VALUES ($1, $2, $3)
-          RETURNING id
-        )
         INSERT INTO users (auth_user_id, first_name, last_name)
-        VALUES ((SELECT id FROM inserted_auth_user), $4, $5);
-        `, [email, hashedPassword, sessionToken, firstName, lastName]);
+        VALUES ($1, $2, $3)`, [authId, firstName, lastName]);
       await pool.query("COMMIT");
+      // TODO could set the JWT token here, so the user is already logged in.
       return { message: 'User created successfully' };
     } catch (error) {
       await pool.query('ROLLBACK');
