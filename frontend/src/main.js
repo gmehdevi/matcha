@@ -1,10 +1,13 @@
-// frontend/src/main.js
+// src/main.js
 import { createApp } from 'vue'
 import App from './App.vue'
-import vuetify from './plugins/vuetify'
 import router from './router'
+import vuetify from './plugins/vuetify'
+
+import { register } from 'swiper/element/bundle'
+register()
 
 createApp(App)
-  .use(vuetify)
   .use(router)
+  .use(vuetify)
   .mount('#app')

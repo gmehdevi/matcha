@@ -6,9 +6,7 @@
           Matcha
         </router-link>
       </v-toolbar-title>
-
-      <v-spacer></v-spacer>
-
+      <v-spacer />
       <v-toolbar-items>
         <v-btn text v-if="!isAuthenticated" :to="{ name: 'Login' }">Login</v-btn>
         <v-btn text v-if="!isAuthenticated" :to="{ name: 'Register' }">Register</v-btn>
@@ -18,9 +16,11 @@
     </v-app-bar>
 
     <v-main>
-      <router-view />
+      <v-container fluid class="fill-height center-content pa-0">
+        <router-view />
+      </v-container>
     </v-main>
-  </v-app>
+  </v-app> 
 </template>
 
 <script setup>
@@ -30,19 +30,15 @@ import axios from 'axios'
 import { authStore } from './store/auth'
 
 const router = useRouter()
-
 const isAuthenticated = computed(() => !!authStore.token)
 
 onMounted(async () => {
-  const token = authStore.token
-  if (!token) return
-
+  if (!authStore.token) return
   try {
-    await axios.get(
-      `${import.meta.env.VITE_API_URL}/auth/me`,
-      { headers: { Authorization: `Bearer ${token}` } }
-    )
-  } catch (err) {
+    await axios.get(`${import.meta.env.VITE_API_URL}/auth/me`, {
+      headers: { Authorization: `Bearer ${authStore.token}` },
+    })
+  } catch {
     authStore.removeToken()
     router.replace({ name: 'Home' })
   }
@@ -55,6 +51,18 @@ function logout() {
 </script>
 
 <style scoped>
+.fill-height {
+  /* subtract the app-bar height*/
+  height: calc(100vh - 64px);
+}
+.center-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pa-0 {
+  padding: 0 !important;
+}
 .white--text {
   color: white !important;
 }
