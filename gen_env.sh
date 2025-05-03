@@ -56,6 +56,17 @@ GRANT pg_write_all_data TO $DB_USER;
   echo "$INIT_USER_FILE generated successfully"
 }
 
+if [ "$1" == 'restart' ]; then
+    export $(grep -v '^#' $ENV_FILE | xargs)
+    echo "Nuking project and reloading"
+    docker compose rm -s -v -f
+    docker volume rm matcha_postgres_data
+    docker volume rm matcha_pgadmin_data
+    docker network rm matcha_app-network
+    docker compose up -d
+    exit
+fi
+
 if [ "$1" == 'clean' ]; then
   echo "Removing generated files: $ENV_FILE $INIT_USER_FILE"
   rm -f "$ENV_FILE" "$INIT_USER_FILE"

@@ -1,0 +1,41 @@
+import { pool } from "./db";
+import { Injectable, Scope, Inject } from "@nestjs/common";
+import { REQUEST } from "@nestjs/core";
+import { Request } from "express";
+import "../auth/auth-user.types";
+
+@Injectable({ scope: Scope.REQUEST })
+export class DbContext {
+  constructor(@Inject(REQUEST) private readonly request: Request) {}
+
+  /**
+   * Execute a query with the current user's auth_id set for RLS
+   * @param text SQL query text
+   * @param params Query parameters
+   * @returns Query result
+   */
+  async query(text: string, params: any[] = []) {
+    const client = await pool.connect();
+
+    try {
+      await client.query("BEGIN");
+
+      if (this.request.user && this.request.user.authUserId) {
+        await client.query(
+          `SET LOCAL rls.authId = '${this.request.user.authUserId}'`
+        );
+      }
+
+      const result = await client.query(text, params);
+
+      await client.query("COMMIT");
+
+      return result;
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+}
