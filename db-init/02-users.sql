@@ -26,7 +26,7 @@ DECLARE
   _authId INTEGER;
 BEGIN
   -- Retrieve the current session settings, must be set before a query with SET LOCAL
-  _authId := current_setting('rls.authId', true);
+  _authId := nullif(current_setting('rls.authId', true), '')::INTEGER;
 
   RETURN EXISTS (
     SELECT 1 FROM auth_users
@@ -43,7 +43,7 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 CREATE OR REPLACE FUNCTION get_current_auth_user_id()
 RETURNS INTEGER AS $$
 BEGIN
-  RETURN (current_setting('rls.authId', true)); 
+  RETURN (nullif(current_setting('rls.authId', true), '')::INTEGER); 
 END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 

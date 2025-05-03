@@ -14,6 +14,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
 
   async validate(payload: any) {
     // TODO : validation should happen here, or maybe not? https://docs.nestjs.com/recipes/passport#implementing-passport-local 
+    console.log("VALIDATE CALLED", payload.sub, payload.email);
     return { authUserId: payload.sub, email: payload.email };
   }
 }
+ 

@@ -4,7 +4,7 @@ import {
   HttpStatus,
   UnauthorizedException,
 } from "@nestjs/common";
-import { pool } from "../db";
+import { pool } from "../db/db";
 import * as bcrypt from "bcrypt";
 import { JwtService } from "@nestjs/jwt";
 
