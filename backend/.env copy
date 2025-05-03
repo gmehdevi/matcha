@@ -1,7 +1,0 @@
-NODE_ENV=development
-DB_HOST=postgres
-DB_PORT=5432
-DB_USER=matcha_user
-DB_PASSWORD=matcha_pass
-DB_NAME=matcha_db
-JWT_SECRET=secret_here
