@@ -10,7 +10,7 @@ export class UsersService {
   async create(createUserDto: CreateUserDto) {
     const { email, password, firstName, lastName } = createUserDto;
     const hashedPassword = await bcrypt.hash(password, 10);
-    const sessionToken = uuidv4();
+    const sessionToken = uuidv4(); // not used
     try {
       await pool.query("BEGIN"); // IF there is an error before COMMIT, postgress roles everything back.
       const step = await pool.query(`

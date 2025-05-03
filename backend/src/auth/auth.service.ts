@@ -1,57 +1,75 @@
-import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
-import { pool } from '../db';
-import * as bcrypt from 'bcrypt';
-import { JwtService } from '@nestjs/jwt';
+import {
+  Injectable,
+  HttpException,
+  HttpStatus,
+  UnauthorizedException,
+} from "@nestjs/common";
+import { pool } from "../db";
+import * as bcrypt from "bcrypt";
+import { JwtService } from "@nestjs/jwt";
 
 @Injectable()
 export class AuthService {
   constructor(private readonly jwtService: JwtService) {}
 
-  async login(body: any): Promise<string> {
-    const { email, password } = body;
-    const result = await pool.query(
-      'SELECT * FROM auth_users WHERE email = $1',
-      [email]
-    );
-    if (result.rows.length === 0) {
-      throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
+  async validateUser({
+    email,
+    authId,
+    password,
+  }: {
+    email?: string;
+    authId?: number;
+    password: string;
+  }) {
+    const result =
+      email !== undefined
+        ? await pool.query(
+            "SELECT id, password FROM auth_users WHERE email = $1",
+            [email]
+          )
+        : authId !== undefined
+        ? await pool.query(
+            "SELECT id, password FROM auth_users WHERE id = $1",
+            [authId]
+          )
+        : null;
+    if (result == null || result.rowCount == 0) {
+      throw new HttpException("Invalid credentials", HttpStatus.UNAUTHORIZED);
     }
     const authUser = result.rows[0];
     const valid = await bcrypt.compare(password, authUser.password);
     if (!valid) {
-      throw new HttpException('Invalid credentials', HttpStatus.UNAUTHORIZED);
+      throw new HttpException("Invalid credentials", HttpStatus.UNAUTHORIZED);
     }
-    const payload = {
+    return {
       sub: authUser.id,
       email: authUser.email,
     };
+  }
+
+  async login(body: any) {
+    const { email, password } = body;
+    if (!email || !password) {
+      throw new UnauthorizedException();
+    }
+    const payload = await this.validateUser({ email, password });
     return this.jwtService.sign(payload);
   }
 
   async changePassword(
-    userId: number,
+    authId: number,
     oldPassword: string,
     newPassword: string
-  ): Promise<void> {
-    // 1) Fetch the auth_user
-    const result = await pool.query(
-      'SELECT * FROM auth_users WHERE id = $1',
-      [userId]
-    );
-    if (result.rows.length === 0) {
-      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
-    }
-    const authUser = result.rows[0];
-    // 2) Verify old password
-    const valid = await bcrypt.compare(oldPassword, authUser.password);
-    if (!valid) {
+  ) {
+    try {
+      await this.validateUser({ authId, password: oldPassword });
+    } catch (_) {
       throw new HttpException('Old password is incorrect', HttpStatus.BAD_REQUEST);
     }
-    // 3) Hash and update to new password
-    const hashed = await bcrypt.hash(newPassword, 10);
-    await pool.query(
-      'UPDATE auth_users SET password = $1 WHERE id = $2',
-      [hashed, userId]
-    );
+    const hashed = await bcrypt.hash(newPassword, 10); // TODO : salt should come from env not hardcoded
+    await pool.query("UPDATE auth_users SET password = $1 WHERE id = $2", [
+      hashed,
+      authId,
+    ]);
   }
 }

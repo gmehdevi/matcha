@@ -2,7 +2,7 @@
 
 CREATE TABLE auth_users (
   id SERIAL PRIMARY KEY,
-  email VARCHAR(255) UNIQUE NOT NULL,
+  email VARCHAR(255) UNIQUE NOT NULL, -- for UNIQUE postgres makes an index, so lookup is fast
   password VARCHAR(255) NOT NULL,
   session_token UUID
 );
