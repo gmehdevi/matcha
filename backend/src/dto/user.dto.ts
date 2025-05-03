@@ -21,3 +21,6 @@ export class ChangePasswordDto {
   newPassword!: string;
 }
 
+export class BlockDto {
+  status?: string;
+}
