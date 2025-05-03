@@ -41,7 +41,7 @@ export class UsersController {
     return this.usersService.findAll();
   }
 
-  // PUT /api/users/:id
+  // PUT /api/users/me
   @UseGuards(JwtAuthGuard)
   @Put('me')
   updateMe(@Req() req: Request, @Body() dto: UpdateUserDto) {

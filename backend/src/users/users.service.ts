@@ -2,7 +2,6 @@ import { Injectable, HttpException, HttpStatus, PayloadTooLargeException } from 
 import { pool } from '../db/db';
 import { CreateUserDto, UpdateUserDto } from '../dto/user.dto';
 import * as bcrypt from 'bcrypt';
-import { v4 as uuidv4 } from 'uuid';
 import { DatabaseError } from 'pg';
 import { DbContext } from '../db/db-context';
 
@@ -13,13 +12,12 @@ export class UsersService {
   async create(createUserDto: CreateUserDto) {
     const { email, password, firstName, lastName } = createUserDto;
     const hashedPassword = await bcrypt.hash(password, 10);
-    const sessionToken = uuidv4(); // not used
     try {
       await pool.query("BEGIN"); // IF there is an error before COMMIT, postgress roles everything back.
       const step = await pool.query(`
-        INSERT INTO auth_users (email, password, session_token)
-        VALUES ($1, $2, $3) RETURNING id`,
-        [email, hashedPassword, sessionToken]);
+        INSERT INTO auth_users (email, password)
+        VALUES ($1, $2) RETURNING id`,
+        [email, hashedPassword]);
       const authId = step.rows[0].id;
       await pool.query(`SET LOCAL rls.authId = '${authId}'`);
       await pool.query(`
@@ -38,7 +36,7 @@ export class UsersService {
   }
 
   async findOne(authUserId: number) {
-    const res = await pool.query('SELECT * FROM users WHERE auth_user_id == $1', [authUserId]);
+    const res = await this.dbContext.query('SELECT * FROM users WHERE auth_user_id = $1', [authUserId]);
     if (!res.rows.length) {
       throw new HttpException('User not found', HttpStatus.NOT_FOUND);
     }
