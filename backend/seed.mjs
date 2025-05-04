@@ -1,8 +1,6 @@
 import { Client } from "pg";
 import { faker } from "@faker-js/faker";
 
-import * as bcrypt from "bcrypt";
-
 console.log("⚠️Must be run from backend container, use ./make.sh seed");
 
 console.log("host:", process.env.DB_HOST);
@@ -27,7 +25,7 @@ async function seed() {
     const genders = ["male", "female", "other"];
 
     for (let i = 0; i < 10; i++) {
-      const password = bcrypt.hash("123", 10);
+      const password = "$2b$10$ZZwlqa5f7zJbftO7hr01eenLYfOTQsstDtnBumcPTtYAY4.y8BlHS";
       const firstName = faker.person.firstName();
       const lastName = faker.person.lastName();
       const email = faker.internet.email({ firstName, lastName });
