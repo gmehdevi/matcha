@@ -1,9 +1,7 @@
--- Create blocked table using composite primary key and index for reverse lookup
 CREATE TABLE blocked (
-  blocker_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-  blocked_id INT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  blocker_id INT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,
+  blocked_id INT NOT NULL REFERENCES auth_users(id) ON DELETE CASCADE,
   status VARCHAR(20) NOT NULL DEFAULT 'blocked' CHECK (status IN ('blocked', 'reported')),
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (blocker_id, blocked_id)
 );
 
@@ -12,6 +10,8 @@ CREATE INDEX idx_blocked_blocked_id ON blocked(blocked_id);
 
 
 -- RLS policies
+
+ALTER TABLE blocked ENABLE ROW LEVEL SECURITY;
 
 DROP POLICY "authenticated users can SELECT on users table" on users;
 
@@ -35,8 +35,6 @@ USING (
   )
 );
 
-
--- Only authenticated users can SELECT rows that involve them (either direction)
 CREATE POLICY "authenticated users can SELECT their block relationships"
 ON blocked
 FOR SELECT
@@ -49,24 +47,19 @@ USING (
   )
 );
 
-ALTER TABLE blocked ENABLE ROW LEVEL SECURITY;
-
--- A user can INSERT only from themselves
-CREATE POLICY "user can INSERT only if they are the blocker"
+CREATE POLICY "user can INSERT own row on blocked"
 ON blocked
 FOR INSERT
 TO public
 WITH CHECK (blocker_id = get_current_auth_user_id());
 
--- A user can DELETE only their own blocks
-CREATE POLICY "user can DELETE only their own blocks"
+CREATE POLICY "user can DELETE own row on blocked"
 ON blocked
 FOR DELETE
 TO public
 USING (blocker_id = get_current_auth_user_id());
 
--- A user can UPDATE only their own blocks 
-CREATE POLICY "user can UPDATE only their own blocks"
+CREATE POLICY "user can UPDATE own row on blocked"
 ON blocked
 FOR UPDATE
 TO public

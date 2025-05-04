@@ -3,6 +3,14 @@ import { faker } from "@faker-js/faker";
 
 import * as bcrypt from "bcrypt";
 
+console.log("⚠️Must be run from backend container, use ./make.sh seed");
+
+console.log("host:", process.env.DB_HOST);
+console.log("port:", Number(process.env.DB_PORT));
+console.log("user:", process.env.POSTGRES_SUPERUSER);
+console.log("password:", process.env.POSTGRES_SUPERUSER_PASSWORD);
+console.log("database:", process.env.DB_NAME);
+
 const client = new Client({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT),
@@ -27,7 +35,7 @@ async function seed() {
       const preference = faker.helpers.shuffle(genders)[0];
       const lastConnect = faker.date.recent();
       // 42Nice : (43.683331, 7.202573)
-      const latitude = faker.location.latitude({ max: 42, min: 44 });
+      const latitude = faker.location.latitude({ max: 44, min: 42 });
       const longitude = faker.location.longitude({ max: 8, min: 6 });
       const bio = faker.person.bio();
       const interests = JSON.stringify([
@@ -47,7 +55,7 @@ async function seed() {
 
       const userInsert = `
         INSERT INTO users (auth_user_id, first_name, last_name, gender, preference, last_connect, location, bio, interests)
-        VALUES ($1, $2, $3, $4, $5, $6, point($7, $8))
+        VALUES ($1, $2, $3, $4, $5, $6, point($7, $8), $9, $10)
       `;
       await client.query(userInsert, [
         authUserId,

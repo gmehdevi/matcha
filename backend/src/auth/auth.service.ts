@@ -66,7 +66,7 @@ export class AuthService {
     } catch (_) {
       throw new HttpException('Old password is incorrect', HttpStatus.BAD_REQUEST);
     }
-    const hashed = await bcrypt.hash(newPassword, 10); // TODO : salt should come from env not hardcoded
+    const hashed = await bcrypt.hash(newPassword, 10);
     await pool.query("UPDATE auth_users SET password = $1 WHERE id = $2", [
       hashed,
       authId,
