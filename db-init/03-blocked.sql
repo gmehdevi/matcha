@@ -21,7 +21,7 @@ ON users
 FOR SELECT
 TO public
 USING (
-  is_authenticated() 
+  is_authenticated()
   AND (
     auth_user_id = get_current_auth_user_id()
     OR NOT EXISTS (
