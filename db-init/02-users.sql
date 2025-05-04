@@ -3,8 +3,7 @@
 CREATE TABLE auth_users (
   id SERIAL PRIMARY KEY,
   email VARCHAR(255) UNIQUE NOT NULL, -- for UNIQUE postgres makes an index, so lookup is fast
-  password VARCHAR(255) NOT NULL,
-  session_token UUID
+  password VARCHAR(255) NOT NULL
 );
 
 CREATE TABLE users (
@@ -14,7 +13,8 @@ CREATE TABLE users (
   last_name VARCHAR(255) NOT NULL,
   gender VARCHAR(20),
   preference VARCHAR(20),
-  last_connect TIMESTAMP
+  last_connect TIMESTAMP,
+  location point
 );
 
 -- Helper FUNCTIONS

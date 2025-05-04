@@ -12,6 +12,8 @@ import { AuthService } from './auth.service';
 import { AuthGuard } from '@nestjs/passport';
 import { UsersService } from '../users/users.service';
 import { ChangePasswordDto } from '../dto/user.dto';
+import { Request } from "express";
+import "../auth/auth-user.types";
 
 @Controller('auth')
 export class AuthController {
@@ -37,18 +39,22 @@ export class AuthController {
   // GET /api/auth/me
   @UseGuards(AuthGuard('jwt'))
   @Get('me')
-  async me(@Req() req: any) {
-    const userId = req.user.userId;
-    return this.usersService.findOne(userId);
+  async me(@Req() req: Request) {
+    if (!req.user || !req.user.authUserId) {
+      throw new HttpException(`User id ${req.user?.authUserId} not found`, HttpStatus.NOT_FOUND);
+    }
+    return this.usersService.findOne(req.user.authUserId);
   }
 
   // POST /api/auth/change-password
   @UseGuards(AuthGuard('jwt'))
   @Post('change-password')
-  async changePassword(@Req() req: any, @Body() dto: ChangePasswordDto) {
-    const userId = req.user.userId;
+  async changePassword(@Req() req: Request, @Body() dto: ChangePasswordDto) {
+    if (!req.user || !req.user.authUserId) {
+      throw new HttpException(`User id ${req.user?.authUserId} not found`, HttpStatus.NOT_FOUND);
+    }
     try {
-      await this.authService.changePassword(userId, dto.oldPassword, dto.newPassword);
+      await this.authService.changePassword(req.user.authUserId, dto.oldPassword, dto.newPassword);
       return { success: true };
     } catch (error) {
       if (error instanceof Error) {
