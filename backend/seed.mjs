@@ -35,7 +35,7 @@ async function seed() {
       // 42Nice : (43.683331, 7.202573)
       const latitude = faker.location.latitude({ max: 44, min: 42 });
       const longitude = faker.location.longitude({ max: 8, min: 6 });
-      const bio = faker.person.bio();
+      const bio = "TEST " + faker.person.bio();
       const interests = JSON.stringify([
         faker.food.vegetable(),
         faker.animal.type(),

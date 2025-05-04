@@ -110,6 +110,7 @@ fi
 if [ "$1" == 'seed' ]; then
   echo "Seeding database"
   docker exec backend npm run seed
+  exit
 fi
 
 echo "Usage    ./gen_env.sh [dbreset | restart | cleanenv | genev]"
