@@ -1,0 +1,76 @@
+import { Client } from "pg";
+import { faker } from "@faker-js/faker";
+
+import * as bcrypt from "bcrypt";
+
+const client = new Client({
+  host: process.env.DB_HOST,
+  port: Number(process.env.DB_PORT),
+  user: process.env.POSTGRES_SUPERUSER,
+  password: process.env.POSTGRES_SUPERUSER_PASSWORD,
+  database: process.env.DB_NAME,
+});
+
+async function seed() {
+  try {
+    await client.connect();
+    console.log("Connected to DB");
+
+    const genders = ["male", "female", "other"];
+
+    for (let i = 0; i < 10; i++) {
+      const password = bcrypt.hash("123", 10);
+      const firstName = faker.person.firstName();
+      const lastName = faker.person.lastName();
+      const email = faker.internet.email({ firstName, lastName });
+      const gender = faker.helpers.shuffle(genders)[0];
+      const preference = faker.helpers.shuffle(genders)[0];
+      const lastConnect = faker.date.recent();
+      // 42Nice : (43.683331, 7.202573)
+      const latitude = faker.location.latitude({ max: 42, min: 44 });
+      const longitude = faker.location.longitude({ max: 8, min: 6 });
+      const bio = faker.person.bio();
+      const interests = JSON.stringify([
+        faker.food.vegetable(),
+        faker.animal.type(),
+        faker.book.genre(),
+        faker.music.genre(),
+      ]);
+
+      const authUserInsert = `
+        INSERT INTO auth_users (email, password)
+        VALUES ($1, $2)
+        RETURNING id
+      `;
+      const authRes = await client.query(authUserInsert, [email, password]);
+      const authUserId = authRes.rows[0].id;
+
+      const userInsert = `
+        INSERT INTO users (auth_user_id, first_name, last_name, gender, preference, last_connect, location, bio, interests)
+        VALUES ($1, $2, $3, $4, $5, $6, point($7, $8))
+      `;
+      await client.query(userInsert, [
+        authUserId,
+        firstName,
+        lastName,
+        gender,
+        preference,
+        lastConnect,
+        latitude,
+        longitude,
+        bio,
+        interests,
+      ]);
+
+      console.log(`Created user: ${email}`);
+    }
+
+    console.log("✅ Seeding complete");
+  } catch (error) {
+    console.error("❌ Error seeding data:", error);
+  } finally {
+    await client.end();
+  }
+}
+
+seed();
