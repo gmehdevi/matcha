@@ -45,6 +45,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   @Put('me')
   updateMe(@Req() req: Request, @Body() dto: UpdateUserDto) {
+    console.log("req.user", !req.user || !req.user.authUserId);
     if (!req.user || !req.user.authUserId) {
       throw new HttpException(`User id ${req.user?.authUserId} not found`, HttpStatus.NOT_FOUND);
     }
