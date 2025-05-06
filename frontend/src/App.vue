@@ -1,3 +1,4 @@
+<!-- src/App.vue -->
 <template>
   <v-app>
     <v-app-bar app color="primary" dark>
@@ -8,10 +9,25 @@
       </v-toolbar-title>
       <v-spacer />
       <v-toolbar-items>
-        <v-btn text v-if="!isAuthenticated" :to="{ name: 'Login' }">Login</v-btn>
-        <v-btn text v-if="!isAuthenticated" :to="{ name: 'Register' }">Register</v-btn>
-        <v-btn text v-if="isAuthenticated" :to="{ name: 'Profile' }">Profile</v-btn>
-        <v-btn text v-if="isAuthenticated" @click="logout">Logout</v-btn>
+        <v-btn text v-if="!isAuthenticated" :to="{ name: 'Login' }">
+          Login
+        </v-btn>
+        <v-btn text v-if="!isAuthenticated" :to="{ name: 'Register' }">
+          Register
+        </v-btn>
+        <v-btn
+          text
+          v-if="isAuthenticated"
+          :to="{ name: 'Search' }"
+        >
+          Search
+        </v-btn>
+        <v-btn text v-if="isAuthenticated" :to="{ name: 'Profile' }">
+          Profile
+        </v-btn>
+        <v-btn text v-if="isAuthenticated" @click="logout">
+          Logout
+        </v-btn>
       </v-toolbar-items>
     </v-app-bar>
 
@@ -20,7 +36,7 @@
         <router-view />
       </v-container>
     </v-main>
-  </v-app> 
+  </v-app>
 </template>
 
 <script setup>
@@ -52,7 +68,6 @@ function logout() {
 
 <style scoped>
 .fill-height {
-  /* subtract the app-bar height*/
   height: calc(100vh - 64px);
 }
 .center-content {
