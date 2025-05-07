@@ -1,0 +1,93 @@
+<template>
+    <v-list two-line>
+      <v-list-item>
+        <v-list-item-content>
+          <v-list-item-title>First Name</v-list-item-title>
+          <v-list-item-subtitle>{{ user.first_name }}</v-list-item-subtitle>
+        </v-list-item-content>
+      </v-list-item>
+  
+      <v-list-item>
+        <v-list-item-content>
+          <v-list-item-title>Last Name</v-list-item-title>
+          <v-list-item-subtitle>{{ user.last_name }}</v-list-item-subtitle>
+        </v-list-item-content>
+      </v-list-item>
+  
+      <v-list-item v-if="user.gender">
+        <v-list-item-content>
+          <v-list-item-title>Gender</v-list-item-title>
+          <v-list-item-subtitle>{{ user.gender }}</v-list-item-subtitle>
+        </v-list-item-content>
+      </v-list-item>
+  
+      <v-list-item v-if="user.preference">
+        <v-list-item-content>
+          <v-list-item-title>Preference</v-list-item-title>
+          <v-list-item-subtitle>{{ user.preference }}</v-list-item-subtitle>
+        </v-list-item-content>
+      </v-list-item>
+  
+      <v-list-item v-if="user.interests.length">
+        <v-list-item-content>
+          <v-list-item-title>Interests</v-list-item-title>
+          <v-list-item-subtitle>
+            <v-chip-group multiple>
+              <v-chip v-for="tag in user.interests" :key="tag">{{ tag }}</v-chip>
+            </v-chip-group>
+          </v-list-item-subtitle>
+        </v-list-item-content>
+      </v-list-item>
+  
+      <v-list-item v-if="user.profile">
+        <v-list-item-content>
+          <v-list-item-title>Profile Picture</v-list-item-title>
+          <v-list-item-subtitle>
+            <img
+              :src="user.profile"
+              alt="Profile"
+              style="max-width:100px; border-radius:8px;"
+            />
+          </v-list-item-subtitle>
+        </v-list-item-content>
+      </v-list-item>
+  
+      <v-list-item v-if="user.pictures.length">
+        <v-list-item-content>
+          <v-list-item-title>Additional Pictures</v-list-item-title>
+          <v-list-item-subtitle>
+            <div class="d-flex flex-wrap">
+              <img
+                v-for="(pic, idx) in user.pictures"
+                :key="idx"
+                :src="pic"
+                alt="Pic"
+                style="width:80px; height:80px; object-fit:cover; margin:4px; border-radius:8px;"
+              />
+            </div>
+          </v-list-item-subtitle>
+        </v-list-item-content>
+      </v-list-item>
+  
+      <v-list-item v-if="user.location">
+        <v-list-item-content>
+          <v-list-item-title>Location</v-list-item-title>
+          <v-list-item-subtitle>✔️</v-list-item-subtitle>
+        </v-list-item-content>
+      </v-list-item>
+  
+      <v-list-item v-if="user.last_connect">
+        <v-list-item-content>
+          <v-list-item-title>Last Connected</v-list-item-title>
+          <v-list-item-subtitle>{{ user.last_connect }}</v-list-item-subtitle>
+        </v-list-item-content>
+      </v-list-item>
+    </v-list>
+  </template>
+  
+  <script setup>
+  const props = defineProps({
+    user: { type: Object, required: true },
+  })
+  </script>
+  

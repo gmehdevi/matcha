@@ -79,7 +79,12 @@ export class UsersService {
   
 
   async remove(authUserId: number) {
-    const res = await pool.query(`DELETE FROM users WHERE id = $1 RETURNING *`, [authUserId]);
-    return res.rows[0];
+    const result = await this.dbContext.query(`DELETE FROM auth_users WHERE id = $1 RETURNING *`,[authUserId],
+    );
+
+    if (!result.rows.length) {
+      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+    }
+    return;
   }
 }

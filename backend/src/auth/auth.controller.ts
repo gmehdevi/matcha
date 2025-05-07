@@ -7,12 +7,14 @@ import {
   UseGuards,
   Get,
   Req,
+  Res,
+  Delete,
 } from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { AuthGuard } from '@nestjs/passport';
 import { UsersService } from '../users/users.service';
 import { ChangePasswordDto } from '../dto/user.dto';
-import { Request } from "express";
+import { Request, Response } from "express";
 import "../auth/auth-user.types";
 
 @Controller('auth')
@@ -63,4 +65,18 @@ export class AuthController {
       throw new HttpException('Unknown error', HttpStatus.INTERNAL_SERVER_ERROR);
     }
   }
+
+  // DELETE /api/auth/me
+  @UseGuards(AuthGuard('jwt'))
+  @Delete('me')
+  async deleteMe(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
+    const authUserId = (req.user as any)?.authUserId;
+    console.log('DELETE /auth/me: authUserId=', authUserId);
+    if (!authUserId) {
+      throw new HttpException('Not authenticated', HttpStatus.UNAUTHORIZED);
+    }
+    await this.usersService.remove(authUserId);
+    res.status(HttpStatus.NO_CONTENT);
+  }
+
 }
