@@ -199,7 +199,7 @@ async function saveEdit() {
       interests:  editForm.interests,
       profile:    editForm.profile,
       pictures:   editForm.pictures,
-      location:   editForm.location, // guaranteed string
+      location:   editForm.location?.trim() ? editForm.location : null,
     }
     const { data } = await axios.put(
       `${import.meta.env.VITE_API_URL}/users/me`,
