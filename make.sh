@@ -56,6 +56,15 @@ GRANT pg_write_all_data TO $DB_USER;
   echo "$INIT_USER_FILE generated successfully"
 }
 
+if [ "$1" == 'dbreset' ]; then
+    echo "Resetting postgres"
+    docker container stop postgres
+    docker container rm postgres
+    docker volume rm matcha_postgres_data
+    docker compose up -d
+    exit
+fi
+
 if [ "$1" == 'restart' ]; then
     export $(grep -v '^#' $ENV_FILE | xargs)
     echo "Nuking project and reloading"
@@ -67,30 +76,42 @@ if [ "$1" == 'restart' ]; then
     exit
 fi
 
-if [ "$1" == 'clean' ]; then
+if [ "$1" == 'cleanenv' ]; then
   echo "Removing generated files: $ENV_FILE $INIT_USER_FILE"
   rm -f "$ENV_FILE" "$INIT_USER_FILE"
   exit
 fi
 
-if [ -f "$ENV_FILE" ]; then
-  read -p "$ENV_FILE already exists. Overwrite? (y/N): " confirm
-  if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
-    echo "Aborted. Existing $ENV_FILE not changed."
+if [ "$1" == 'genenv' ]; then
+  echo "Generating env files ..."
+  if [ -f "$ENV_FILE" ]; then
+    read -p "$ENV_FILE already exists. Overwrite? (y/N): " confirm
+    if [[ ! "$confirm" =~ ^[Yy]$ ]]; then
+      echo "Aborted. Existing $ENV_FILE not changed."
+    else
+      echo "Overwriting existing $ENV_FILE..."
+      create_env_file
+    fi
   else
-    echo "Overwriting existing $ENV_FILE..."
-    create_env_file
+      create_env_file
   fi
-else
-    create_env_file
+
+  # Use the (created or existing) .env and set the env variables for the shell from it
+  if [ -f "$ENV_FILE" ]; then
+  export $(grep -v '^#' $ENV_FILE | xargs)
+    # The loaded env variables are used for this creation command, 
+    # so that if an existing file is used we have the right passwords
+    create_init_user
+  else
+    echo "Cannot generate init-users, no $ENV_FILE file found"
+  fi
 fi
 
-# Use the (created or existing) .env and set the env variables for the shell from it
-if [ -f "$ENV_FILE" ]; then
- export $(grep -v '^#' $ENV_FILE | xargs)
-  # The loaded env variables are used for this creation command, 
-  # so that if an existing file is used we have the right passwords
-  create_init_user
-else
-  echo "Cannot generate init-users, no $ENV_FILE file found"
+if [ "$1" == 'seed' ]; then
+  echo "Seeding database"
+  docker exec backend npm run seed
+  exit
 fi
+
+echo "Usage    ./gen_env.sh [dbreset | restart | cleanenv | genev]"
+echo "typicaly ./gen_env.sh genenv"

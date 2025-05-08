@@ -7,17 +7,17 @@ CREATE TABLE auth_users (
 );
 
 CREATE TABLE users (
-  id            SERIAL PRIMARY KEY,
-  auth_user_id  INT NOT NULL UNIQUE REFERENCES auth_users(id) ON DELETE CASCADE,
-  first_name    VARCHAR(255) NOT NULL,
-  last_name     VARCHAR(255) NOT NULL,
-  gender        VARCHAR(20),
-  preference    VARCHAR(20),
-  interests     TEXT[]            DEFAULT '{}',
-  profile       VARCHAR(255),
-  pictures      TEXT[]            DEFAULT '{}',
-  last_connect  TIMESTAMP,
-  location      POINT
+  auth_user_id INT NOT NULL UNIQUE REFERENCES auth_users(id) ON DELETE CASCADE PRIMARY KEY,
+  first_name VARCHAR(255) NOT NULL,
+  last_name VARCHAR(255) NOT NULL,
+  gender VARCHAR(20),
+  preference VARCHAR(20),
+  last_connect TIMESTAMP,
+  bio TEXT,
+  profile TEXT,
+  interests TEXT[] DEFAULT '{}',
+  pictures TEXT[] DEFAULT '{}',
+  location point
 );
 
 -- Helper FUNCTIONS

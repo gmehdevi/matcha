@@ -1,4 +1,4 @@
-import { Injectable, HttpException, HttpStatus, PayloadTooLargeException } from '@nestjs/common';
+import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { pool } from '../db/db';
 import { CreateUserDto, UpdateUserDto } from '../dto/user.dto';
 import * as bcrypt from 'bcrypt';
