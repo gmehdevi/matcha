@@ -36,12 +36,12 @@ async function seed() {
       const latitude = faker.location.latitude({ max: 44, min: 42 });
       const longitude = faker.location.longitude({ max: 8, min: 6 });
       const bio = "TEST " + faker.person.bio();
-      const interests = JSON.stringify([
+      const interests = [
         faker.food.vegetable(),
         faker.animal.type(),
         faker.book.genre(),
         faker.music.genre(),
-      ]);
+      ];
 
       const authUserInsert = `
         INSERT INTO auth_users (email, password)

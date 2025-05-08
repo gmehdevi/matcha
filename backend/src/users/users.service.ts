@@ -48,34 +48,43 @@ export class UsersService {
     return res.rows;
   }
 
-  async update(authUserId: number, updateUserDto: UpdateUserDto) {
-    const entries = Object.entries(updateUserDto).filter(([_, v]) => v !== undefined);
+  async update(authUserId: number, dto: UpdateUserDto) {
+    const entries = Object.entries(dto).filter(([, v]) => v !== undefined);
     if (!entries.length) {
       throw new HttpException('Nothing to update', HttpStatus.BAD_REQUEST);
     }
+
     const sets: string[] = [];
     const values: any[] = [authUserId];
-    entries.forEach(([key, val], idx) => {
-      // camelCase → snake_case
-      const column = key.replace(/([A-Z])/g, '_$1').toLowerCase();
-      sets.push(`${column} = $${idx + 2}`);
+    entries.forEach(([key, val], i) => {
+      const col = key.replace(/([A-Z])/g, '_$1').toLowerCase();
+      sets.push(`${col} = $${i + 2}`);
       values.push(val);
     });
+
     const query = `
       UPDATE users
       SET ${sets.join(', ')}
-      WHERE id = $1
+      WHERE auth_user_id = $1
       RETURNING *
     `;
-    const res = await pool.query(query, values);
+
+    const res = await this.dbContext.query(query, values);
     if (!res.rows.length) {
       throw new HttpException('User not found', HttpStatus.NOT_FOUND);
     }
     return res.rows[0];
   }
 
+  
+
   async remove(authUserId: number) {
-    const res = await pool.query(`DELETE FROM users WHERE id = $1 RETURNING *`, [authUserId]);
-    return res.rows[0];
+    const result = await this.dbContext.query(`DELETE FROM auth_users WHERE id = $1 RETURNING *`,[authUserId],
+    );
+
+    if (!result.rows.length) {
+      throw new HttpException('User not found', HttpStatus.NOT_FOUND);
+    }
+    return;
   }
 }

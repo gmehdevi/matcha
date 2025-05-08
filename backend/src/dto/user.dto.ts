@@ -14,6 +14,7 @@ export class UpdateUserDto {
   profile?: string;
   pictures?: string[];
   lastConnect?: string;
+  location?: string;
 }
 
 export class ChangePasswordDto {

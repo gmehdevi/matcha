@@ -13,8 +13,10 @@ CREATE TABLE users (
   gender VARCHAR(20),
   preference VARCHAR(20),
   last_connect TIMESTAMP,
-  bio VARCHAR(1024),
-  interests VARCHAR(1024), -- list make with JSON.stringif(["foo", "bar"])
+  bio TEXT,
+  profile TEXT,
+  interests TEXT[] DEFAULT '{}',
+  pictures TEXT[] DEFAULT '{}',
   location point
 );
 
