@@ -75,8 +75,19 @@ async function seed() {
         VALUES ($1, $2)
         RETURNING id
       `;
-      const authRes = await client.query(authUserInsert, [email, password]);
-      const authUserId = authRes.rows[0].id;
+
+      var authUserId = 0;
+      try {
+        const authRes = await client.query(authUserInsert, [email, password]);
+        authUserId = authRes.rows[0].id;
+      } catch (e) {
+        if (e.code == '23505') {
+          console.warn(`Skipping existing user: ${email}`);
+        } else {
+          throw e;
+        }
+        continue;
+      }
 
       const userInsert = `
         INSERT INTO users (auth_user_id, first_name, last_name, gender, preference, last_connect, location, bio, interests, profile, pictures)
