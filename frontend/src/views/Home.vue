@@ -1,7 +1,6 @@
-<!-- src/views/Home.vue -->
 <template>
-  <div>
-    <div v-if="!isAuthenticated" class="mx-auto" style="max-width:600px">
+  <div class="home-container">
+    <div v-if="!isAuthenticated" class="home-card">
       <v-card class="pa-4">
         <v-card-title>Welcome to Matcha!</v-card-title>
         <v-card-text>
@@ -14,15 +13,16 @@
       </v-card>
     </div>
 
-    <div v-else-if="loading" class="text-center pa-4">
+    <div v-else-if="loading" class="loading-state">
       <v-progress-circular indeterminate color="primary" />
     </div>
 
-    <div v-else-if="!profileComplete" class="mx-auto" style="max-width:600px">
+    <div v-else-if="!profileComplete" class="home-card">
       <v-card class="pa-4">
         <v-card-title>Almost there!</v-card-title>
         <v-card-text>
-          Your profile is not complete yet. Please fill out all required fields before you start matching.
+          Your profile is not complete yet. Please fill out all required fields before
+          you start matching.
         </v-card-text>
         <v-card-actions>
           <v-btn color="primary" :to="{ name: 'Profile' }">
@@ -32,21 +32,13 @@
       </v-card>
     </div>
 
-    <div v-else>
-      <v-card class="pa-4 mx-auto" style="max-width:600px">
-        <v-card-title>
-          Welcome back, {{ user.first_name }}!
-        </v-card-title>
-        <v-card-text>
-          Ready to find your match? 👇
-        </v-card-text>
-      </v-card>
+    <div v-else class="match-wrapper">
       <Match />
     </div>
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import axios from 'axios'
 import { authStore } from '../store/auth'
@@ -54,11 +46,9 @@ import { useRouter } from 'vue-router'
 import Match from '../components/Match.vue'
 
 const router = useRouter()
-
 const isAuthenticated = computed(() => !!authStore.token)
-
 const loading = ref(false)
-const user = ref(null)
+const user = ref<any>(null)
 
 onMounted(async () => {
   if (!authStore.token) return
@@ -93,11 +83,28 @@ const profileComplete = computed(() => {
 </script>
 
 <style scoped>
-.mx-auto {
-  margin-left: auto;
-  margin-right: auto;
+.home-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: #c0dfff;
 }
-.text-center {
-  text-align: center;
+
+.home-card {
+  width: 60%;
+}
+
+.loading-state {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20%;
+}
+
+.match-wrapper {
+  width: 100%;
+  height: 100%;
 }
 </style>

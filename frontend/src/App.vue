@@ -1,4 +1,3 @@
-<!-- src/App.vue -->
 <template>
   <v-app>
     <v-app-bar app color="primary" dark>
@@ -15,11 +14,7 @@
         <v-btn text v-if="!isAuthenticated" :to="{ name: 'Register' }">
           Register
         </v-btn>
-        <v-btn
-          text
-          v-if="isAuthenticated"
-          :to="{ name: 'Search' }"
-        >
+        <v-btn text v-if="isAuthenticated" :to="{ name: 'Search' }">
           Search
         </v-btn>
         <v-btn text v-if="isAuthenticated" :to="{ name: 'Profile' }">
@@ -32,14 +27,12 @@
     </v-app-bar>
 
     <v-main>
-      <v-container fluid class="fill-height center-content pa-0">
-        <router-view />
-      </v-container>
+      <router-view />
     </v-main>
   </v-app>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
@@ -66,9 +59,29 @@ function logout() {
 }
 </script>
 
-<style scoped>
+<style>
+html,
+body,
+#app {
+  margin: auto;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+}
+
+.v-application--wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.v-application .v-main {
+  flex: 1;
+  display: flex;
+}
+
 .fill-height {
-  height: calc(100vh - 64px);
+  height: 100%;
 }
 .center-content {
   display: flex;

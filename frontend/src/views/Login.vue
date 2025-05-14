@@ -1,4 +1,3 @@
-<!-- frontend/src/views/Login.vue -->
 <template>
     <v-container>
       <v-card class="pa-4" max-width="500" mx-auto>

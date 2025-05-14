@@ -43,6 +43,12 @@ async function seed() {
         faker.music.genre(),
       ];
 
+      const profile = faker.image.avatar();
+
+      const pictures = Array.from({ length: 4 }, () =>
+        faker.image.url()
+      );
+      
       const authUserInsert = `
         INSERT INTO auth_users (email, password)
         VALUES ($1, $2)
@@ -52,8 +58,8 @@ async function seed() {
       const authUserId = authRes.rows[0].id;
 
       const userInsert = `
-        INSERT INTO users (auth_user_id, first_name, last_name, gender, preference, last_connect, location, bio, interests)
-        VALUES ($1, $2, $3, $4, $5, $6, point($7, $8), $9, $10)
+        INSERT INTO users (auth_user_id, first_name, last_name, gender, preference, last_connect, location, bio, interests, profile, pictures)
+        VALUES ($1, $2, $3, $4, $5, $6, point($7, $8), $9, $10, $11, $12)
       `;
       await client.query(userInsert, [
         authUserId,
@@ -66,6 +72,8 @@ async function seed() {
         longitude,
         bio,
         interests,
+        profile,
+        pictures,
       ]);
 
       console.log(`Created user: ${email}`);
