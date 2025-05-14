@@ -21,7 +21,7 @@ export class RelationsController {
   // POST /api/relations/:id
   @UseGuards(JwtAuthGuard)
   @Post(":id")
-  async block(
+  async like(
     @Param("id") id: string,
     @Req() req: Request,
     @Body() dto: BlockDto
