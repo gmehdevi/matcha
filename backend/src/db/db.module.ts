@@ -1,5 +1,5 @@
-import { Module } from '@nestjs/common';
-import { DbContext } from './db-context';
+import { Module } from "@nestjs/common";
+import { DbContext } from "./db-context";
 
 @Module({
   providers: [DbContext],

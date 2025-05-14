@@ -25,14 +25,14 @@ export class AuthService {
       email !== undefined
         ? await pool.query(
             "SELECT id, password FROM auth_users WHERE email = $1",
-            [email]
+            [email],
           )
         : authId !== undefined
-        ? await pool.query(
-            "SELECT id, password FROM auth_users WHERE id = $1",
-            [authId]
-          )
-        : null;
+          ? await pool.query(
+              "SELECT id, password FROM auth_users WHERE id = $1",
+              [authId],
+            )
+          : null;
     if (result == null || result.rowCount == 0) {
       throw new HttpException("Invalid credentials", HttpStatus.UNAUTHORIZED);
     }
@@ -59,12 +59,15 @@ export class AuthService {
   async changePassword(
     authId: number,
     oldPassword: string,
-    newPassword: string
+    newPassword: string,
   ) {
     try {
       await this.validateUser({ authId, password: oldPassword });
     } catch (_) {
-      throw new HttpException('Old password is incorrect', HttpStatus.BAD_REQUEST);
+      throw new HttpException(
+        "Old password is incorrect",
+        HttpStatus.BAD_REQUEST,
+      );
     }
     const hashed = await bcrypt.hash(newPassword, 10);
     await pool.query("UPDATE auth_users SET password = $1 WHERE id = $2", [

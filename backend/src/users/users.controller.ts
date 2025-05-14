@@ -9,17 +9,16 @@ import {
   Param,
   HttpException,
   HttpStatus,
-} from '@nestjs/common';
-import { UsersService } from './users.service';
-import { CreateUserDto, UpdateUserDto } from '../dto/user.dto';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+} from "@nestjs/common";
+import { UsersService } from "./users.service";
+import { CreateUserDto, UpdateUserDto } from "../dto/user.dto";
+import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { Request } from "express";
 import "../auth/auth-user.types";
 
-@Controller('users')
+@Controller("users")
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
-
 
   // POST /api/users
   @Post()
@@ -28,9 +27,9 @@ export class UsersController {
   }
 
   // GET /api/users/:id
-  @UseGuards(JwtAuthGuard) 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
+  @UseGuards(JwtAuthGuard)
+  @Get(":id")
+  findOne(@Param("id") id: string) {
     return this.usersService.findOne(+id);
   }
 
@@ -43,10 +42,13 @@ export class UsersController {
 
   // PUT /api/users/me
   @UseGuards(JwtAuthGuard)
-  @Put('me')
+  @Put("me")
   updateMe(@Req() req: Request, @Body() dto: UpdateUserDto) {
     if (!req.user || !req.user.authUserId) {
-      throw new HttpException(`User id ${req.user?.authUserId} not found`, HttpStatus.NOT_FOUND);
+      throw new HttpException(
+        `User id ${req.user?.authUserId} not found`,
+        HttpStatus.NOT_FOUND,
+      );
     }
     return this.usersService.update(req.user.authUserId, dto);
   }
