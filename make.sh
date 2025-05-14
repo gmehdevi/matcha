@@ -109,7 +109,7 @@ fi
 
 if [ "$1" == 'seed' ]; then
   echo "Seeding database"
-  docker exec backend npm run seed
+  docker exec backend npm run seed "$2"
   exit
 fi
 

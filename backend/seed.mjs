@@ -37,7 +37,7 @@ const mockClient = {
   end: async () => {},
 };
 
-const client = mockClient;
+const client = realClient;
 
 async function seed() {
   try {
