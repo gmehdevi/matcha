@@ -41,19 +41,18 @@ export class UsersService {
   }
 
   async findOne(authUserId: number) {
-    const res = await this.dbContext.query(
-      "SELECT * FROM users WHERE auth_user_id = $1",
+    const res = await this.dbContext.query(`
+    SELECT u.*, fr.fame_rating
+    FROM users u
+    LEFT JOIN fame_ratings fr ON u.auth_user_id = fr.auth_user_id
+    WHERE u.auth_user_id = $1
+    `,
       [authUserId],
     );
     if (!res.rows.length) {
       throw new HttpException("User not found", HttpStatus.NOT_FOUND);
     }
     return res.rows[0];
-  }
-
-  async findAll() {
-    const res = await this.dbContext.query(`SELECT * FROM users`);
-    return res.rows;
   }
 
   async update(authUserId: number, dto: UpdateUserDto) {
@@ -150,23 +149,20 @@ export class UsersService {
       );
     }
 
-    var useFame = false;
     if (minFame !== undefined) {
       values.push(minFame);
       whereClauses.push(`fame_ratings.fame_rating >= $${values.length}`);
-      useFame = true;
     }
     if (maxFame !== undefined) {
       values.push(maxFame);
       whereClauses.push(`fame_ratings.fame_rating <= $${values.length}`);
-      useFame = true;
     }
 
     const where = whereClauses.length
       ? `AND ${whereClauses.join(" AND ")}`
       : "";
     const query = `SELECT * FROM users 
-    ${useFame ? "JOIN fame_ratings ON users.auth_user_id = fame_ratings.auth_user_id" : ""}
+    JOIN fame_ratings ON users.auth_user_id = fame_ratings.auth_user_id
     WHERE users.auth_user_id != get_current_auth_user_id() ${where}`;
 
     const result = await this.dbContext.query(query, values);
