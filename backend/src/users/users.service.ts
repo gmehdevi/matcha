@@ -95,4 +95,64 @@ export class UsersService {
     }
     return;
   }
+
+  async findWithFilters(filters: {
+    minAge?: number;
+    maxAge?: number;
+    minFame?: number;
+    maxFame?: number;
+    distance?: number;
+    interests?: string[];
+  }) {
+    const { minAge, maxAge, minFame, maxFame, distance, interests } = filters;
+
+    const whereClauses: string[] = [];
+    const values: any[] = [];
+
+    if (minAge !== undefined) {
+      values.push(minAge);
+      whereClauses.push(
+        `EXTRACT(YEAR FROM AGE(current_date, birthday)) >= $${values.length}`,
+      );
+    }
+    if (maxAge !== undefined) {
+      values.push(maxAge);
+      whereClauses.push(
+        `EXTRACT(YEAR FROM AGE(current_date, birthday)) <= $${values.length}`,
+      );
+    }
+
+    if (distance !== undefined) {
+      const locRes = await this.dbContext.query(
+        `SELECT location FROM users WHERE auth_user_id = get_current_auth_user_id()`,
+      );
+      if (!locRes.rows.length || !locRes.rows[0].location) {
+        throw new HttpException(
+          "User location not set",
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      const p  = locRes.rows[0].location;
+      console.log("PPP", p);
+      values.push(+p.x);
+      values.push(+p.y);
+      values.push(distance);
+      whereClauses.push(
+        `point ($${values.length - 2}, $${values.length - 1}) <@> location <= $${values.length}`,
+      );
+    }
+
+    if (interests && interests.length > 0) {
+      values.push(interests);
+      whereClauses.push(`interests && $${values.length}::text[]`);
+    }
+
+    const where = whereClauses.length
+      ? `AND ${whereClauses.join(" AND ")}`
+      : "";
+    const query = `SELECT * FROM users WHERE auth_user_id != get_current_auth_user_id() ${where}`;
+
+    const result = await this.dbContext.query(query, values);
+    return result.rows;
+  }
 }

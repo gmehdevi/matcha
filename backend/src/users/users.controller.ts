@@ -9,6 +9,7 @@ import {
   Param,
   HttpException,
   HttpStatus,
+  Query,
 } from "@nestjs/common";
 import { UsersService } from "./users.service";
 import { CreateUserDto, UpdateUserDto } from "../dto/user.dto";
@@ -36,8 +37,25 @@ export class UsersController {
   // GET /api/users
   @UseGuards(JwtAuthGuard)
   @Get()
-  findAll() {
-    return this.usersService.findAll();
+  findFiltered(
+    @Query("minAge") minAge?: string,
+    @Query("maxAge") maxAge?: string,
+    @Query("minFame") minFame?: string,
+    @Query("maxFame") maxFame?: string,
+    @Query("distance") distance?: string,
+    @Query("interests") interests?: string | string[],
+  ) {
+    const parsedInterests =
+      typeof interests === "string" ? interests.split(",") : interests;
+
+    return this.usersService.findWithFilters({
+      minAge: minAge ? +minAge : undefined,
+      maxAge: maxAge ? +maxAge : undefined,
+      minFame: minFame ? +minFame : undefined,
+      maxFame: maxFame ? +maxFame : undefined,
+      distance: distance ? +distance * 0.62137119 : undefined, // convert to miles from km input
+      interests: parsedInterests,
+    });
   }
 
   // PUT /api/users/me
