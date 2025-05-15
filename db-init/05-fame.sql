@@ -9,6 +9,3 @@ SELECT
 FROM auth_users u
 LEFT JOIN relations r ON u.id = r.liked_id
 GROUP BY u.id;
-
-
-SELECT * from fame_ratings;

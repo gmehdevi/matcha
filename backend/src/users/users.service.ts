@@ -150,10 +150,24 @@ export class UsersService {
       );
     }
 
+    var useFame = false;
+    if (minFame !== undefined) {
+      values.push(minFame);
+      whereClauses.push(`fame_ratings.fame_rating >= $${values.length}`);
+      useFame = true;
+    }
+    if (maxFame !== undefined) {
+      values.push(maxFame);
+      whereClauses.push(`fame_ratings.fame_rating <= $${values.length}`);
+      useFame = true;
+    }
+
     const where = whereClauses.length
       ? `AND ${whereClauses.join(" AND ")}`
       : "";
-    const query = `SELECT * FROM users WHERE auth_user_id != get_current_auth_user_id() ${where}`;
+    const query = `SELECT * FROM users 
+    ${useFame ? "JOIN fame_ratings ON users.auth_user_id = fame_ratings.auth_user_id" : ""}
+    WHERE users.auth_user_id != get_current_auth_user_id() ${where}`;
 
     const result = await this.dbContext.query(query, values);
     return result.rows;
