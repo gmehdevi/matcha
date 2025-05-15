@@ -17,19 +17,20 @@ FOR SELECT
 TO public
 USING (
   is_authenticated()
-  AND (
-    (
-      liker_id = get_current_auth_user_id()
-      OR liked_id = get_current_auth_user_id()
-    ) AND (
-      NOT EXISTS (
-        SELECT 1 FROM blocked WHERE
-        (liker_id = blocker_id OR liked_id = blocked_id)
-         OR 
-        (liker_id = blocked_id OR liked_id = blocker_id)
-      )
-    )
-  )
+  -- TODO : decide how to handle this access, it's required for fame calc to select everything and lots of duplication with user access
+  -- AND (
+  --   (
+  --     liker_id = get_current_auth_user_id()
+  --     OR liked_id = get_current_auth_user_id()
+  --   ) AND (
+  --     NOT EXISTS (
+  --       SELECT 1 FROM blocked WHERE
+  --       (liker_id = blocker_id OR liked_id = blocked_id)
+  --        OR 
+  --       (liker_id = blocked_id OR liked_id = blocker_id)
+  --     )
+  --   )
+  -- )
 );
 
 CREATE POLICY "user can INSERT own row on relations"
