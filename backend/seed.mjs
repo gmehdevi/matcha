@@ -1,7 +1,7 @@
 import { Client } from "pg";
 import { faker } from "@faker-js/faker";
 
-console.log("⚠️Must be run from backend container, use ./make.sh seed");
+console.log("⚠️ Must be run from backend container, use ./make.sh seed");
 
 console.log("host:", process.env.DB_HOST);
 console.log("port:", Number(process.env.DB_PORT));
@@ -9,13 +9,35 @@ console.log("user:", process.env.POSTGRES_SUPERUSER);
 console.log("password:", process.env.POSTGRES_SUPERUSER_PASSWORD);
 console.log("database:", process.env.DB_NAME);
 
-const client = new Client({
+if (process.argv[2]) {
+  const seed = Number(process.argv[2]);
+  if (!isNaN(seed)) {
+    console.log("🌱 Seed set to", seed);
+    faker.seed(process.argv[0]);
+  } else {
+    console.error("Seed should be a number", process.argv[2]);
+  }
+}
+
+const realClient = new Client({
   host: process.env.DB_HOST,
   port: Number(process.env.DB_PORT),
   user: process.env.POSTGRES_SUPERUSER,
   password: process.env.POSTGRES_SUPERUSER_PASSWORD,
   database: process.env.DB_NAME,
 });
+
+// Mock client using for testing out faker generqtion params
+const mockClient = {
+  connect: async () => {},
+  query: async (_, args) => {
+    console.log("Making user:", args);
+    return { rows: [{ id: 42 }] };
+  },
+  end: async () => {},
+};
+
+const client = realClient;
 
 async function seed() {
   try {
@@ -25,7 +47,8 @@ async function seed() {
     const genders = ["male", "female", "other"];
 
     for (let i = 0; i < 10; i++) {
-      const password = "$2b$10$ZZwlqa5f7zJbftO7hr01eenLYfOTQsstDtnBumcPTtYAY4.y8BlHS";
+      const password =
+        "$2b$10$ZZwlqa5f7zJbftO7hr01eenLYfOTQsstDtnBumcPTtYAY4.y8BlHS";
       const firstName = faker.person.firstName();
       const lastName = faker.person.lastName();
       const email = faker.internet.email({ firstName, lastName });
@@ -36,6 +59,7 @@ async function seed() {
       const latitude = faker.location.latitude({ max: 44, min: 42 });
       const longitude = faker.location.longitude({ max: 8, min: 6 });
       const bio = "TEST " + faker.person.bio();
+      const birthday = faker.date.birthdate();
       const interests = [
         faker.food.vegetable(),
         faker.animal.type(),
@@ -45,22 +69,32 @@ async function seed() {
 
       const profile = faker.image.avatar();
 
-      const pictures = Array.from({ length: 4 }, () =>
-        faker.image.url()
-      );
-      
+      const pictures = Array.from({ length: 4 }, () => faker.image.url());
+
       const authUserInsert = `
         INSERT INTO auth_users (email, password)
         VALUES ($1, $2)
         RETURNING id
       `;
-      const authRes = await client.query(authUserInsert, [email, password]);
-      const authUserId = authRes.rows[0].id;
+
+      var authUserId = 0;
+      try {
+        const authRes = await client.query(authUserInsert, [email, password]);
+        authUserId = authRes.rows[0].id;
+      } catch (e) {
+        if (e.code == "23505") {
+          console.warn(`Skipping existing user: ${email}`);
+        } else {
+          throw e;
+        }
+        continue;
+      }
 
       const userInsert = `
-        INSERT INTO users (auth_user_id, first_name, last_name, gender, preference, last_connect, location, bio, interests, profile, pictures)
-        VALUES ($1, $2, $3, $4, $5, $6, point($7, $8), $9, $10, $11, $12)
+        INSERT INTO users (auth_user_id, first_name, last_name, gender, preference, last_connect, location, bio, interests, profile, pictures, birthday)
+        VALUES ($1, $2, $3, $4, $5, $6, point($7, $8), $9, $10, $11, $12, $13)
       `;
+
       await client.query(userInsert, [
         authUserId,
         firstName,
@@ -74,6 +108,7 @@ async function seed() {
         interests,
         profile,
         pictures,
+        birthday,
       ]);
 
       console.log(`Created user: ${email}`);

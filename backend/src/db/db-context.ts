@@ -20,11 +20,15 @@ export class DbContext {
     try {
       await client.query("BEGIN");
 
-      if (this.request.user && this.request.user.authUserId && typeof this.request.user.authUserId == "number") {
+      if (
+        this.request.user &&
+        this.request.user.authUserId &&
+        typeof this.request.user.authUserId == "number"
+      ) {
         // console.log("AUTHUSERID", this.request.user.authUserId);
         // console.log("MAKING QUERY", text);
         await client.query(
-          `SET LOCAL rls.authId = '${this.request.user.authUserId}'`
+          `SET LOCAL rls.authId = '${this.request.user.authUserId}'`,
         );
       }
 
