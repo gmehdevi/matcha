@@ -41,7 +41,8 @@ export class UsersService {
   }
 
   async findOne(authUserId: number) {
-    const res = await this.dbContext.query(`
+    const res = await this.dbContext.query(
+      `
     SELECT u.*, fr.fame_rating
     FROM users u
     LEFT JOIN fame_ratings fr ON u.auth_user_id = fr.auth_user_id
@@ -102,9 +103,10 @@ export class UsersService {
     maxFame?: number;
     distance?: number;
     interests?: string[];
-    page: number,
+    page: number;
   }) {
-    const { minAge, maxAge, minFame, maxFame, distance, interests, page } = filters;
+    const { minAge, maxAge, minFame, maxFame, distance, interests, page } =
+      filters;
 
     const whereClauses: string[] = [];
     const values: any[] = [];
