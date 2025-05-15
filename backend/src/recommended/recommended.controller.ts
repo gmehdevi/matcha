@@ -19,9 +19,7 @@ export class RecommendedController {
   // Get /api/recommended
   @UseGuards(JwtAuthGuard)
   @Get()
-  async recommended(
-    @Req() req: Request,
-  ) {
+  async recommended(@Req() req: Request) {
     if (!req.user || !req.user.authUserId) {
       throw new HttpException(
         `User id ${req.user?.authUserId} not found`,
