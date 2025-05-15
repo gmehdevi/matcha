@@ -135,7 +135,6 @@ export class UsersService {
         );
       }
       const p = locRes.rows[0].location;
-      console.log("PPP", p);
       values.push(+p.x);
       values.push(+p.y);
       values.push(distance);
@@ -165,8 +164,6 @@ export class UsersService {
 
     values.push(page * PAGE_LIMIT); // LIMIT
     values.push(page * PAGE_LIMIT - PAGE_LIMIT); // OFFSET
-
-    console.log("VALUES", values);
 
     const where = whereClauses.length
       ? `AND ${whereClauses.join(" AND ")}`
