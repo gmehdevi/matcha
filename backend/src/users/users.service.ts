@@ -124,7 +124,7 @@ export class UsersService {
       );
     }
 
-    if (false && distance !== undefined) {
+    if (distance !== undefined) {
       const locRes = await this.dbContext.query(
         `SELECT location FROM users WHERE auth_user_id = get_current_auth_user_id()`,
       );
