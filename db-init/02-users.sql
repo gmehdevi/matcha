@@ -15,6 +15,7 @@ CREATE TABLE users (
   last_connect TIMESTAMP,
   bio TEXT,
   profile TEXT,
+  birthday DATE,
   interests TEXT[] DEFAULT '{}',
   pictures TEXT[] DEFAULT '{}',
   location point

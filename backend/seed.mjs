@@ -59,6 +59,7 @@ async function seed() {
       const latitude = faker.location.latitude({ max: 44, min: 42 });
       const longitude = faker.location.longitude({ max: 8, min: 6 });
       const bio = "TEST " + faker.person.bio();
+      const birthday = faker.date.birthdate();
       const interests = [
         faker.food.vegetable(),
         faker.animal.type(),
@@ -90,8 +91,8 @@ async function seed() {
       }
 
       const userInsert = `
-        INSERT INTO users (auth_user_id, first_name, last_name, gender, preference, last_connect, location, bio, interests, profile, pictures)
-        VALUES ($1, $2, $3, $4, $5, $6, point($7, $8), $9, $10, $11, $12)
+        INSERT INTO users (auth_user_id, first_name, last_name, gender, preference, last_connect, location, bio, interests, profile, pictures, birthday)
+        VALUES ($1, $2, $3, $4, $5, $6, point($7, $8), $9, $10, $11, $12, $13)
       `;
 
       await client.query(userInsert, [
@@ -107,6 +108,7 @@ async function seed() {
         interests,
         profile,
         pictures,
+        birthday,
       ]);
 
       console.log(`Created user: ${email}`);
