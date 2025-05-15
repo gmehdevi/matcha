@@ -1,10 +1,8 @@
 import {
-  Body,
   Controller,
+  Get,
   HttpException,
   HttpStatus,
-  Param,
-  Post,
   Req,
   UseGuards,
 } from "@nestjs/common";
@@ -18,13 +16,11 @@ import { BlockDto } from "../dto/user.dto";
 export class RecommendedController {
   constructor(private readonly dbContext: DbContext) {}
 
-  // POST /api/relations/:id
+  // Get /api/recommended
   @UseGuards(JwtAuthGuard)
-  @Post(":id")
+  @Get()
   async recommended(
-    @Param("id") id: string,
     @Req() req: Request,
-    @Body() dto: BlockDto,
   ) {
     if (!req.user || !req.user.authUserId) {
       throw new HttpException(
