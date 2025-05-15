@@ -132,7 +132,7 @@ export class UsersService {
           HttpStatus.BAD_REQUEST,
         );
       }
-      const p  = locRes.rows[0].location;
+      const p = locRes.rows[0].location;
       console.log("PPP", p);
       values.push(+p.x);
       values.push(+p.y);
@@ -143,8 +143,11 @@ export class UsersService {
     }
 
     if (interests && interests.length > 0) {
-      values.push(interests);
-      whereClauses.push(`interests && $${values.length}::text[]`);
+      const interestQuery = interests.join(" ");
+      values.push(interestQuery);
+      whereClauses.push(
+        `to_tsvector('english', array_to_string(interests, ' ')) @@ plainto_tsquery('english', $${values.length})`,
+      );
     }
 
     const where = whereClauses.length

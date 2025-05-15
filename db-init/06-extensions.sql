@@ -13,3 +13,11 @@ CREATE EXTENSION IF NOT EXISTS earthdistance;
 -- another example
 -- SELECT * FROM users WHERE point(42.1465,6.4415) <@> location <= 50 * 0.62137119;
 -- here we convert comparison point to miles for the operator
+
+
+-- can alos add extension to fuzzy match words, works with minor typos
+-- CREATE EXTENSION IF NOT EXISTS pg_trgm;
+
+-- can create index if tsearch gets to be slow
+-- CREATE INDEX users_interests_tsv_idx
+--   ON users USING GIN (to_tsvector('english', array_to_string(interests, ' ')));
