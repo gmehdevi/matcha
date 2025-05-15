@@ -102,8 +102,9 @@ export class UsersService {
     maxFame?: number;
     distance?: number;
     interests?: string[];
+    page: number,
   }) {
-    const { minAge, maxAge, minFame, maxFame, distance, interests } = filters;
+    const { minAge, maxAge, minFame, maxFame, distance, interests, page } = filters;
 
     const whereClauses: string[] = [];
     const values: any[] = [];
@@ -121,7 +122,7 @@ export class UsersService {
       );
     }
 
-    if (distance !== undefined) {
+    if (false && distance !== undefined) {
       const locRes = await this.dbContext.query(
         `SELECT location FROM users WHERE auth_user_id = get_current_auth_user_id()`,
       );
@@ -158,12 +159,21 @@ export class UsersService {
       whereClauses.push(`fame_ratings.fame_rating <= $${values.length}`);
     }
 
+    const PAGE_LIMIT = 10;
+
+    values.push(page * PAGE_LIMIT); // LIMIT
+    values.push(page * PAGE_LIMIT - PAGE_LIMIT); // OFFSET
+
+    console.log("VALUES", values);
+
     const where = whereClauses.length
       ? `AND ${whereClauses.join(" AND ")}`
       : "";
     const query = `SELECT * FROM users 
     JOIN fame_ratings ON users.auth_user_id = fame_ratings.auth_user_id
-    WHERE users.auth_user_id != get_current_auth_user_id() ${where}`;
+    WHERE users.auth_user_id != get_current_auth_user_id() ${where}
+    LIMIT $${values.length - 1} OFFSET $${values.length}
+    `;
 
     const result = await this.dbContext.query(query, values);
     return result.rows;

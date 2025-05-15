@@ -44,9 +44,12 @@ export class UsersController {
     @Query("maxFame") maxFame?: string,
     @Query("distance") distance?: string,
     @Query("interests") interests?: string | string[],
+    @Query("page") page?: string,
   ) {
     const parsedInterests =
       typeof interests === "string" ? interests.split(",") : interests;
+
+    const parsedPage = page && +page > 0 ? +page : 1;
 
     return this.usersService.findWithFilters({
       minAge: minAge ? +minAge : undefined,
@@ -55,6 +58,7 @@ export class UsersController {
       maxFame: maxFame ? +maxFame : undefined,
       distance: distance ? +distance * 0.62137119 : undefined, // convert to miles from km input
       interests: parsedInterests,
+      page: parsedPage,
     });
   }
 
