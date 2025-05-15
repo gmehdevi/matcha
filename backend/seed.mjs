@@ -81,7 +81,7 @@ async function seed() {
         const authRes = await client.query(authUserInsert, [email, password]);
         authUserId = authRes.rows[0].id;
       } catch (e) {
-        if (e.code == '23505') {
+        if (e.code == "23505") {
           console.warn(`Skipping existing user: ${email}`);
         } else {
           throw e;
