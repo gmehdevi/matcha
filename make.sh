@@ -62,6 +62,8 @@ if [ "$1" == 'dbreset' ]; then
     docker container rm postgres
     docker volume rm matcha_postgres_data
     docker compose up -d
+    sleep 5
+    docker exec backend npm run seed 42
     exit
 fi
 
