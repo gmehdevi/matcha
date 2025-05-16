@@ -2,7 +2,6 @@ import {
   Controller,
   Post,
   Body,
-  HttpException,
   HttpStatus,
   UseGuards,
   Get,
@@ -13,7 +12,7 @@ import {
 import { AuthService } from "./auth.service";
 import { AuthGuard } from "@nestjs/passport";
 import { UsersService } from "../users/users.service";
-import { ChangePasswordDto } from "../dto/user.dto";
+import { ChangePasswordDto, LoginDto } from "../dto/user.dto";
 import { Request, Response } from "express";
 import "../auth/auth-user.types";
 
@@ -26,61 +25,28 @@ export class AuthController {
 
   // POST /api/auth/login
   @Post("login")
-  async login(@Body() body: any) {
-    try {
-      const res = await this.authService.login(body);
-      this.usersService.updateLastConnected(res.sub);
-      return { success: true, token: res.token };
-    } catch (error) {
-      if (error instanceof Error) {
-        throw new HttpException(error.message, HttpStatus.UNAUTHORIZED);
-      }
-      throw new HttpException(
-        "Unknown error",
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
+  async login(@Body() body: LoginDto) {
+    const res = await this.authService.login(body);
+    this.usersService.updateLastConnected(res.sub);
+    return { success: true, token: res.token };
   }
 
   // GET /api/auth/me
   @UseGuards(AuthGuard("jwt"))
   @Get("me")
   async me(@Req() req: Request) {
-    if (!req.user || !req.user.authUserId) {
-      throw new HttpException(
-        `User id ${req.user?.authUserId} not found`,
-        HttpStatus.NOT_FOUND,
-      );
-    }
-    return this.usersService.findOne(req.user.authUserId);
+    return this.usersService.findOne(req.user!.authUserId);
   }
 
   // POST /api/auth/change-password
   @UseGuards(AuthGuard("jwt"))
   @Post("change-password")
   async changePassword(@Req() req: Request, @Body() dto: ChangePasswordDto) {
-    if (!req.user || !req.user.authUserId) {
-      throw new HttpException(
-        `User id ${req.user?.authUserId} not found`,
-        HttpStatus.NOT_FOUND,
-      );
-    }
-    try {
-      await this.authService.changePassword(
-        req.user.authUserId,
-        dto.oldPassword,
-        dto.newPassword,
-      );
-      return { success: true };
-    } catch (error) {
-      if (error instanceof Error) {
-        throw new HttpException(error.message, HttpStatus.BAD_REQUEST);
-      }
-      throw new HttpException(
-        "Unknown error",
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
-    }
+    await this.authService.changePassword(
+      req.user!.authUserId,
+      dto.oldPassword,
+      dto.newPassword,
+    );
   }
 
   // DELETE /api/auth/me
@@ -90,13 +56,7 @@ export class AuthController {
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response, // TODO : figure out wht this
   ) {
-    if (!req.user || !req.user.authUserId) {
-      throw new HttpException(
-        `User id ${req.user?.authUserId} not found`,
-        HttpStatus.NOT_FOUND,
-      );
-    }
-    const authUserId = req.user.authUserId;
+    const authUserId = req.user!.authUserId;
     console.log("DELETE /auth/me: authUserId=", authUserId);
     await this.usersService.remove(authUserId);
     res.status(HttpStatus.NO_CONTENT);

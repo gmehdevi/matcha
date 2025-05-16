@@ -1,6 +1,6 @@
 import { Injectable, HttpException, HttpStatus } from "@nestjs/common";
 import { pool } from "../db/db";
-import { CreateUserDto, UpdateUserDto } from "../dto/user.dto";
+import { CreateAccountDto, UpdateUserDto, UserQueryDto } from "../dto/user.dto";
 import * as bcrypt from "bcrypt";
 import { DatabaseError } from "pg";
 import { DbContext } from "../db/db-context";
@@ -9,7 +9,8 @@ import { DbContext } from "../db/db-context";
 export class UsersService {
   constructor(private readonly dbContext: DbContext) {}
 
-  async create(createUserDto: CreateUserDto) {
+  async create(createUserDto: CreateAccountDto) {
+    console.log("YAYAY", createUserDto);
     const { email, password, firstName, lastName } = createUserDto;
     const hashedPassword = await bcrypt.hash(password, 10);
     try {
@@ -79,15 +80,15 @@ export class UsersService {
 
     const res = await this.dbContext.query(query, values);
     if (!res.rows.length) {
-      throw new HttpException("User not found", HttpStatus.NOT_FOUND);
+      throw new HttpException("Error updating", HttpStatus.BAD_REQUEST);
     }
     this.updateLastConnected();
     return res.rows[0];
   }
 
-  async updateLastConnected(authId? : number) {
-    console.log("UPDATEING LAST CONNECTED");
-    if(!authId) {
+  async updateLastConnected(authId?: number) {
+    // console.log("UPDATEING LAST CONNECTED");
+    if (!authId) {
       await this.dbContext.query(
         `
         UPDATE users SET last_connect = $1 
@@ -95,12 +96,10 @@ export class UsersService {
         [new Date()],
       );
     } else {
-      // Have to do this bullshit because the request wont have the authId and thus RLS fails
+      // Have to do this bullshit because the login request wont have the authId and thus RLS fails
       const client = await pool.connect();
       await client.query("BEGIN");
-      await client.query(
-        `SET LOCAL rls.authId = '${authId}'`,
-      );
+      await client.query(`SET LOCAL rls.authId = '${authId}'`);
       await client.query(
         `
         UPDATE users SET last_connect = $1 
@@ -124,15 +123,7 @@ export class UsersService {
     return;
   }
 
-  async findWithFilters(filters: {
-    minAge?: number;
-    maxAge?: number;
-    minFame?: number;
-    maxFame?: number;
-    distance?: number;
-    interests?: string[];
-    page: number;
-  }) {
+  async findWithFilters(filters: UserQueryDto) {
     const { minAge, maxAge, minFame, maxFame, distance, interests, page } =
       filters;
 

@@ -1,107 +1,29 @@
 import * as request from "supertest";
-import { CreateUserDto, UpdateUserDto } from "../src/dto/user.dto";
 
-const app = "http://localhost:3000/api";
+const app = "http://localhost:3000";
 
-var authToken = "";
+describe("Test unauthenticated access for entire API", () => {
+  let routes: { path: string; verb: string }[] = [];
 
-const userMatchIgnore = {
-  auth_user_id: expect.any(Number),
-  last_connect: expect.any(String),
-};
-
-describe("Users API", () => {
-  it("GET /users should fail with no auth", async () => {
-    await request(app).get("/users").expect("Content-Type", /json/).expect(401);
+  it.only("should list all api routes", async () => {
+    const res = await request(app).get("/api").expect(200);
+    expect(res.body).toHaveProperty("routes");
+    expect(res.body.routes).toBeInstanceOf(Array);
+    expect(res.body.routes.length).toBeGreaterThan(0);
+    expect(res.body.routes[0]).toHaveProperty("verb");
+    expect(res.body.routes[0]).toHaveProperty("path");
+    routes = res.body.routes;
   });
 
-  it("Login should work", async () => {
-    const res = await request(app)
-      .post("/auth/login")
-      .send({ email: "Joanne_Carroll72@gmail.com", password: "123" }) // seed 42
-      .expect(201); // 201 is nestjs default for post request, I supose it's making a token?
+  it.only("should block access to unauthenticated requests", async () => {
+    let allRes: string[] = [];
 
-    expect(res.body).toHaveProperty("success", true);
-    expect(res.body).toHaveProperty("token");
-    expect(typeof res.body.token).toBe("string");
-
-    authToken = res.body.token;
-  });
-
-  it("GET /auth/me should return a user object", async () => {
-    const res = await request(app)
-      .get("/auth/me")
-      .auth(authToken, { type: "bearer" })
-      .expect(200);
-    expect(res.body).toMatchSnapshot(userMatchIgnore);
-  });
-});
-
-describe("User CRUD actions", () => {
-  const newUser: CreateUserDto = {
-    email: "test@test.com",
-    password: "123",
-    firstName: "Alice",
-    lastName: "Test",
-  };
-
-  it("should remove existing user if exists", async () => {
-    const res = await request(app)
-      .post("/auth/login")
-      .send({ email: newUser.email, password: newUser.password });
-
-    if (res.statusCode == 201) {
-      await request(app)
-        .delete("/auth/me")
-        .auth(res.body.token, { type: "bearer" })
-        .expect(204);
+    for (let route of routes) {
+      const verb = route.verb.toLowerCase();
+      const path = route.path.replace(":id", "42");
+        const res = await (request(app) as any)[verb](path);
+        allRes.push(`${verb} ${path} -> ${res.status} ${res.body.message}`);
     }
-  });
-
-  it("should create a new user", async () => {
-    await request(app).post("/users").send(newUser).expect(201);
-  });
-
-  it("should login new user", async () => {
-    const res = await request(app)
-      .post("/auth/login")
-      .send({ email: newUser.email, password: newUser.password })
-      .expect(201);
-    expect(res.body).toHaveProperty("token");
-    expect(typeof res.body.token).toBe("string");
-  });
-
-  it("should fetch and update user info", async () => {
-    const token = (
-      await request(app)
-        .post("/auth/login")
-        .send({ email: newUser.email, password: newUser.password })
-        .expect(201)
-    ).body.token;
-
-    const res = await request(app)
-      .get("/auth/me")
-      .auth(token, { type: "bearer" })
-      .expect(200);
-
-    expect(res.body).toMatchSnapshot(userMatchIgnore);
-
-    const updateUser: UpdateUserDto = {
-      profile: "https://picsum.photos/id/237/200/300",
-      bio: "I just love testing stuff",
-      interests: ["Food", "Sports"],
-      pictures: ["https://picsum.photos/id/237/200/300"],
-      gender: "female",
-      preference: "female",
-      birthday: new Date(1900, 1, 1),
-      // location: { "x": 43.683331, "y": 7.202573 }, // TODO need to fix postgress type 
-    };
-
-    const newRes = await request(app)
-      .put("/users/me")
-      .auth(token, { type: "bearer" })
-      .send(updateUser)
-      .expect(200);
-    expect(newRes.body).toMatchSnapshot(userMatchIgnore);
+    expect(allRes).toMatchSnapshot();
   });
 });

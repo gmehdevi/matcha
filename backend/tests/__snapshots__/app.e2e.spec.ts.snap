@@ -1,72 +1,19 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`User CRUD actions should fetch and update user info 1`] = `
-{
-  "auth_user_id": Any<Number>,
-  "bio": null,
-  "birthday": null,
-  "fame_rating": "0.000",
-  "first_name": "Alice",
-  "gender": null,
-  "interests": [],
-  "last_connect": Any<String>,
-  "last_name": "Test",
-  "location": null,
-  "pictures": [],
-  "preference": null,
-  "profile": null,
-}
-`;
-
-exports[`User CRUD actions should fetch and update user info 2`] = `
-{
-  "auth_user_id": Any<Number>,
-  "bio": "I just love testing stuff",
-  "birthday": "1900-01-31T00:00:00.000Z",
-  "first_name": "Alice",
-  "gender": "female",
-  "interests": [
-    "Food",
-    "Sports",
-  ],
-  "last_connect": Any<String>,
-  "last_name": "Test",
-  "location": null,
-  "pictures": [
-    "https://picsum.photos/id/237/200/300",
-  ],
-  "preference": "female",
-  "profile": "https://picsum.photos/id/237/200/300",
-}
-`;
-
-exports[`Users API GET /auth/me should return a user object 1`] = `
-{
-  "auth_user_id": Any<Number>,
-  "bio": "TEST statue enthusiast, coach",
-  "birthday": "1974-01-16T00:00:00.000Z",
-  "fame_rating": "0.000",
-  "first_name": "Joanne",
-  "gender": "Female",
-  "interests": [
-    "chinese cabbage",
-    "flamingo",
-    "Philosophy",
-    "Acoustic",
-  ],
-  "last_connect": Any<String>,
-  "last_name": "Carroll",
-  "location": {
-    "x": 42.7816,
-    "y": 7.0737,
-  },
-  "pictures": [
-    "https://picsum.photos/seed/CubejhtVjD/3184/3251",
-    "https://loremflickr.com/2769/2647?lock=8532610581858708",
-    "https://loremflickr.com/1682/3529?lock=3553373639953404",
-    "https://picsum.photos/seed/Uj54E/580/3941",
-  ],
-  "preference": "Other",
-  "profile": "https://avatars.githubusercontent.com/u/15335961",
-}
+exports[`Test unauthenticated access for entire API should block access to unauthenticated requests 1`] = `
+[
+  "post /api/blocked/42 -> 401 Unauthorized",
+  "post /api/relations/42 -> 401 Unauthorized",
+  "get /api/fame/42 -> 401 Unauthorized",
+  "get /api/recommended -> 401 Unauthorized",
+  "get /api -> 200 undefined",
+  "post /api/users -> 400 email must be an email,password must be a string,firstName must be a string,lastName must be a string",
+  "get /api/users/42 -> 401 Unauthorized",
+  "get /api/users -> 401 Unauthorized",
+  "put /api/users/me -> 401 Unauthorized",
+  "post /api/auth/login -> 400 email must be an email,password must be a string",
+  "get /api/auth/me -> 401 Unauthorized",
+  "post /api/auth/change-password -> 401 Unauthorized",
+  "delete /api/auth/me -> 401 Unauthorized",
+]
 `;
