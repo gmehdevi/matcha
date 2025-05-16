@@ -94,7 +94,7 @@ describe("User CRUD actions", () => {
       gender: "female",
       preference: "female",
       birthday: new Date(1900, 1, 1),
-      // location: { "x": 43.683331, "y": 7.202573 }, // TODO need to fix postgress type 
+      // location: { "x": 43.683331, "y": 7.202573 }, // TODO need to fix postgress type
     };
 
     const newRes = await request(app)

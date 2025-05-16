@@ -21,8 +21,8 @@ describe("Test unauthenticated access for entire API", () => {
     for (let route of routes) {
       const verb = route.verb.toLowerCase();
       const path = route.path.replace(":id", "42");
-        const res = await (request(app) as any)[verb](path);
-        allRes.push(`${verb} ${path} -> ${res.status} ${res.body.message}`);
+      const res = await (request(app) as any)[verb](path);
+      allRes.push(`${verb} ${path} -> ${res.status} ${res.body.message}`);
     }
     expect(allRes).toMatchSnapshot();
   });

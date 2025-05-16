@@ -131,10 +131,9 @@ export class UserQueryDto {
   @Min(0)
   distance?: number;
 
-
   @IsOptional()
   @Transform(({ value }) =>
-    typeof value === 'string' ? value.split(',') : value
+    typeof value === "string" ? value.split(",") : value,
   )
   @IsArray()
   @IsString({ each: true })

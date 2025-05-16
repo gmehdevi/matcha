@@ -39,7 +39,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   @Get()
   findFiltered(
-    @Query(new ValidationPipe({ transform: true })) query: UserQueryDto
+    @Query(new ValidationPipe({ transform: true })) query: UserQueryDto,
   ) {
     return this.usersService.findWithFilters(query);
   }

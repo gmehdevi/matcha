@@ -10,11 +10,13 @@ async function bootstrap() {
     credentials: true,
   });
 
-  app.useGlobalPipes(new ValidationPipe({
-    forbidNonWhitelisted: true, // throws error on unknown properties
-    transform: true, // transform json to js types, very cool
-    enableDebugMessages: process.env.PRODUCTION ? false : true,
-  }));
+  app.useGlobalPipes(
+    new ValidationPipe({
+      forbidNonWhitelisted: true, // throws error on unknown properties
+      transform: true, // transform json to js types, very cool
+      enableDebugMessages: process.env.PRODUCTION ? false : true,
+    }),
+  );
 
   app.setGlobalPrefix("api");
   await app.listen(3000);

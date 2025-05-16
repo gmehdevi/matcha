@@ -6,7 +6,7 @@ import { BlockedController } from "./blocked/blocked.controller";
 import { RelationsController } from "./relations/relations.controller";
 import { FameController } from "./fame/fame.controller";
 import { RecommendedController } from "./recommended/recommended.controller";
-import { AppController } from './app.controller';
+import { AppController } from "./app.controller";
 
 @Module({
   imports: [UsersModule, AuthModule, DbModule],
