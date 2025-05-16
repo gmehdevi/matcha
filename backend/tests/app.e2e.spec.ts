@@ -22,10 +22,14 @@ describe("Users API", () => {
     authToken = res.body.token;
   });
 
-  it("GEt /users/1 should return user object", async () => {
+  it("GET /auth/me should return a user object", async () => {
     const res = await request(app)
-      .get("/users/1")
+      .get("/auth/me")
       .auth(authToken, { type: "bearer" })
       .expect(200);
+    expect(res.body).toMatchSnapshot({
+        auth_user_id: expect.any(Number),
+        last_connect: expect.any(String),
+      });
   });
 });
