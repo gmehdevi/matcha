@@ -2,7 +2,6 @@ import { PartialType } from "@nestjs/mapped-types";
 import { Type, Transform } from "class-transformer";
 import {
   IsString,
-  IsEmail,
   IsOptional,
   IsIn,
   IsArray,
@@ -11,29 +10,20 @@ import {
   IsNumber,
   Min,
   Max,
-  IsNotEmpty,
 } from "class-validator";
 
-export class CreateAccountDto {
-  @IsEmail()
-  email: string;
-
-  @IsString()
-  password: string;
-
-  @IsString()
-  firstName: string;
-
-  @IsString()
-  lastName: string;
+export class BlockDto {
+  @IsOptional()
+  @IsIn(["block", "report"])
+  status?: string;
 }
 
-export class LoginDto {
-  @IsEmail()
-  email: string;
+type Relation = "viewed" | "liked" | "unliked";
 
-  @IsString()
-  password: string;
+export class RelationDto {
+  @IsOptional()
+  @IsIn(["viewed", "liked", "unliked"])
+  status?: Relation;
 }
 
 type Gender = "male" | "female" | "other";
@@ -73,28 +63,6 @@ class CreateUserDto {
 }
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {}
-
-export class ChangePasswordDto {
-  @IsString()
-  oldPassword: string;
-
-  @IsString()
-  newPassword: string;
-}
-
-export class BlockDto {
-  @IsOptional()
-  @IsIn(["block", "report"])
-  status?: string;
-}
-
-type Relation = "viewed" | "liked" | "unliked";
-
-export class RelationDto {
-  @IsOptional()
-  @IsIn(["viewed", "liked", "unliked"])
-  status?: Relation;
-}
 
 export class UserQueryDto {
   @IsOptional()

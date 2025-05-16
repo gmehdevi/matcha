@@ -7,6 +7,7 @@ import {
 import { pool } from "../db/db";
 import * as bcrypt from "bcrypt";
 import { JwtService } from "@nestjs/jwt";
+import { UpdeteAuthUserDto } from "../dto/auth.dto";
 
 @Injectable()
 export class AuthService {
@@ -56,23 +57,40 @@ export class AuthService {
     return { token: this.jwtService.sign(payload), sub: payload.sub };
   }
 
-  async changePassword(
-    authId: number,
-    oldPassword: string,
-    newPassword: string,
-  ) {
-    try {
-      await this.validateUser({ authId, password: oldPassword });
-    } catch (_) {
-      throw new HttpException(
-        "Old password is incorrect",
-        HttpStatus.BAD_REQUEST,
-      );
+  async updateAuthUser(authId: number, dto: UpdeteAuthUserDto) {
+    const entries = Object.entries(dto).filter(([, v]) => v !== undefined);
+    if (!entries.length) {
+      throw new HttpException("Nothing to update", HttpStatus.BAD_REQUEST);
     }
-    const hashed = await bcrypt.hash(newPassword, 10);
-    await pool.query("UPDATE auth_users SET password = $1 WHERE id = $2", [
-      hashed,
-      authId,
-    ]);
+    try {
+      await this.validateUser({ authId, password: dto.oldPassword });
+    } catch (_) {
+      throw new HttpException("Password is incorrect", HttpStatus.UNAUTHORIZED);
+    }
+
+    const setClauses: string[] = [];
+    const values: any[] = [];
+
+    values.push(authId);
+
+    if (dto.newEmail) {
+      values.push(dto.newEmail);
+      setClauses.push(`email = $${values.length}`);
+    }
+
+    if (dto.newPassword) {
+      values.push(await bcrypt.hash(dto.newPassword, 10));
+      setClauses.push(`password = $${values.length}`);
+    }
+
+    await pool.query(
+      `
+      UPDATE auth_users SET ${setClauses.join(", ")}
+      WHERE id = $1`,
+      values,
+    );
+    return {
+      message: `User credentials updated successfully`,
+    };
   }
 }

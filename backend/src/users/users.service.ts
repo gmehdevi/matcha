@@ -1,6 +1,7 @@
 import { Injectable, HttpException, HttpStatus } from "@nestjs/common";
 import { pool } from "../db/db";
-import { CreateAccountDto, UpdateUserDto, UserQueryDto } from "../dto/user.dto";
+import { UpdateUserDto, UserQueryDto } from "../dto/user.dto";
+import { CreateAccountDto } from "../dto/auth.dto";
 import * as bcrypt from "bcrypt";
 import { DatabaseError } from "pg";
 import { DbContext } from "../db/db-context";
@@ -10,7 +11,6 @@ export class UsersService {
   constructor(private readonly dbContext: DbContext) {}
 
   async create(createUserDto: CreateAccountDto) {
-    console.log("YAYAY", createUserDto);
     const { email, password, firstName, lastName } = createUserDto;
     const hashedPassword = await bcrypt.hash(password, 10);
     try {
@@ -82,7 +82,7 @@ export class UsersService {
     if (!res.rows.length) {
       throw new HttpException("Error updating", HttpStatus.BAD_REQUEST);
     }
-    this.updateLastConnected();
+    // this.updateLastConnected();
     return res.rows[0];
   }
 
@@ -108,6 +108,7 @@ export class UsersService {
         [new Date(), authId],
       );
       await client.query("COMMIT");
+      client.release();
     }
   }
 

@@ -8,6 +8,7 @@
     "skipLibCheck": true,
     "outDir": "./dist",
     "strictPropertyInitialization": false,
+    "noUnusedLocals": true,
     "types": ["jest", "supertest", "node"]
   },
   "include": ["src/**/*", "tests/**/*"]

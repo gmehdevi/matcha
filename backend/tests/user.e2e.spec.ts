@@ -1,5 +1,6 @@
 import * as request from "supertest";
-import { CreateAccountDto, UpdateUserDto } from "../src/dto/user.dto";
+import { UpdateUserDto } from "../src/dto/user.dto";
+import { CreateAccountDto, UpdeteAuthUserDto } from "../src/dto/auth.dto";
 
 const app = "http://localhost:3000/api";
 
@@ -45,6 +46,12 @@ describe("User CRUD actions", () => {
     lastName: "Test",
   };
 
+  const updatedAuthUser: UpdeteAuthUserDto = {
+    newEmail: "alice@test.com",
+    oldPassword: newUser.password,
+    newPassword: "abc",
+  }
+
   it("should remove existing user if exists", async () => {
     const res = await request(app)
       .post("/auth/login")
@@ -56,6 +63,17 @@ describe("User CRUD actions", () => {
         .auth(res.body.token, { type: "bearer" })
         .expect(204);
     }
+
+    const res2 = await request(app)
+    .post("/auth/login")
+    .send({ email: updatedAuthUser.newEmail, password: updatedAuthUser.newPassword });
+
+  if (res2.statusCode == 201) {
+    await request(app)
+      .delete("/auth/me")
+      .auth(res2.body.token, { type: "bearer" })
+      .expect(204);
+  }
   });
 
   it("should create a new user", async () => {
@@ -103,5 +121,22 @@ describe("User CRUD actions", () => {
       .send(updateUser)
       .expect(200);
     expect(newRes.body).toMatchSnapshot(userMatchIgnore);
+  });
+
+  it("should update user password", async () => {
+    const token = (
+      await request(app)
+        .post("/auth/login")
+        .send({ email: newUser.email, password: newUser.password })
+        .expect(201)
+    ).body.token;
+
+    const res = await request(app)
+      .put("/auth/me")
+      .auth(token, { type: "bearer" })
+      .send(updatedAuthUser)
+
+    expect(res.body).toMatchSnapshot();
+
   });
 });

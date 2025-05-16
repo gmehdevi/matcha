@@ -40,6 +40,12 @@ exports[`User CRUD actions should fetch and update user info 2`] = `
 }
 `;
 
+exports[`User CRUD actions should update user password 1`] = `
+{
+  "message": "User credentials updated successfully",
+}
+`;
+
 exports[`Users API GET /auth/me should return a user object 1`] = `
 {
   "auth_user_id": Any<Number>,

@@ -13,7 +13,7 @@ exports[`Test unauthenticated access for entire API should block access to unaut
   "put /api/users/me -> 401 Unauthorized",
   "post /api/auth/login -> 400 email must be an email,password must be a string",
   "get /api/auth/me -> 401 Unauthorized",
-  "post /api/auth/change-password -> 401 Unauthorized",
+  "put /api/auth/me -> 401 Unauthorized",
   "delete /api/auth/me -> 401 Unauthorized",
 ]
 `;

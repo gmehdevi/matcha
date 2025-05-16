@@ -10,7 +10,6 @@ import { DbContext } from "../db/db-context";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { Request } from "express";
 import "../auth/auth-user.types";
-import { BlockDto } from "../dto/user.dto";
 
 @Controller("recommended")
 export class RecommendedController {

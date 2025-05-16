@@ -7,15 +7,13 @@ import {
   UseGuards,
   Req,
   Param,
-  HttpException,
-  HttpStatus,
   Query,
   ValidationPipe,
 } from "@nestjs/common";
 import { UsersService } from "./users.service";
-import { CreateAccountDto, UpdateUserDto, UserQueryDto } from "../dto/user.dto";
+import { UpdateUserDto, UserQueryDto } from "../dto/user.dto";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
-import { Request } from "express";
+import { CreateAccountDto } from "../dto/auth.dto";
 import "../auth/auth-user.types";
 
 @Controller("users")

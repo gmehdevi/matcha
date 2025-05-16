@@ -8,13 +8,14 @@ import {
   Req,
   Res,
   Delete,
+  Put,
 } from "@nestjs/common";
 import { AuthService } from "./auth.service";
-import { AuthGuard } from "@nestjs/passport";
 import { UsersService } from "../users/users.service";
-import { ChangePasswordDto, LoginDto } from "../dto/user.dto";
+import { UpdeteAuthUserDto, LoginDto } from "../dto/auth.dto";
 import { Request, Response } from "express";
 import "../auth/auth-user.types";
+import { JwtAuthGuard } from "./jwt-auth.guard";
 
 @Controller("auth")
 export class AuthController {
@@ -32,25 +33,21 @@ export class AuthController {
   }
 
   // GET /api/auth/me
-  @UseGuards(AuthGuard("jwt"))
+  @UseGuards(JwtAuthGuard)
   @Get("me")
   async me(@Req() req: Request) {
     return this.usersService.findOne(req.user!.authUserId);
   }
 
-  // POST /api/auth/change-password
-  @UseGuards(AuthGuard("jwt"))
-  @Post("change-password")
-  async changePassword(@Req() req: Request, @Body() dto: ChangePasswordDto) {
-    await this.authService.changePassword(
-      req.user!.authUserId,
-      dto.oldPassword,
-      dto.newPassword,
-    );
+  // PUT /api/auth/me
+  @UseGuards(JwtAuthGuard)
+  @Put("me")
+  async changePassword(@Req() req: Request, @Body() dto: UpdeteAuthUserDto) {
+    return await this.authService.updateAuthUser(req.user!.authUserId, dto);
   }
 
   // DELETE /api/auth/me
-  @UseGuards(AuthGuard("jwt"))
+  @UseGuards(JwtAuthGuard)
   @Delete("me")
   async deleteMe(
     @Req() req: Request,

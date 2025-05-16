@@ -1,5 +1,5 @@
-import { Controller, Get, OnModuleInit, Request } from "@nestjs/common";
-import { Request as ExpressRequest, Router } from "express";
+import { Controller, Get, Request } from "@nestjs/common";
+import { Request as ExpressRequest } from "express";
 
 @Controller()
 export class AppController {
