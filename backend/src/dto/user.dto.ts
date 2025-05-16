@@ -5,17 +5,19 @@ export class CreateUserDto {
   lastName!: string;
 }
 
+type Gender = "male" | "female" | "other";
+
 export class UpdateUserDto {
   firstName?: string;
   lastName?: string;
-  gender?: string;
-  preference?: string;
+  gender?: Gender;
+  preference?: Gender;
   interests?: string[];
   profile?: string;
   pictures?: string[];
-  lastConnect?: string;
-  location?: string;
+  location?: {x: number, y: number};
   birthday?: Date;
+  bio?: string;
 }
 
 export class ChangePasswordDto {

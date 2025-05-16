@@ -56,24 +56,24 @@ export class UsersService {
     return res.rows[0];
   }
 
-  async update(authUserId: number, dto: UpdateUserDto) {
+  async update(dto: UpdateUserDto) {
     const entries = Object.entries(dto).filter(([, v]) => v !== undefined);
     if (!entries.length) {
       throw new HttpException("Nothing to update", HttpStatus.BAD_REQUEST);
     }
 
     const sets: string[] = [];
-    const values: any[] = [authUserId];
+    const values: any[] = [];
     entries.forEach(([key, val], i) => {
       const col = key.replace(/([A-Z])/g, "_$1").toLowerCase();
-      sets.push(`${col} = $${i + 2}`);
+      sets.push(`${col} = $${i + 1}`);
       values.push(val);
     });
 
     const query = `
       UPDATE users
       SET ${sets.join(", ")}
-      WHERE auth_user_id = $1
+      WHERE auth_user_id = get_current_auth_user_id()
       RETURNING *
     `;
 
@@ -81,7 +81,35 @@ export class UsersService {
     if (!res.rows.length) {
       throw new HttpException("User not found", HttpStatus.NOT_FOUND);
     }
+    this.updateLastConnected();
     return res.rows[0];
+  }
+
+  async updateLastConnected(authId? : number) {
+    console.log("UPDATEING LAST CONNECTED");
+    if(!authId) {
+      await this.dbContext.query(
+        `
+        UPDATE users SET last_connect = $1 
+        WHERE auth_user_id = get_current_auth_user_id()`,
+        [new Date()],
+      );
+    } else {
+      // Have to do this bullshit because the request wont have the authId and thus RLS fails
+      const client = await pool.connect();
+      await client.query("BEGIN");
+      await client.query(
+        `SET LOCAL rls.authId = '${authId}'`,
+      );
+      await client.query(
+        `
+        UPDATE users SET last_connect = $1 
+        WHERE auth_user_id = $2
+        `,
+        [new Date(), authId],
+      );
+      await client.query("COMMIT");
+    }
   }
 
   async remove(authUserId: number) {

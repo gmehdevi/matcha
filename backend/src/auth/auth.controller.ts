@@ -28,8 +28,9 @@ export class AuthController {
   @Post("login")
   async login(@Body() body: any) {
     try {
-      const token = await this.authService.login(body);
-      return { success: true, token };
+      const res = await this.authService.login(body);
+      this.usersService.updateLastConnected(res.sub);
+      return { success: true, token: res.token };
     } catch (error) {
       if (error instanceof Error) {
         throw new HttpException(error.message, HttpStatus.UNAUTHORIZED);
@@ -87,13 +88,16 @@ export class AuthController {
   @Delete("me")
   async deleteMe(
     @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
+    @Res({ passthrough: true }) res: Response, // TODO : figure out wht this
   ) {
-    const authUserId = (req.user as any)?.authUserId;
-    console.log("DELETE /auth/me: authUserId=", authUserId);
-    if (!authUserId) {
-      throw new HttpException("Not authenticated", HttpStatus.UNAUTHORIZED);
+    if (!req.user || !req.user.authUserId) {
+      throw new HttpException(
+        `User id ${req.user?.authUserId} not found`,
+        HttpStatus.NOT_FOUND,
+      );
     }
+    const authUserId = req.user.authUserId;
+    console.log("DELETE /auth/me: authUserId=", authUserId);
     await this.usersService.remove(authUserId);
     res.status(HttpStatus.NO_CONTENT);
   }

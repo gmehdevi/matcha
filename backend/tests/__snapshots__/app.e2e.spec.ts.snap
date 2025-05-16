@@ -1,5 +1,45 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`User CRUD actions should fetch and update user info 1`] = `
+{
+  "auth_user_id": Any<Number>,
+  "bio": null,
+  "birthday": null,
+  "fame_rating": "0.000",
+  "first_name": "Alice",
+  "gender": null,
+  "interests": [],
+  "last_connect": Any<String>,
+  "last_name": "Test",
+  "location": null,
+  "pictures": [],
+  "preference": null,
+  "profile": null,
+}
+`;
+
+exports[`User CRUD actions should fetch and update user info 2`] = `
+{
+  "auth_user_id": Any<Number>,
+  "bio": "I just love testing stuff",
+  "birthday": "1900-01-31T00:00:00.000Z",
+  "first_name": "Alice",
+  "gender": "female",
+  "interests": [
+    "Food",
+    "Sports",
+  ],
+  "last_connect": Any<String>,
+  "last_name": "Test",
+  "location": null,
+  "pictures": [
+    "https://picsum.photos/id/237/200/300",
+  ],
+  "preference": "female",
+  "profile": "https://picsum.photos/id/237/200/300",
+}
+`;
+
 exports[`Users API GET /auth/me should return a user object 1`] = `
 {
   "auth_user_id": Any<Number>,

@@ -53,7 +53,7 @@ export class AuthService {
       throw new UnauthorizedException();
     }
     const payload = await this.validateUser({ email, password });
-    return this.jwtService.sign(payload);
+    return { token: this.jwtService.sign(payload), sub: payload.sub };
   }
 
   async changePassword(

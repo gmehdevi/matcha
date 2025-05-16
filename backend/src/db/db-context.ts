@@ -32,6 +32,8 @@ export class DbContext {
         );
       }
 
+      // console.log("QUERY", text);
+      // console.log("PARAMS", params);
       const result = await client.query(text, params);
 
       await client.query("COMMIT");
