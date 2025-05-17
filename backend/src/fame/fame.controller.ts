@@ -12,7 +12,7 @@ export class FameController {
   @Get(":id")
   async fame(@Param("id") id: string) {
     const res = await this.dbContext.query(
-      "SELECT fame_rating from fame_ratings WHERE auth_user_id = $1",
+      "SELECT fame_rating from fame_view WHERE auth_user_id = $1",
       [id],
     );
     return { fame: res.rows[0] };

@@ -40,9 +40,9 @@ export class UsersService {
   async findOne(authUserId: number) {
     const res = await this.dbContext.query(
       `
-    SELECT u.*, fr.fame_rating
+    SELECT u.*, fv.fame_rating
     FROM users u
-    LEFT JOIN fame_ratings fr ON u.auth_user_id = fr.auth_user_id
+    LEFT JOIN fame_view fv ON u.auth_user_id = fv.auth_user_id
     WHERE u.auth_user_id = $1
     `,
       [authUserId],
@@ -172,11 +172,11 @@ export class UsersService {
 
     if (minFame !== undefined) {
       values.push(minFame);
-      whereClauses.push(`fame_ratings.fame_rating >= $${values.length}`);
+      whereClauses.push(`fame_view.fame_rating >= $${values.length}`);
     }
     if (maxFame !== undefined) {
       values.push(maxFame);
-      whereClauses.push(`fame_ratings.fame_rating <= $${values.length}`);
+      whereClauses.push(`fame_view.fame_rating <= $${values.length}`);
     }
 
     const PAGE_LIMIT = 10;
@@ -188,9 +188,9 @@ export class UsersService {
       ? `AND ${whereClauses.join(" AND ")}`
       : "";
     const query = `SELECT * FROM users 
-    JOIN fame_ratings ON users.auth_user_id = fame_ratings.auth_user_id
+    JOIN fame_view ON users.auth_user_id = fame_view.auth_user_id
     WHERE users.auth_user_id != get_current_auth_user_id() ${where}
-    ORDER BY fame_ratings.fame_rating DESC, users.auth_user_id
+    ORDER BY fame_view.fame_rating DESC, users.auth_user_id
     LIMIT $${values.length - 1} OFFSET $${values.length}
     `;
 
