@@ -94,7 +94,7 @@ export class UserQueryDto {
   maxFame?: number;
 
   @IsOptional()
-  @Transform(({ value }) => parseFloat(value) * 0.62137119) // km -> miles
+  @Type(() => Number)
   @IsNumber()
   @Min(0)
   distance?: number;

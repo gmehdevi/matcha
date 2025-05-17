@@ -15,7 +15,10 @@ exports[`Users interaction testing API : GET recommended should get user A data 
   ],
   "last_connect": Any<String>,
   "last_name": "Alcove",
-  "location": null,
+  "location": {
+    "x": 43.683331,
+    "y": 7.202573,
+  },
   "pictures": [],
   "preference": "male",
   "profile": null,
@@ -33,6 +36,14 @@ exports[`Users interaction testing API : GET recommended should recommend all in
 `;
 
 exports[`Users interaction testing API : GET users should filter users based off age query 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : GET users should filter users based off distance query 1`] = `
 [
   "Bobby",
   "Clyve",

@@ -76,6 +76,14 @@ describe("Users interaction testing API :", () => {
       expect(parsRecs(res.body)).toMatchSnapshot();
     });
 
+    it("should filter users based off distance query", async () => {
+      const res = await request(app)
+        .get("/users/?interests=['InteractionTesting']&distance=100")
+        .auth(store.a.token, { type: "bearer" })
+        .expect(200);
+      expect(parsRecs(res.body)).toMatchSnapshot();
+    });
+
     it("should order users based on fame & fame is calculated based off likes", async () => {
       await request(app)
         .post(`/relations/${store.f.id}`)

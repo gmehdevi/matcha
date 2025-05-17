@@ -64,7 +64,11 @@ export class UsersService {
     entries.forEach(([key, val], i) => {
       const col = key.replace(/([A-Z])/g, "_$1").toLowerCase();
       sets.push(`${col} = $${i + 1}`);
-      values.push(val);
+      if (col === "location") {
+        values.push(`(${val.x}, ${val.y})`);
+      } else {
+        values.push(val);
+      }
     });
 
     const query = `
@@ -151,11 +155,10 @@ export class UsersService {
         );
       }
       const p = locRes.rows[0].location;
-      values.push(+p.x);
-      values.push(+p.y);
-      values.push(distance);
+      values.push(`(${p.x}, ${p.y})`);
+      values.push(distance * 0.62137119); // km -> miles
       whereClauses.push(
-        `point ($${values.length - 2}, $${values.length - 1}) <@> location <= $${values.length}`,
+        `$${values.length - 1} <@> location <= $${values.length}`,
       );
     }
 
