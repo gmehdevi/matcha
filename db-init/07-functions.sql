@@ -112,6 +112,20 @@ $$ LANGUAGE plpgsql;
 
 ---------------
 
+-- distance multiplier exponent math graphed here
+-- https://www.desmos.com/calculator#:~:text=Explore%20math%20with%20our%20beautiful%2C%20free%20online%20graphing,algebraic%20equations%2C%20add%20sliders%2C%20animate%20graphs%2C%20and%20more.
+
+-- SELECT i.auth_user_id
+-- 	, interest_score
+-- 	, pref_score
+-- 	, fame_rating + 1 as fame_multiplier
+-- 	, EXP(-0.0115 * distance_km + 1) AS distance_multiplier
+-- FROM get_users_interest_score_to(1016) as i
+-- JOIN get_users_pref_score_to(1016) AS p ON i.auth_user_id = p.auth_user_id
+-- JOIN get_users_distance_to(1016) AS d ON d.auth_user_id = i.auth_user_id
+-- JOIN fame_view AS f ON f.auth_user_id = i.auth_user_id
+-- ;
+
 
 CREATE OR REPLACE FUNCTION get_users_match_score_to(selected_user_id INT)
 RETURNS TABLE (
@@ -121,26 +135,24 @@ RETURNS TABLE (
 AS $$
 BEGIN
   RETURN QUERY
-  WITH selected_user AS (
-    SELECT location FROM users WHERE users.auth_user_id = selected_user_id
-  )
   SELECT
-    u.auth_user_id,
-    (
-      1
-      + 10 * (SELECT interest_score FROM get_users_interest_score_to(selected_user_id) WHERE u.auth_user_id = selected_user_id)
-      + (SELECT pref_score FROM get_users_pref_score_to(selected_user_id) WHERE u.auth_user_id = selected_user_id)
-    ) * ( 
-          1 + (SELECT fame_rating FROM fame_view WHERE u.auth_user_id = selected_user_id)
-        ) * (
-              EXP(-0.0115 * (SELECT distance_km FROM get_users_distance_to(selected_user_id) WHERE u.auth_user_id = selected_user_id) + 1)
-            ) ::double precision as match_score
+    r.auth_user_id,
+    (r.interest_score + r.pref_score) * r.fame_multiplier * r.distance_multiplier
   FROM
-    users u,
-    selected_user s
+    (
+      SELECT i.auth_user_id
+        , interest_score
+        , pref_score
+        , fame_rating + 1 as fame_multiplier
+        , EXP(-0.0115 * distance_km + 1) AS distance_multiplier
+      FROM get_users_interest_score_to(selected_user_id) as i
+      JOIN get_users_pref_score_to(selected_user_id) AS p ON i.auth_user_id = p.auth_user_id
+      JOIN get_users_distance_to(selected_user_id) AS d ON d.auth_user_id = i.auth_user_id
+      JOIN fame_view AS f ON f.auth_user_id = i.auth_user_id
+    ) AS r
   WHERE
-    u.auth_user_id != selected_user_id;
+    r.auth_user_id != selected_user_id;
 END;
 $$ LANGUAGE plpgsql;
 
--- SELECT * FROM get_users_match_score_to(1016);
+-- SELECT * FROM get_users_match_score_to(1016) ORDER BY match_score DESC;
