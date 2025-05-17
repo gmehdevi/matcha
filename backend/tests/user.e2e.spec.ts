@@ -167,4 +167,29 @@ describe("User CRUD actions", () => {
     const res = await request(app).post("/users").send(mockUser);
     expect(res.body).toMatchSnapshot();
   });
+
+  afterAll(async () => {
+    const res = await request(app)
+      .post("/auth/login")
+      .send({ email: mockUser.email, password: mockUser.password });
+
+    if (res.statusCode == 201) {
+      await request(app)
+        .delete("/auth/me")
+        .auth(res.body.token, { type: "bearer" })
+        .expect(204);
+    }
+
+    const res2 = await request(app).post("/auth/login").send({
+      email: updateMockUser.newEmail,
+      password: updateMockUser.newPassword,
+    });
+
+    if (res2.statusCode == 201) {
+      await request(app)
+        .delete("/auth/me")
+        .auth(res2.body.token, { type: "bearer" })
+        .expect(204);
+    }
+  });
 });

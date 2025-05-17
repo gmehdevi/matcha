@@ -29,6 +29,7 @@ export class RecommendedController {
     const res = await this.dbContext.query(
       `
 SELECT * FROM users WHERE auth_user_id != $1
+ORDER BY auth_user_id DESC
 LIMIT 5;
 `,
       [req.user.authUserId],
