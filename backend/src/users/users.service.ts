@@ -187,6 +187,7 @@ export class UsersService {
     const query = `SELECT * FROM users 
     JOIN fame_ratings ON users.auth_user_id = fame_ratings.auth_user_id
     WHERE users.auth_user_id != get_current_auth_user_id() ${where}
+    ORDER BY fame_ratings.fame_rating DESC, users.auth_user_id
     LIMIT $${values.length - 1} OFFSET $${values.length}
     `;
 

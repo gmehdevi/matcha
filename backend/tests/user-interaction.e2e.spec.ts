@@ -1,16 +1,26 @@
 import * as request from "supertest";
 import { users } from "./mockInteractionUsers";
+import { RelationDto } from "../src/dto/user.dto";
 
 const app = "http://localhost:3000/api";
 
-describe("Users interaction testing API", () => {
+describe("Users interaction testing API :", () => {
   type UserKey = keyof typeof users;
   const store: Record<UserKey, { token: string; id: string }> = {
     a: { token: "", id: "" },
     b: { token: "", id: "" },
     c: { token: "", id: "" },
     d: { token: "", id: "" },
+    e: { token: "", id: "" },
+    f: { token: "", id: "" },
   };
+
+  const userMatchIgnore = {
+    auth_user_id: expect.any(Number),
+    last_connect: expect.any(String),
+  };
+
+  const parsRecs = (users: any[]) => users.map((u: any) => u.first_name);
 
   beforeAll(async () => {
     // Create all users
@@ -49,53 +59,82 @@ describe("Users interaction testing API", () => {
     }
   }, 30000);
 
-  describe("Recommended users", () => {
-    it("should recommend compatible users based on gender and preference", async () => {
+  describe("GET users", () => {
+    it("should filter users based off interests query", async () => {
+      const res = await request(app)
+        .get("/users/?interests=['InteractionTesting', 'Apples']")
+        .auth(store.b.token, { type: "bearer" })
+        .expect(200);
+      expect(parsRecs(res.body)).toMatchSnapshot();
+    });
+
+    it("should filter users based off age query", async () => {
+      const res = await request(app)
+        .get("/users/?interests=['InteractionTesting']&minAge=30&maxAge=40")
+        .auth(store.e.token, { type: "bearer" })
+        .expect(200);
+      expect(parsRecs(res.body)).toMatchSnapshot();
+    });
+
+    it("should order users based on fame & fame is calculated based off likes", async () => {
+      await request(app)
+        .post(`/relations/${store.f.id}`)
+        .auth(store.b.token, { type: "bearer" })
+        .send({ status: "liked" } as RelationDto)
+        .expect(201);
+      const res = await request(app)
+        .get("/users/?interests=InteractionTesting")
+        .auth(store.a.token, { type: "bearer" })
+        .expect(200);
+      expect(parsRecs(res.body)).toMatchSnapshot();
+    });
+  });
+
+  describe("GET recommended", () => {
+    it("should get user A data", async () => {
+      const res = await request(app)
+        .get("/auth/me")
+        .auth(store.a.token, { type: "bearer" })
+        .expect(200);
+      expect(res.body).toMatchSnapshot(userMatchIgnore);
+    });
+
+    it("should recommend all interaction test users, except self", async () => {
       // Get recommended users for user A
       const userARecommendations = await request(app)
         .get("/recommended")
         .auth(store.a.token, { type: "bearer" });
 
-      const parsed = (
-        userARecommendations.body as { auth_user_id: string }[]
-      ).map((u) => u.auth_user_id);
-      expect(parsed).toMatchSnapshot("userA-recommendations");
+      const parsed = parsRecs(userARecommendations.body);
+      expect(parsed).toMatchSnapshot();
+      expect(parsed).not.toContain("Alice");
+
       // TODO expand testing once the algo is developed
     });
 
-    /*
-  
-    it("should not recommend blocked users", async () => {
-      // First, have user A block user B
+    it("should remove users from both perspectived should A block B", async () => {
       await request(app)
-        .post(`/blocked/${store.b.id}`)
+        .post(`/blocked/${store.e.id}`)
         .auth(store.a.token, { type: "bearer" })
         .send({ status: "blocked" })
-        .expect(200);
+        .expect(201);
 
-      // Get recommendations for user A
-      const recommendations = await request(app)
+      const recA = await request(app)
         .get("/recommended")
         .auth(store.a.token, { type: "bearer" })
         .expect(200);
 
-      expect(recommendations).toMatchSnapshot();
-    });
-    it("should filter recommendations based on common interests", async () => {
-      // Get recommendations for user A
-      const recommendations = await request(app)
+      expect(parsRecs(recA.body)).not.toContain("Ethan");
+
+      const recB = await request(app)
         .get("/recommended")
-        .auth(tokens.a, { type: "bearer" })
+        .auth(store.a.token, { type: "bearer" })
         .expect(200);
 
-      // Verify that users with common interests are prioritized
-      // This is a bit of a fuzzy test and depends on how your recommendation algorithm works
-      // You might need to adapt it based on your specific implementation
-      expect(recommendations.body).toMatchSnapshot(
-        "interest-based-recommendations",
-      );
+      expect(parsRecs(recB.body)).not.toContain("Alice");
     });
-  });
+
+    /*
 
   describe("User interactions", () => {
     it("should record when a user views another user's profile", async () => {

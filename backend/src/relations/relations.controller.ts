@@ -3,7 +3,7 @@ import { DbContext } from "../db/db-context";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { Request } from "express";
 import "../auth/auth-user.types";
-import { BlockDto } from "../dto/user.dto";
+import { RelationDto } from "../dto/user.dto";
 
 @Controller("relations")
 export class RelationsController {
@@ -15,7 +15,7 @@ export class RelationsController {
   async like(
     @Param("id") id: string,
     @Req() req: Request,
-    @Body() dto: BlockDto,
+    @Body() dto: RelationDto,
   ) {
     await this.dbContext.query(
       "INSERT INTO relations (liker_id, liked_id, status) VALUES ($1, $2, $3)",
