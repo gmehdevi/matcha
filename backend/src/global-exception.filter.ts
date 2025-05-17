@@ -12,8 +12,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   constructor(private readonly httpAdapterHost: HttpAdapterHost) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
-    // In certain situations `httpAdapter` might not be available in the
-    // constructor method, thus we should resolve it here.
     const { httpAdapter } = this.httpAdapterHost;
 
     const ctx = host.switchToHttp();
@@ -21,27 +19,27 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     let httpStatus = HttpStatus.INTERNAL_SERVER_ERROR;
     let message = "Internal server error";
 
-    httpStatus =
-      exception instanceof HttpException
-        ? exception.getStatus()
-        : HttpStatus.INTERNAL_SERVER_ERROR;
-
-    // Check if it's a Postgres error from the `pg` library
     if (
       typeof exception === "object" &&
       exception !== null &&
       "code" in exception &&
-      typeof (exception as any).code === "string" &&
+      typeof exception.code === "string" &&
       "message" in exception &&
-      typeof (exception as any).message === "string"
+      typeof exception.message === "string"
+      // TODO check if there is a better way to detect posgress errors
     ) {
       httpStatus = HttpStatus.BAD_REQUEST;
       message = (exception as any).message;
     }
-    // If it's a standard HttpException
     else if (exception instanceof HttpException) {
       httpStatus = exception.getStatus();
-      message = exception.message;
+
+      const res = exception.getResponse();
+      if (typeof res === "object" && "message" in res) {
+        message = (res.message as string);
+      } else {
+        message = exception.message;
+      }
     }
 
     const responseBody = {
