@@ -14,7 +14,7 @@ import {
 
 export class BlockDto {
   @IsOptional()
-  @IsIn(["block", "report"])
+  @IsIn(["blocked", "reported"])
   status?: string;
 }
 
