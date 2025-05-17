@@ -3,7 +3,6 @@ import { pool } from "../db/db";
 import { UpdateUserDto, UserQueryDto } from "../dto/user.dto";
 import { CreateAccountDto } from "../dto/auth.dto";
 import * as bcrypt from "bcrypt";
-import { DatabaseError } from "pg";
 import { DbContext } from "../db/db-context";
 
 @Injectable()
@@ -34,10 +33,7 @@ export class UsersService {
       return { message: "User created successfully" };
     } catch (error) {
       await pool.query("ROLLBACK");
-      throw new HttpException(
-        "Error creating user: " + (error as DatabaseError).message,
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
+      throw error;
     }
   }
 

@@ -54,3 +54,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     httpAdapter.reply(ctx.getResponse(), responseBody, httpStatus);
   }
 }
+
+// TODO if this proves annoying again
+// https://docs.nestjs.com/exception-filters#exception-filters-1
+// look at switching it to a spesifc exception filter
+// It's possible pg has a type
+// import { DatabaseError } from "pg";
+// that could be used for the filter, would make life simpler, that's for sure

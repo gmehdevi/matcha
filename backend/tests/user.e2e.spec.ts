@@ -161,4 +161,10 @@ describe("User CRUD actions", () => {
 
     expect(res.body).toMatchSnapshot();
   });
+
+  it("should fail to make user with exsiting account", async () => {
+    // remake user with test@test.com as email
+    const res = await request(app).post("/users").send(mockUser);
+    expect(res.body).toMatchSnapshot();
+  });
 });
