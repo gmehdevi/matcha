@@ -28,8 +28,12 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       typeof exception.message === "string"
       // TODO check if there is a better way to detect posgress errors
     ) {
-      httpStatus = HttpStatus.BAD_REQUEST;
-      message = (exception as any).message;
+      if (exception.code === "23503" || "23503") {
+        httpStatus = HttpStatus.CONFLICT;
+      } else {
+        httpStatus = HttpStatus.BAD_REQUEST;
+      }
+      message = exception.message;
     }
     else if (exception instanceof HttpException) {
       httpStatus = exception.getStatus();
