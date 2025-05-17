@@ -80,3 +80,67 @@ $$ LANGUAGE plpgsql;
 
 ---------------
 
+
+CREATE OR REPLACE FUNCTION get_users_pref_score_to(selected_user_id INT)
+RETURNS TABLE (
+  auth_user_id INT,
+  pref_score INT
+)
+AS $$
+BEGIN
+  RETURN QUERY
+  WITH selected_user AS (
+    SELECT gender AS sel_gender, preference AS sel_pref
+    FROM users
+    WHERE users.auth_user_id = selected_user_id
+  )
+  SELECT
+    u.auth_user_id,
+    CASE
+      WHEN u.preference = s.sel_gender AND u.gender = s.sel_pref THEN 100
+      WHEN u.gender = s.sel_pref THEN 10
+      WHEN u.preference = s.sel_gender THEN 5
+      ELSE 0
+    END AS pref_score
+  FROM users u, selected_user s
+  WHERE u.auth_user_id != selected_user_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT * FROM get_users_gender_pref_score_to(1016);
+
+
+---------------
+
+
+CREATE OR REPLACE FUNCTION get_users_match_score_to(selected_user_id INT)
+RETURNS TABLE (
+  auth_user_id INT,
+  match_score DOUBLE PRECISION
+)
+AS $$
+BEGIN
+  RETURN QUERY
+  WITH selected_user AS (
+    SELECT location FROM users WHERE users.auth_user_id = selected_user_id
+  )
+  SELECT
+    u.auth_user_id,
+    (
+      1
+      + 10 * (SELECT interest_score FROM get_users_interest_score_to(selected_user_id) WHERE u.auth_user_id = selected_user_id)
+      + (SELECT pref_score FROM get_users_pref_score_to(selected_user_id) WHERE u.auth_user_id = selected_user_id)
+    ) * ( 
+          1 + (SELECT fame_rating FROM fame_view WHERE u.auth_user_id = selected_user_id)
+        ) * (
+              EXP(-0.0115 * (SELECT distance_km FROM get_users_distance_to(selected_user_id) WHERE u.auth_user_id = selected_user_id) + 1)
+            ) ::double precision as match_score
+  FROM
+    users u,
+    selected_user s
+  WHERE
+    u.auth_user_id != selected_user_id;
+END;
+$$ LANGUAGE plpgsql;
+
+-- SELECT * FROM get_users_match_score_to(1016);
