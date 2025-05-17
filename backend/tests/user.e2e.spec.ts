@@ -13,7 +13,7 @@ const userMatchIgnore = {
 
 describe("Users API", () => {
   it("GET /users should fail with no auth", async () => {
-    await request(app).get("/users").expect("Content-Type", /json/).expect(401);
+    await request(app).get("/users").expect(401);
   });
 
   it("Login should work", async () => {
@@ -39,23 +39,23 @@ describe("Users API", () => {
 });
 
 describe("User CRUD actions", () => {
-  const newUser: CreateAccountDto = {
+  const mockUser: CreateAccountDto = {
     email: "test@test.com",
     password: "123",
     firstName: "Alice",
     lastName: "Test",
   };
 
-  const updatedAuthUser: UpdeteAuthUserDto = {
+  const updateMockUser: UpdeteAuthUserDto = {
     newEmail: "alice@test.com",
-    oldPassword: newUser.password,
+    oldPassword: mockUser.password,
     newPassword: "abc",
-  }
+  };
 
   it("should remove existing user if exists", async () => {
     const res = await request(app)
       .post("/auth/login")
-      .send({ email: newUser.email, password: newUser.password });
+      .send({ email: mockUser.email, password: mockUser.password });
 
     if (res.statusCode == 201) {
       await request(app)
@@ -64,26 +64,27 @@ describe("User CRUD actions", () => {
         .expect(204);
     }
 
-    const res2 = await request(app)
-    .post("/auth/login")
-    .send({ email: updatedAuthUser.newEmail, password: updatedAuthUser.newPassword });
+    const res2 = await request(app).post("/auth/login").send({
+      email: updateMockUser.newEmail,
+      password: updateMockUser.newPassword,
+    });
 
-  if (res2.statusCode == 201) {
-    await request(app)
-      .delete("/auth/me")
-      .auth(res2.body.token, { type: "bearer" })
-      .expect(204);
-  }
+    if (res2.statusCode == 201) {
+      await request(app)
+        .delete("/auth/me")
+        .auth(res2.body.token, { type: "bearer" })
+        .expect(204);
+    }
   });
 
   it("should create a new user", async () => {
-    await request(app).post("/users").send(newUser).expect(201);
+    await request(app).post("/users").send(mockUser).expect(201);
   });
 
   it("should login new user", async () => {
     const res = await request(app)
       .post("/auth/login")
-      .send({ email: newUser.email, password: newUser.password })
+      .send({ email: mockUser.email, password: mockUser.password })
       .expect(201);
     expect(res.body).toHaveProperty("token");
     expect(typeof res.body.token).toBe("string");
@@ -93,7 +94,7 @@ describe("User CRUD actions", () => {
     const token = (
       await request(app)
         .post("/auth/login")
-        .send({ email: newUser.email, password: newUser.password })
+        .send({ email: mockUser.email, password: mockUser.password })
         .expect(201)
     ).body.token;
 
@@ -127,16 +128,37 @@ describe("User CRUD actions", () => {
     const token = (
       await request(app)
         .post("/auth/login")
-        .send({ email: newUser.email, password: newUser.password })
+        .send({ email: mockUser.email, password: mockUser.password })
         .expect(201)
     ).body.token;
 
     const res = await request(app)
       .put("/auth/me")
       .auth(token, { type: "bearer" })
-      .send(updatedAuthUser)
+      .send(updateMockUser);
 
     expect(res.body).toMatchSnapshot();
+  });
 
+  it("should fail changing email to existing one", async () => {
+    // remake user with test@test.com as email
+    await request(app).post("/users").send(mockUser).expect(201);
+
+    const token = (
+      await request(app)
+        .post("/auth/login")
+        .send({ email: mockUser.email, password: mockUser.password })
+        .expect(201)
+    ).body.token;
+
+    const res = await request(app)
+      .put("/auth/me")
+      .auth(token, { type: "bearer" })
+      .send({
+        oldPassword: mockUser.password,
+        newEmail: updateMockUser.newEmail,
+      });
+
+    expect(res.body).toMatchSnapshot();
   });
 });

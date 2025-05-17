@@ -1,5 +1,12 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`User CRUD actions should fail changing email to existing one 1`] = `
+{
+  "message": "duplicate key value violates unique constraint "auth_users_email_key"",
+  "statusCode": 400,
+}
+`;
+
 exports[`User CRUD actions should fetch and update user info 1`] = `
 {
   "auth_user_id": Any<Number>,
