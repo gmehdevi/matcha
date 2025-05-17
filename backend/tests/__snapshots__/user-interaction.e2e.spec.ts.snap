@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Users interaction testing API Recommended users should recommend compatible users based on gender and preference: userA-recommendations 1`] = `
+[
+  2,
+  3,
+  4,
+  5,
+  6,
+]
+`;

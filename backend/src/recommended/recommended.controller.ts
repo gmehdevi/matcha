@@ -28,29 +28,7 @@ export class RecommendedController {
 
     const res = await this.dbContext.query(
       `
-WITH current_user_id AS $1,
-seen_users AS (
-  SELECT liked_id
-  FROM relations
-  WHERE liker_id = (SELECT id FROM current_user_id)
-),
-users_who_viewed_me AS (
-  SELECT liker_id
-  FROM relations
-  WHERE liked_id = (SELECT id FROM current_user_id)
-),
-candidates AS (
-  SELECT u.*
-  FROM users u
-  WHERE u.auth_user_id != (SELECT id FROM current_user_id) -- exclude self
-    AND u.auth_user_id NOT IN (SELECT liked_id FROM seen_users) -- not already seen
-)
-SELECT
-  c.*,
-  CASE WHEN c.auth_user_id IN (SELECT liker_id FROM users_who_viewed_me)
-       THEN 1 ELSE 0 END AS viewed_me_first
-FROM candidates c
-ORDER BY viewed_me_first DESC, c.last_connect DESC NULLS LAST
+SELECT * FROM users WHERE auth_user_id != $1
 LIMIT 5;
 `,
       [req.user.authUserId],

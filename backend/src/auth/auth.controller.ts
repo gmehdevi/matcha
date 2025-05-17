@@ -29,7 +29,7 @@ export class AuthController {
   async login(@Body() body: LoginDto) {
     const res = await this.authService.login(body);
     this.usersService.updateLastConnected(res.sub);
-    return { success: true, token: res.token };
+    return { success: true, token: res.token, id: res.sub };
   }
 
   // GET /api/auth/me

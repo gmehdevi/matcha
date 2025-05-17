@@ -34,17 +34,19 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         httpStatus = HttpStatus.BAD_REQUEST;
       }
       message = exception.message;
-    }
-    else if (exception instanceof HttpException) {
+    } else if (exception instanceof HttpException) {
       httpStatus = exception.getStatus();
 
       const res = exception.getResponse();
       if (typeof res === "object" && "message" in res) {
-        message = (res.message as string);
+        message = res.message as string;
       } else {
         message = exception.message;
       }
     }
+
+    // TODO only for dev, should be removed after
+    console.log("EXCEPTION", exception);
 
     const responseBody = {
       statusCode: httpStatus,
