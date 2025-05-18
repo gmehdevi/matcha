@@ -195,10 +195,7 @@ export class UsersService {
       `;
       if (relationByMe === "viewed" || relationByMe === "liked") {
         whereClauses.push(
-          clause.replace(
-            "$AND",
-            "AND (rBy.status = 'viewed' OR rBy.status = 'liked')",
-          ),
+          clause.replace("$AND", "AND rBy.status IN ('viewed', 'liked')"),
         );
       }
       if (relationByMe === "liked") {
@@ -218,10 +215,7 @@ export class UsersService {
       `;
       if (relationToMe === "viewed" || relationToMe === "liked") {
         whereClauses.push(
-          clause.replace(
-            "$AND",
-            "AND (rTo.status = 'viewed' OR rTo.status = 'liked')",
-          ),
+          clause.replace("$AND", "AND rTo.status IN ('viewed', 'liked')"),
         );
       }
       if (relationToMe === "liked") {
