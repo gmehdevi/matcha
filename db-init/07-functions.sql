@@ -137,19 +137,12 @@ BEGIN
   RETURN QUERY
   SELECT
     r.auth_user_id,
-    (r.interest_score + r.pref_score) * r.fame_multiplier * r.distance_multiplier
+    (i.interest_score + p.pref_score) * (f.fame_rating + 1) * EXP(-0.0115 * d.distance_km + 1) AS match_score
   FROM
-    (
-      SELECT i.auth_user_id
-        , interest_score
-        , pref_score
-        , fame_rating + 1 as fame_multiplier
-        , EXP(-0.0115 * distance_km + 1) AS distance_multiplier
-      FROM get_users_interest_score_to(selected_user_id) as i
-      JOIN get_users_pref_score_to(selected_user_id) AS p ON i.auth_user_id = p.auth_user_id
-      JOIN get_users_distance_to(selected_user_id) AS d ON d.auth_user_id = i.auth_user_id
-      JOIN fame_view AS f ON f.auth_user_id = i.auth_user_id
-    ) AS r
+    get_users_interest_score_to(selected_user_id) as i
+    JOIN get_users_pref_score_to(selected_user_id) AS p ON i.auth_user_id = p.auth_user_id
+    JOIN get_users_distance_to(selected_user_id) AS d ON d.auth_user_id = i.auth_user_id
+    JOIN fame_view AS f ON f.auth_user_id = i.auth_user_id
   WHERE
     r.auth_user_id != selected_user_id;
 END;
