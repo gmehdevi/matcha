@@ -136,7 +136,7 @@ AS $$
 BEGIN
   RETURN QUERY
   SELECT
-    r.auth_user_id,
+    i.auth_user_id,
     (i.interest_score + p.pref_score) * (f.fame_rating + 1) * EXP(-0.0115 * d.distance_km + 1) AS match_score
   FROM
     get_users_interest_score_to(selected_user_id) as i
@@ -144,7 +144,7 @@ BEGIN
     JOIN get_users_distance_to(selected_user_id) AS d ON d.auth_user_id = i.auth_user_id
     JOIN fame_view AS f ON f.auth_user_id = i.auth_user_id
   WHERE
-    r.auth_user_id != selected_user_id;
+    i.auth_user_id != selected_user_id;
 END;
 $$ LANGUAGE plpgsql;
 
