@@ -236,7 +236,7 @@ export class UsersService {
     const where = whereClauses.length
       ? `AND ${whereClauses.join(" AND ")}`
       : "";
-    const query = `SELECT u.* FROM users u
+    const query = `SELECT * FROM users u
     JOIN fame_view f ON u.auth_user_id = f.auth_user_id
     WHERE u.auth_user_id != get_current_auth_user_id() ${where}
     ORDER BY f.fame_rating DESC, u.auth_user_id

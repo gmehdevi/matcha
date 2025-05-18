@@ -169,6 +169,32 @@ describe("Users interaction testing API :", () => {
     });
   });
 
+  describe("User object's returned", () => {
+    it("should containe fame_rating on GET /users", async () => {
+      const res = await request(app)
+        .get("/users")
+        .auth(store.a.token, { type: "bearer" })
+        .expect(200);
+
+      res.body.map((u: any) => expect(u).toHaveProperty("fame_rating"));
+    });
+
+    it("should containe fame_rating on GET /auth/me", async () => {
+      const res = await request(app)
+        .get("/auth/me")
+        .auth(store.a.token, { type: "bearer" })
+        .expect(200);
+      expect(res.body).toHaveProperty("fame_rating");
+    });
+
+    it("should containe fame_rating on GET /recommended", async () => {
+      const res = await request(app)
+        .get("/recommended")
+        .auth(store.a.token, { type: "bearer" });
+      res.body.map((u: any) => expect(u).toHaveProperty("fame_rating"));
+    });
+  });
+
   afterAll(async () => {
     // maybe, will see
   });
