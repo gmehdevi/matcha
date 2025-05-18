@@ -96,6 +96,34 @@ describe("Users interaction testing API :", () => {
         .expect(200);
       expect(parsRecs(res.body)).toMatchSnapshot();
     });
+
+    it("should filter based on relation interaction", async () => {
+      await request(app)
+        .post(`/relations/${store.f.id}`)
+        .auth(store.a.token, { type: "bearer" })
+        .send({ status: "viewed" } as RelationDto)
+        .expect(201);
+
+      const res = await request(app)
+        .get("/users/?relationByMe=viewed")
+        .auth(store.a.token, { type: "bearer" })
+        .expect(200);
+      expect(parsRecs(res.body)).toContain('Fanny');
+
+      const res2 = await request(app)
+        .get("/users/?relationToMe=liked")
+        .auth(store.f.token, { type: "bearer" })
+        .expect(200);
+      expect(parsRecs(res2.body)).toContain('Bobby');
+      expect(parsRecs(res2.body)).not.toContain('Alice');
+
+      const res3 = await request(app)
+        .get("/users/?relationToMe=unseen")
+        .auth(store.b.token, {type: "bearer"})
+        .expect(200);
+      expect(parsRecs(res3.body)).not.toContain("Fanny");
+
+    });
   });
 
   describe("GET recommended", () => {
@@ -108,7 +136,6 @@ describe("Users interaction testing API :", () => {
     });
 
     it("should recommend all interaction test users, except self", async () => {
-      // Get recommended users for user A
       const userARecommendations = await request(app)
         .get("/recommended")
         .auth(store.a.token, { type: "bearer" });

@@ -139,5 +139,5 @@ if [ "$1" == 'test' ]; then
   exit
 fi
 
-echo "Usage    ./gen_env.sh [dbreset | restart | cleanenv | genev | test]"
+echo "Usage    ./gen_env.sh [dbreset | restart | cleanenv | genev | seed {?number} | test]"
 echo "typicaly ./gen_env.sh genenv"
