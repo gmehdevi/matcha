@@ -49,9 +49,8 @@
         {{ current.bio }}
       </div>
 
-      <!-- controls: unlike, block, like -->
       <div class="controls">
-        <v-btn icon @click="() => handleSwipe('unlike')">
+        <v-btn icon @click="() => handleSwipe('unliked')">
           <v-icon size="2em">mdi-close</v-icon>
         </v-btn>
 
@@ -59,7 +58,7 @@
           <v-icon size="2em">mdi-block-helper</v-icon>
         </v-btn>
 
-        <v-btn icon @click="() => handleSwipe('like')">
+        <v-btn icon @click="() => handleSwipe('liked')">
           <v-icon size="2em">mdi-heart</v-icon>
         </v-btn>
       </div>
