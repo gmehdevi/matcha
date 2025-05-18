@@ -13,7 +13,7 @@ export const users = {
     update: {
       gender: "female",
       preference: "male",
-      birthday: new Date(1980, 1, 1),
+      birthday: new Date(Date.UTC(1980, 0, 1)),
       interests: ["Apples", "Bannanas", "InteractionTesting"],
       location: {
         x: 43.683331, // Base location
@@ -33,7 +33,7 @@ export const users = {
     update: {
       gender: "male",
       preference: "female",
-      birthday: new Date(1985, 1, 1),
+      birthday: new Date(Date.UTC(1985, 0, 1)),
       interests: ["Bannanas", "Clementines", "InteractionTesting"],
       location: {
         x: 43.86364, // ~31km from Alice
@@ -53,7 +53,7 @@ export const users = {
     update: {
       gender: "male",
       preference: "other",
-      birthday: new Date(1990, 1, 1),
+      birthday: new Date(Date.UTC(1990, 0, 1)),
       interests: ["Clementines", "Durian", "InteractionTesting"],
       location: {
         x: 44.04387, // ~63km from Alice
@@ -73,7 +73,7 @@ export const users = {
     update: {
       gender: "other",
       preference: "other",
-      birthday: new Date(1995, 1, 1),
+      birthday: new Date(Date.UTC(1995, 0, 1)),
       interests: ["Durian", "Apples", "InteractionTesting"],
       location: {
         x: 44.22401, // ~95km from Alice
@@ -93,7 +93,7 @@ export const users = {
     update: {
       gender: "male",
       preference: "female",
-      birthday: new Date(2000, 1, 1),
+      birthday: new Date(Date.UTC(2000, 0, 1)),
       interests: ["Elderberry", "Fig", "InteractionTesting"],
       location: {
         x: 44.40404, // ~126km from Alice
@@ -113,7 +113,7 @@ export const users = {
     update: {
       gender: "male",
       preference: "female",
-      birthday: new Date(2005, 1, 1),
+      birthday: new Date(Date.UTC(2005, 0, 1)),
       interests: ["Fig", "Grapes", "InteractionTesting"],
       location: {
         x: 44.58398, // ~153km from Alice

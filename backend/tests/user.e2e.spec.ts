@@ -17,14 +17,14 @@ describe("Users API", () => {
 
 describe("User CRUD actions", () => {
   const mockUser: CreateAccountDto = {
-    email: "test@test.com",
+    email: "test@crud.com",
     password: "123",
     firstName: "Alice",
     lastName: "Test",
   };
 
   const updateMockUser: UpdeteAuthUserDto = {
-    newEmail: "alice@test.com",
+    newEmail: "alice@crud.com",
     oldPassword: mockUser.password,
     newPassword: "abc",
   };
@@ -89,7 +89,7 @@ describe("User CRUD actions", () => {
       pictures: ["https://picsum.photos/id/237/200/300"],
       gender: "female",
       preference: "female",
-      birthday: new Date(1900, 1, 1),
+      birthday: new Date(Date.UTC(1900, 0, 1)),
       // location: { "x": 43.683331, "y": 7.202573 }, // TODO need to fix postgress type
     };
 

@@ -4,7 +4,7 @@ exports[`Users interaction testing API : GET recommended should get user A data 
 {
   "auth_user_id": Any<Number>,
   "bio": null,
-  "birthday": "1980-01-31T00:00:00.000Z",
+  "birthday": "1980-01-01T00:00:00.000Z",
   "fame_rating": "0.000",
   "first_name": "Alice",
   "gender": "female",

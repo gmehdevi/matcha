@@ -36,7 +36,7 @@ exports[`User CRUD actions should fetch and update user info 2`] = `
 {
   "auth_user_id": Any<Number>,
   "bio": "I just love testing stuff",
-  "birthday": "1900-01-31T00:00:00.000Z",
+  "birthday": "1900-01-01T00:00:00.000Z",
   "first_name": "Alice",
   "gender": "female",
   "interests": [

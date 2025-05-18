@@ -115,5 +115,29 @@ if [ "$1" == 'seed' ]; then
   exit
 fi
 
-echo "Usage    ./gen_env.sh [dbreset | restart | cleanenv | genev]"
+if [ "$1" == 'test' ]; then
+  export $(grep -v '^#' $ENV_FILE | xargs)
+
+  QUERY="DELETE FROM auth_users;"
+
+  echo "Clearing database of all users"
+  docker exec \
+      -e POSTGRES_SUPERUSER="$POSTGRES_SUPERUSER" \
+      -e POSTGRES_DB="$POSTGRES_DB" \
+      -e PASSWORD="$POSTGRES_SUPERUSER_PASSWORD" \
+        postgres psql \
+      -U "$POSTGRES_SUPERUSER" \
+      -d "$POSTGRES_DB" \
+      -h localhost \
+      --tuples-only \
+      -c "$QUERY"
+
+  docker exec backend apt-get install git
+
+  echo "Launching tests in watch mode"
+  docker exec backend npx jest --watchAll
+  exit
+fi
+
+echo "Usage    ./gen_env.sh [dbreset | restart | cleanenv | genev | test]"
 echo "typicaly ./gen_env.sh genenv"
