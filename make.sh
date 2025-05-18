@@ -135,7 +135,7 @@ if [ "$1" == 'test' ]; then
   docker exec backend apt-get install git
 
   echo "Launching tests in watch mode"
-  docker exec backend npx jest --watchAll
+  docker exec backend npx jest
   exit
 fi
 
