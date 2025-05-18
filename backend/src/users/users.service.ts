@@ -125,8 +125,17 @@ export class UsersService {
   }
 
   async findWithFilters(filters: UserQueryDto) {
-    const { minAge, maxAge, minFame, maxFame, distance, interests, page } =
-      filters;
+    const {
+      minAge,
+      maxAge,
+      minFame,
+      maxFame,
+      distance,
+      interests,
+      page,
+      relationByMe,
+      relationToMe,
+    } = filters;
 
     const whereClauses: string[] = [];
     const values: any[] = [];
@@ -172,11 +181,57 @@ export class UsersService {
 
     if (minFame !== undefined) {
       values.push(minFame);
-      whereClauses.push(`fame_view.fame_rating >= $${values.length}`);
+      whereClauses.push(`f.fame_rating >= $${values.length}`);
     }
     if (maxFame !== undefined) {
       values.push(maxFame);
-      whereClauses.push(`fame_view.fame_rating <= $${values.length}`);
+      whereClauses.push(`f.fame_rating <= $${values.length}`);
+    }
+
+    if (relationByMe !== undefined) {
+      const clause = `EXISTS (
+        SELECT 1 FROM relations rBy
+        WHERE rBy.liker_id = get_current_auth_user_id() AND rBy.liked_id = u.auth_user_id $AND )
+      `;
+      if (relationByMe === "viewed" || relationByMe === "liked") {
+        whereClauses.push(
+          clause.replace(
+            "$AND",
+            "AND (rBy.status = 'viewed' OR rBy.status = 'liked')",
+          ),
+        );
+      }
+      if (relationByMe === "liked") {
+        whereClauses.push(clause.replace("$AND", "AND rBy.status = 'liked'"));
+      }
+      if (relationByMe === "unseen") {
+        whereClauses.push(
+          "NOT EXISTS (SELECT 1 FROM relations rBy WHERE rBy.liker_id = get_current_auth_user_id())"
+        );
+      }
+    }
+
+    if (relationToMe !== undefined) {
+      const clause = `EXISTS (
+      SELECT 1 FROM relations rTo
+      WHERE rTo.liked_id = get_current_auth_user_id() AND rTo.liker_id = u.auth_user_id $AND )
+      `;
+      if (relationToMe === "viewed" || relationToMe === "liked") {
+        whereClauses.push(
+          clause.replace(
+            "$AND",
+            "AND (rTo.status = 'viewed' OR rTo.status = 'liked')",
+          ),
+        );
+      }
+      if (relationToMe === "liked") {
+        whereClauses.push(clause.replace("$AND", "AND rTo.status = 'liked'"));
+      }
+      if (relationToMe === "unseen") {
+        whereClauses.push(
+          "NOT EXISTS (SELECT 1 FROM relations rTo WHERE rTo.liker_id = get_current_auth_user_id())"
+        );
+      }
     }
 
     const PAGE_LIMIT = 10;
@@ -187,10 +242,10 @@ export class UsersService {
     const where = whereClauses.length
       ? `AND ${whereClauses.join(" AND ")}`
       : "";
-    const query = `SELECT * FROM users 
-    JOIN fame_view ON users.auth_user_id = fame_view.auth_user_id
-    WHERE users.auth_user_id != get_current_auth_user_id() ${where}
-    ORDER BY fame_view.fame_rating DESC, users.auth_user_id
+    const query = `SELECT u.* FROM users u
+    JOIN fame_view f ON u.auth_user_id = f.auth_user_id
+    WHERE u.auth_user_id != get_current_auth_user_id() ${where}
+    ORDER BY f.fame_rating DESC, u.auth_user_id
     LIMIT $${values.length - 1} OFFSET $${values.length}
     `;
 

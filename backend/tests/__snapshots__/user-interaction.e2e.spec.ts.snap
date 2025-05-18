@@ -35,26 +35,6 @@ exports[`Users interaction testing API : GET recommended should recommend all in
 ]
 `;
 
-exports[`Users interaction testing API : GET users should filter based on relation interaction 1`] = `
-[
-  "Fanny",
-  "Bobby",
-  "Clyve",
-  "Dianna",
-  "Ethan",
-]
-`;
-
-exports[`Users interaction testing API : GET users should filter based on relation interaction 2`] = `
-[
-  "Fanny",
-  "Bobby",
-  "Clyve",
-  "Dianna",
-  "Ethan",
-]
-`;
-
 exports[`Users interaction testing API : GET users should filter users based off age query 1`] = `
 [
   "Bobby",

@@ -12,7 +12,7 @@ import {
   Max,
 } from "class-validator";
 
-const blocked = ["blocked", "reported"];
+const blocked = ["blocked", "reported"] as const;
 type Blocked = (typeof blocked)[number];
 
 export class BlockDto {
@@ -21,7 +21,7 @@ export class BlockDto {
   status?: Blocked;
 }
 
-const relation = ["viewed", "liked", "unliked"];
+const relation = ["viewed", "liked", "unliked"] as const;
 type Relation = (typeof relation)[number];
 
 export class RelationDto {
@@ -30,7 +30,7 @@ export class RelationDto {
   status?: Relation;
 }
 
-const gender = ["male", "female", "other"];
+const gender = ["male", "female", "other"] as const;
 type Gender = (typeof gender)[number];
 
 class CreateUserDto {
@@ -69,15 +69,20 @@ class CreateUserDto {
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {}
 
+const relationBetween = ["viewed", "liked", "unseen"] as const;
+type RelationBetween = (typeof relationBetween)[number];
 
-const relationBetween = ['viewed', 'liked', 'unseen'];
-type RelationBetween = typeof relationBetween[number];
+const sortBy = [
+  "fame",
+  "matchScore",
+  "distance",
+  "age",
+  "numTagsMatched",
+] as const;
+type SortBy = (typeof sortBy)[number];
 
-const sortBy = ['fame' , 'matchScore' , 'distance' , 'age' , 'numTagsMatched']
-type SortBy = typeof sortBy[number];
-
-const order = ['asc', 'desc'];
-type Order = typeof order[number];
+const order = ["asc", "desc"] as const;
+type Order = (typeof order)[number];
 
 export class UserQueryDto {
   @IsOptional()
@@ -140,11 +145,11 @@ export class UserQueryDto {
 
   @IsOptional()
   @IsIn(relationBetween)
-  relationByMe?: RelationBetween
+  relationByMe?: RelationBetween;
 
   @IsOptional()
   @IsIn(relationBetween)
-  relationToMe?: RelationBetween
+  relationToMe?: RelationBetween;
 
   @IsOptional()
   @IsIn(sortBy)
