@@ -1,4 +1,4 @@
-CREATE OR REPLACE VIEW fame_ratings AS
+CREATE OR REPLACE VIEW fame_view AS
 SELECT
   u.id AS auth_user_id,
   ROUND(

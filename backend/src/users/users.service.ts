@@ -1,15 +1,15 @@
 import { Injectable, HttpException, HttpStatus } from "@nestjs/common";
 import { pool } from "../db/db";
-import { CreateUserDto, UpdateUserDto } from "../dto/user.dto";
+import { UpdateUserDto, UserQueryDto } from "../dto/user.dto";
+import { CreateAccountDto } from "../dto/auth.dto";
 import * as bcrypt from "bcrypt";
-import { DatabaseError } from "pg";
 import { DbContext } from "../db/db-context";
 
 @Injectable()
 export class UsersService {
   constructor(private readonly dbContext: DbContext) {}
 
-  async create(createUserDto: CreateUserDto) {
+  async create(createUserDto: CreateAccountDto) {
     const { email, password, firstName, lastName } = createUserDto;
     const hashedPassword = await bcrypt.hash(password, 10);
     try {
@@ -33,19 +33,16 @@ export class UsersService {
       return { message: "User created successfully" };
     } catch (error) {
       await pool.query("ROLLBACK");
-      throw new HttpException(
-        "Error creating user: " + (error as DatabaseError).message,
-        HttpStatus.INTERNAL_SERVER_ERROR,
-      );
+      throw error;
     }
   }
 
   async findOne(authUserId: number) {
     const res = await this.dbContext.query(
       `
-    SELECT u.*, fr.fame_rating
+    SELECT u.*, fv.fame_rating
     FROM users u
-    LEFT JOIN fame_ratings fr ON u.auth_user_id = fr.auth_user_id
+    LEFT JOIN fame_view fv ON u.auth_user_id = fv.auth_user_id
     WHERE u.auth_user_id = $1
     `,
       [authUserId],
@@ -56,32 +53,63 @@ export class UsersService {
     return res.rows[0];
   }
 
-  async update(authUserId: number, dto: UpdateUserDto) {
+  async update(dto: UpdateUserDto) {
     const entries = Object.entries(dto).filter(([, v]) => v !== undefined);
     if (!entries.length) {
       throw new HttpException("Nothing to update", HttpStatus.BAD_REQUEST);
     }
 
     const sets: string[] = [];
-    const values: any[] = [authUserId];
+    const values: any[] = [];
     entries.forEach(([key, val], i) => {
       const col = key.replace(/([A-Z])/g, "_$1").toLowerCase();
-      sets.push(`${col} = $${i + 2}`);
-      values.push(val);
+      sets.push(`${col} = $${i + 1}`);
+      if (col === "location") {
+        values.push(`(${val.x}, ${val.y})`);
+      } else {
+        values.push(val);
+      }
     });
 
     const query = `
       UPDATE users
       SET ${sets.join(", ")}
-      WHERE auth_user_id = $1
+      WHERE auth_user_id = get_current_auth_user_id()
       RETURNING *
     `;
 
     const res = await this.dbContext.query(query, values);
     if (!res.rows.length) {
-      throw new HttpException("User not found", HttpStatus.NOT_FOUND);
+      throw new HttpException("Error updating", HttpStatus.BAD_REQUEST);
     }
+    // this.updateLastConnected();
     return res.rows[0];
+  }
+
+  async updateLastConnected(authId?: number) {
+    // console.log("UPDATEING LAST CONNECTED");
+    if (!authId) {
+      await this.dbContext.query(
+        `
+        UPDATE users SET last_connect = $1 
+        WHERE auth_user_id = get_current_auth_user_id()`,
+        [new Date()],
+      );
+    } else {
+      // Have to do this bullshit because the login request wont have the authId and thus RLS fails
+      const client = await pool.connect();
+      await client.query("BEGIN");
+      await client.query(`SET LOCAL rls.authId = '${authId}'`);
+      await client.query(
+        `
+        UPDATE users SET last_connect = $1 
+        WHERE auth_user_id = $2
+        `,
+        [new Date(), authId],
+      );
+      await client.query("COMMIT");
+      client.release();
+    }
   }
 
   async remove(authUserId: number) {
@@ -96,17 +124,18 @@ export class UsersService {
     return;
   }
 
-  async findWithFilters(filters: {
-    minAge?: number;
-    maxAge?: number;
-    minFame?: number;
-    maxFame?: number;
-    distance?: number;
-    interests?: string[];
-    page: number;
-  }) {
-    const { minAge, maxAge, minFame, maxFame, distance, interests, page } =
-      filters;
+  async findWithFilters(filters: UserQueryDto) {
+    const {
+      minAge,
+      maxAge,
+      minFame,
+      maxFame,
+      distance,
+      interests,
+      page,
+      relationByMe,
+      relationToMe,
+    } = filters;
 
     const whereClauses: string[] = [];
     const values: any[] = [];
@@ -135,11 +164,10 @@ export class UsersService {
         );
       }
       const p = locRes.rows[0].location;
-      values.push(+p.x);
-      values.push(+p.y);
-      values.push(distance);
+      values.push(`(${p.x}, ${p.y})`);
+      values.push(distance * 0.62137119); // km -> miles
       whereClauses.push(
-        `point ($${values.length - 2}, $${values.length - 1}) <@> location <= $${values.length}`,
+        `$${values.length - 1} <@> location <= $${values.length}`,
       );
     }
 
@@ -153,11 +181,51 @@ export class UsersService {
 
     if (minFame !== undefined) {
       values.push(minFame);
-      whereClauses.push(`fame_ratings.fame_rating >= $${values.length}`);
+      whereClauses.push(`f.fame_rating >= $${values.length}`);
     }
     if (maxFame !== undefined) {
       values.push(maxFame);
-      whereClauses.push(`fame_ratings.fame_rating <= $${values.length}`);
+      whereClauses.push(`f.fame_rating <= $${values.length}`);
+    }
+
+    if (relationByMe !== undefined) {
+      const clause = `EXISTS (
+        SELECT 1 FROM relations rBy
+        WHERE rBy.liker_id = get_current_auth_user_id() AND rBy.liked_id = u.auth_user_id $AND )
+      `;
+      if (relationByMe === "viewed" || relationByMe === "liked") {
+        whereClauses.push(
+          clause.replace("$AND", "AND rBy.status IN ('viewed', 'liked')"),
+        );
+      }
+      if (relationByMe === "liked") {
+        whereClauses.push(clause.replace("$AND", "AND rBy.status = 'liked'"));
+      }
+      if (relationByMe === "unseen") {
+        whereClauses.push(
+          "NOT EXISTS (SELECT 1 FROM relations rBy WHERE rBy.liker_id = get_current_auth_user_id())",
+        );
+      }
+    }
+
+    if (relationToMe !== undefined) {
+      const clause = `EXISTS (
+      SELECT 1 FROM relations rTo
+      WHERE rTo.liked_id = get_current_auth_user_id() AND rTo.liker_id = u.auth_user_id $AND )
+      `;
+      if (relationToMe === "viewed" || relationToMe === "liked") {
+        whereClauses.push(
+          clause.replace("$AND", "AND rTo.status IN ('viewed', 'liked')"),
+        );
+      }
+      if (relationToMe === "liked") {
+        whereClauses.push(clause.replace("$AND", "AND rTo.status = 'liked'"));
+      }
+      if (relationToMe === "unseen") {
+        whereClauses.push(
+          "NOT EXISTS (SELECT 1 FROM relations rTo WHERE rTo.liker_id = get_current_auth_user_id())",
+        );
+      }
     }
 
     const PAGE_LIMIT = 10;
@@ -168,9 +236,10 @@ export class UsersService {
     const where = whereClauses.length
       ? `AND ${whereClauses.join(" AND ")}`
       : "";
-    const query = `SELECT * FROM users 
-    JOIN fame_ratings ON users.auth_user_id = fame_ratings.auth_user_id
-    WHERE users.auth_user_id != get_current_auth_user_id() ${where}
+    const query = `SELECT u.* FROM users u
+    JOIN fame_view f ON u.auth_user_id = f.auth_user_id
+    WHERE u.auth_user_id != get_current_auth_user_id() ${where}
+    ORDER BY f.fame_rating DESC, u.auth_user_id
     LIMIT $${values.length - 1} OFFSET $${values.length}
     `;
 

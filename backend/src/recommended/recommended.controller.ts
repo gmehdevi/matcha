@@ -10,7 +10,6 @@ import { DbContext } from "../db/db-context";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { Request } from "express";
 import "../auth/auth-user.types";
-import { BlockDto } from "../dto/user.dto";
 
 @Controller("recommended")
 export class RecommendedController {
@@ -29,30 +28,11 @@ export class RecommendedController {
 
     const res = await this.dbContext.query(
       `
-WITH current_user_id AS $1,
-seen_users AS (
-  SELECT liked_id
-  FROM relations
-  WHERE liker_id = (SELECT id FROM current_user_id)
-),
-users_who_viewed_me AS (
-  SELECT liker_id
-  FROM relations
-  WHERE liked_id = (SELECT id FROM current_user_id)
-),
-candidates AS (
-  SELECT u.*
-  FROM users u
-  WHERE u.auth_user_id != (SELECT id FROM current_user_id) -- exclude self
-    AND u.auth_user_id NOT IN (SELECT liked_id FROM seen_users) -- not already seen
-)
-SELECT
-  c.*,
-  CASE WHEN c.auth_user_id IN (SELECT liker_id FROM users_who_viewed_me)
-       THEN 1 ELSE 0 END AS viewed_me_first
-FROM candidates c
-ORDER BY viewed_me_first DESC, c.last_connect DESC NULLS LAST
-LIMIT 5;
+SELECT fv.fame_rating, users.* FROM users
+JOIN get_users_match_score_to($1) as m ON users.auth_user_id = m.auth_user_id
+JOIN fame_view as fv ON users.auth_user_id = fv.auth_user_id
+ORDER BY match_score DESC
+LIMIT 5;;
 `,
       [req.user.authUserId],
     );

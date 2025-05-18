@@ -6,7 +6,10 @@
     "emitDecoratorMetadata": true,
     "strict": true,
     "skipLibCheck": true,
-    "outDir": "./dist"
+    "outDir": "./dist",
+    "strictPropertyInitialization": false,
+    "noUnusedLocals": true,
+    "types": ["jest", "supertest", "node"]
   },
-  "include": ["src/**/*"]
+  "include": ["src/**/*", "tests/**/*"]
 }

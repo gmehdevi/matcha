@@ -1,0 +1,69 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Users interaction testing API : GET recommended should get user A data 1`] = `
+{
+  "auth_user_id": Any<Number>,
+  "bio": null,
+  "birthday": "1980-01-01T00:00:00.000Z",
+  "fame_rating": "0.000",
+  "first_name": "Alice",
+  "gender": "female",
+  "interests": [
+    "Apples",
+    "Bannanas",
+    "InteractionTesting",
+  ],
+  "last_connect": Any<String>,
+  "last_name": "Alcove",
+  "location": {
+    "x": 43.683331,
+    "y": 7.202573,
+  },
+  "pictures": [],
+  "preference": "male",
+  "profile": null,
+}
+`;
+
+exports[`Users interaction testing API : GET recommended should recommend all interaction test users, except self 1`] = `
+[
+  "Bobby",
+  "Fanny",
+  "Ethan",
+  "Clyve",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : GET users should filter users based off age query 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : GET users should filter users based off distance query 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : GET users should filter users based off interests query 1`] = `
+[
+  "Alice",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : GET users should order users based on fame & fame is calculated based off likes 1`] = `
+[
+  "Fanny",
+  "Bobby",
+  "Clyve",
+  "Dianna",
+  "Ethan",
+]
+`;
