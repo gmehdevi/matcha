@@ -108,21 +108,20 @@ describe("Users interaction testing API :", () => {
         .get("/users/?relationByMe=viewed")
         .auth(store.a.token, { type: "bearer" })
         .expect(200);
-      expect(parsRecs(res.body)).toContain('Fanny');
+      expect(parsRecs(res.body)).toContain("Fanny");
 
       const res2 = await request(app)
         .get("/users/?relationToMe=liked")
         .auth(store.f.token, { type: "bearer" })
         .expect(200);
-      expect(parsRecs(res2.body)).toContain('Bobby');
-      expect(parsRecs(res2.body)).not.toContain('Alice');
+      expect(parsRecs(res2.body)).toContain("Bobby");
+      expect(parsRecs(res2.body)).not.toContain("Alice");
 
       const res3 = await request(app)
         .get("/users/?relationToMe=unseen")
-        .auth(store.b.token, {type: "bearer"})
+        .auth(store.b.token, { type: "bearer" })
         .expect(200);
       expect(parsRecs(res3.body)).not.toContain("Fanny");
-
     });
   });
 

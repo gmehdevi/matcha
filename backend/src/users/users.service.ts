@@ -206,7 +206,7 @@ export class UsersService {
       }
       if (relationByMe === "unseen") {
         whereClauses.push(
-          "NOT EXISTS (SELECT 1 FROM relations rBy WHERE rBy.liker_id = get_current_auth_user_id())"
+          "NOT EXISTS (SELECT 1 FROM relations rBy WHERE rBy.liker_id = get_current_auth_user_id())",
         );
       }
     }
@@ -229,7 +229,7 @@ export class UsersService {
       }
       if (relationToMe === "unseen") {
         whereClauses.push(
-          "NOT EXISTS (SELECT 1 FROM relations rTo WHERE rTo.liker_id = get_current_auth_user_id())"
+          "NOT EXISTS (SELECT 1 FROM relations rTo WHERE rTo.liker_id = get_current_auth_user_id())",
         );
       }
     }
