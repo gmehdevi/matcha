@@ -24,6 +24,14 @@
       </v-list-item-content>
     </v-list-item>
 
+    <!-- Birthday -->
+    <v-list-item v-if="user.birthday">
+      <v-list-item-content>
+        <v-list-item-title>Birthday</v-list-item-title>
+        <v-list-item-subtitle>{{ formattedBirthday }}</v-list-item-subtitle>
+      </v-list-item-content>
+    </v-list-item>
+
     <!-- Gender -->
     <v-list-item v-if="user.gender">
       <v-list-item-content>
@@ -39,7 +47,7 @@
         <v-list-item-subtitle>{{ user.preference }}</v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
-
+    
     <!-- Interests -->
     <v-list-item v-if="user.interests.length">
       <v-list-item-content>
@@ -84,7 +92,6 @@
       </v-list-item-content>
     </v-list-item>
 
-    <!-- Location -->
     <v-list-item v-if="user.location">
       <v-list-item-content>
         <v-list-item-title>Location</v-list-item-title>
@@ -92,7 +99,6 @@
       </v-list-item-content>
     </v-list-item>
 
-    <!-- Last Connected -->
     <v-list-item v-if="user.last_connect">
       <v-list-item-content>
         <v-list-item-title>Last Connected</v-list-item-title>
@@ -100,10 +106,26 @@
       </v-list-item-content>
     </v-list-item>
   </v-list>
+
 </template>
 
 <script setup>
+import { computed } from 'vue'
+
+// accept the `user` prop
 const props = defineProps({
-  user: { type: Object, required: true },
+  user: { type: Object, required: true }
+})
+
+// compute our nice DD MMM YYYY
+const formattedBirthday = computed(() => {
+  const b = props.user.birthday
+  if (!b) return ''
+  const d = new Date(b)
+  return d.toLocaleDateString(undefined, {
+    day:   '2-digit',
+    month: 'short',
+    year:  'numeric'
+  })
 })
 </script>

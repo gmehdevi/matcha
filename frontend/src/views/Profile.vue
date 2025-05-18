@@ -1,4 +1,3 @@
-<!-- src/views/Profile.vue -->
 <template>
   <v-container fluid class="pa-0 profile-container">
     <div class="profile-wrapper">
@@ -7,7 +6,7 @@
         <v-card-title>
           <div class="d-flex justify-space-between align-center" style="width:100%">
             <span>My Profile</span>
-            <div>
+            <div class="action-buttons">
               <v-btn text v-if="!editMode" @click="startEdit">Edit Profile</v-btn>
               <v-btn text color="error" v-if="!editMode" @click="deleteProfile">
                 Delete Profile
@@ -18,7 +17,12 @@
         </v-card-title>
         <v-divider />
         <v-card-text>
-          <ProfileView v-if="!editMode" :user="user" />
+          <!-- display mode -->
+          <ProfileView 
+            v-if="!editMode" 
+            :user="user" 
+          />
+          <!-- edit mode -->
           <ProfileEdit
             v-else
             v-model:valid="validEdit"
@@ -39,7 +43,7 @@
       </v-card>
 
       <!-- CREDENTIALS CARD -->
-      <v-card class="pa-4" max-width="800">
+      <v-card class="pa-4 mt-6" max-width="800">
         <v-card-title>Account Credentials</v-card-title>
         <v-divider />
         <v-card-text>
@@ -62,7 +66,7 @@ import CredentialsForm from '../components/CredentialsForm.vue'
 
 const router = useRouter()
 
-// Helper to normalize point
+// Helper to normalize location point
 function normalizeLocation(loc) {
   if (!loc) return ''
   if (typeof loc === 'string') return loc
@@ -84,10 +88,11 @@ const user = reactive({
   profile:      '',
   pictures:     [],
   location:     '',
+  birthday:     '',
   last_connect: ''
 })
 
-// edit state
+// edit state + form
 const editMode   = ref(false)
 const validEdit  = ref(false)
 const editForm   = reactive({
@@ -99,11 +104,13 @@ const editForm   = reactive({
   interests:   [],
   profile:     '',
   pictures:    [],
-  location:    ''
+  location:    '',
+  birthday:    ''
 })
 const editError   = ref('')
 const editSuccess = ref('')
 
+// validation rules & helper data
 const rules   = {
   required: v => !!v || 'Required',
   email:    v => /.+@.+\..+/.test(v) || 'E-mail must be valid',
@@ -114,7 +121,7 @@ const rules   = {
 }
 const genders = ['Male','Female','Other']
 
-// load profile
+// load profile once
 onMounted(async () => {
   if (!authStore.token) return
   try {
@@ -122,7 +129,6 @@ onMounted(async () => {
       `${import.meta.env.VITE_API_URL}/auth/me`,
       { headers: { Authorization: `Bearer ${authStore.token}` } }
     )
-    let loc = normalizeLocation(data.location)
     Object.assign(user, {
       email:        data.email,
       bio:          data.bio || '',
@@ -133,7 +139,8 @@ onMounted(async () => {
       interests:    Array.isArray(data.interests) ? data.interests : [],
       profile:      data.profile || '',
       pictures:     Array.isArray(data.pictures) ? data.pictures : [],
-      location:     loc,
+      location:     normalizeLocation(data.location),
+      birthday:     data.birthday || '',
       last_connect: data.last_connect,
     })
   } catch (err) {
@@ -153,6 +160,7 @@ function startEdit() {
     profile:     user.profile,
     pictures:    [...user.pictures],
     location:    user.location,
+    birthday:    user.birthday
   })
   editError.value   = ''
   editSuccess.value = ''
@@ -160,7 +168,7 @@ function startEdit() {
   editMode.value    = true
 }
 
-// cancel
+// cancel edit
 function cancelEdit() {
   editMode.value = false
 }
@@ -194,7 +202,7 @@ async function useIpLocation() {
   }
 }
 
-// save
+// save changes
 async function saveEdit() {
   if (!validEdit.value) return
   try {
@@ -210,15 +218,17 @@ async function saveEdit() {
       profile:     editForm.profile,
       pictures:    editForm.pictures,
       location:    editForm.location?.trim() || null,
+      birthday:    editForm.birthday
     }
     const { data } = await axios.put(
       `${import.meta.env.VITE_API_URL}/users/me`,
       payload,
       { headers:{ Authorization:`Bearer ${authStore.token}` }}
     )
-    data.bio      = data.bio||''
-    data.location = normalizeLocation(data.location)
-    Object.assign(user, data)
+    // update only what changed
+    user.bio      = data.bio || ''
+    user.location = normalizeLocation(data.location)
+    user.birthday = data.birthday || ''
     editSuccess.value = 'Profile updated successfully.'
     editMode.value    = false
   } catch (err) {
@@ -226,9 +236,9 @@ async function saveEdit() {
   }
 }
 
-// delete
+// delete account
 async function deleteProfile() {
-  if (!window.confirm('Are you sure?')) return
+  if (!window.confirm('Are you sure you want to delete your profile?')) return
   try {
     await axios.delete(
       `${import.meta.env.VITE_API_URL}/auth/me`,
@@ -237,13 +247,12 @@ async function deleteProfile() {
     authStore.removeToken()
     router.push({ name:'Register' })
   } catch (err) {
-    console.error('Delete failed',err)
+    console.error('Delete failed', err)
   }
 }
 </script>
 
 <style scoped>
-
 .profile-wrapper {
   display: flex;
   flex-direction: column;
@@ -251,5 +260,8 @@ async function deleteProfile() {
   justify-content: center;
   gap: 24px;
   padding: 24px 0;
+}
+.action-buttons > .v-btn {
+  margin: 0 8px;
 }
 </style>

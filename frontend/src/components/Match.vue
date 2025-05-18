@@ -26,14 +26,14 @@
             draggable="false"
           />
           <v-card-title class="no-select">
-            {{ profiles[0].first_name }} {{ profiles[0].last_name }}
+            {{ current.first_name }} {{ current.last_name }}
           </v-card-title>
           <v-card-subtitle class="no-select">
-            {{ profiles[0].gender }} seeking {{ profiles[0].preference }}
+            {{ current.gender }} seeking {{ current.preference }}
           </v-card-subtitle>
           <v-chip-group multiple class="pa-2">
             <v-chip
-              v-for="tag in profiles[0].interests"
+              v-for="tag in current.interests"
               :key="tag"
               small
               class="no-select"
@@ -44,15 +44,22 @@
         </v-card>
       </div>
 
-      <div class="bio-text no-select" v-if="profiles[0].bio">
-        {{ profiles[0].bio }}
+      <!-- bio -->
+      <div class="bio-text no-select" v-if="current.bio">
+        {{ current.bio }}
       </div>
 
+      <!-- controls: unlike, block, like -->
       <div class="controls">
-        <v-btn icon @click="swipe('left')">
+        <v-btn icon @click="() => handleSwipe('unlike')">
           <v-icon size="2em">mdi-close</v-icon>
         </v-btn>
-        <v-btn icon @click="swipe('right')">
+
+        <v-btn icon @click="handleBlock">
+          <v-icon size="2em">mdi-block-helper</v-icon>
+        </v-btn>
+
+        <v-btn icon @click="() => handleSwipe('like')">
           <v-icon size="2em">mdi-heart</v-icon>
         </v-btn>
       </div>
@@ -63,98 +70,136 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, computed, watch, onMounted } from 'vue'
 import { onKeyStroke } from '@vueuse/core'
 import axios from 'axios'
 import { authStore } from '../store/auth'
 import fakeUsers from '../fakeUsers.json'
 
+const API_BASE = import.meta.env.VITE_API_URL
+
 const profiles = ref([])
-
-const currentImageIndex = ref(0)
-const images = computed(() => {
-  const p = profiles.value[0]
-  return p ? [p.profile, ...p.pictures] : []
-})
-const currentImage = computed(() =>
-  images.value[currentImageIndex.value] || ''
-)
-
-function prevImage() {
-  const len = images.value.length
-  if (!len) return
-  currentImageIndex.value = (currentImageIndex.value - 1 + len) % len
-}
-function nextImage() {
-  const len = images.value.length
-  if (!len) return
-  currentImageIndex.value = (currentImageIndex.value + 1) % len
-}
-
-onMounted(async () => {
-  if (!authStore.token) {
-    profiles.value = [...fakeUsers]
-    return
-  }
-  try {
-    const { data } = await axios.get(
-      `${import.meta.env.VITE_API_URL}/users`,
-      { headers: { Authorization: `Bearer ${authStore.token}` } }
-    )
-    profiles.value = Array.isArray(data) ? data : [data]
-  } catch {
-    profiles.value = [...fakeUsers]
-  }
-})
-
-function swipe(direction) {
-  if (!profiles.value.length) return
-  profiles.value.shift()
-  currentImageIndex.value = 0
-  resetDrag()
-}
-
-onKeyStroke('ArrowLeft', () => swipe('left'))
-onKeyStroke('ArrowRight', () => swipe('right'))
-
+const currentIndex = ref(0)
 const dragging = ref(false)
 const startX = ref(0)
 const dragX = ref(0)
 const thresholdPercent = 0.2
+
+const current = computed(() => profiles.value[currentIndex.value] || {})
+const images = computed(() => {
+  const p = current.value
+  return p ? [p.profile, ...(p.pictures || [])] : []
+})
+const currentImage = computed(() =>
+  images.value.length
+    ? images.value[currentIndex.value % images.value.length]
+    : ''
+)
+const wrapperStyle = computed(() => ({
+  transform: `translateX(${dragX.value}px) rotate(${dragX.value / 10}deg)`,
+  transition: dragging.value ? 'none' : 'transform 0.3s ease-out'
+}))
+
+async function loadRecommended() {
+  if (!authStore.token) {
+    profiles.value = [...fakeUsers]
+  } else {
+    try {
+      const { data } = await axios.get(
+        `${API_BASE}/recommended`,
+        { headers: { Authorization: `Bearer ${authStore.token}` } }
+      )
+      profiles.value = Array.isArray(data) ? data : []
+    } catch {
+      profiles.value = [...fakeUsers]
+    }
+  }
+  currentIndex.value = 0
+  dragX.value = 0
+}
+
+async function postRelation(id, status) {
+  if (!authStore.token) return
+  try {
+    await axios.post(
+      `${API_BASE}/relations/${id}`,
+      { status },
+      { headers: { Authorization: `Bearer ${authStore.token}` } }
+    )
+  } catch {
+    console.error('Failed to post relation:', id, status)
+  }
+}
 
 function onPointerDown(e) {
   dragging.value = true
   startX.value = e.clientX
   e.target.setPointerCapture(e.pointerId)
 }
-
 function onPointerMove(e) {
-  if (!dragging.value) return
-  dragX.value = e.clientX - startX.value
+  if (dragging.value) dragX.value = e.clientX - startX.value
 }
-
 function onPointerUp() {
   if (!dragging.value) return
   dragging.value = false
-  const card = document.querySelector('.card-wrapper')
-  const w = card?.getBoundingClientRect().width || 1
-  if (dragX.value > w * thresholdPercent) {
-    swipe('right')
-  } else if (dragX.value < -w * thresholdPercent) {
-    swipe('left')
-  } else {
-    resetDrag()
+  const w = document.querySelector('.card-wrapper')?.offsetWidth || 1
+  if (dragX.value > w * thresholdPercent) handleSwipe('like')
+  else if (dragX.value < -w * thresholdPercent) handleSwipe('unlike')
+  else dragX.value = 0
+}
+function prevImage() {
+  if (!images.value.length) return
+  currentIndex.value =
+    (currentIndex.value - 1 + images.value.length) % images.value.length
+}
+function nextImage() {
+  if (!images.value.length) return
+  currentIndex.value =
+    (currentIndex.value + 1) % images.value.length
+}
+
+onKeyStroke('ArrowLeft', () => handleSwipe('unlike'))
+onKeyStroke('ArrowRight', () => handleSwipe('like'))
+
+async function handleSwipe(type) {
+  if (!profiles.value.length) return
+  const u = profiles.value.shift()
+  await postRelation(u.id, type === 'like' ? 'liked' : 'unliked')
+  dragX.value = 0
+  if (!profiles.value.length) {
+    await loadRecommended()
   }
 }
 
-function resetDrag() {
+async function handleBlock() {
+  if (!profiles.value.length) return
+  const u = profiles.value.shift()
+
+  if (authStore.token) {
+    try {
+      await axios.post(
+        `${API_BASE}/blocked/${u.id}`,
+        { status: 'blocked' },
+        { headers: { Authorization: `Bearer ${authStore.token}` } }
+      )
+    } catch (err) {
+      console.error('Failed to block user:', err)
+    }
+  }
+
   dragX.value = 0
+  if (!profiles.value.length) {
+    await loadRecommended()
+  }
 }
 
-const wrapperStyle = computed(() => ({
-  transform: `translateX(${dragX.value}px) rotate(${dragX.value / 10}deg)`,
-  transition: dragging.value ? 'none' : 'transform 0.3s ease-out'
-}))
+watch(profiles, (list) => {
+  if (list.length && list[0].id) {
+    postRelation(list[0].id, 'viewed')
+  }
+})
+
+onMounted(loadRecommended)
 </script>
 
 <style scoped>
@@ -192,7 +237,7 @@ const wrapperStyle = computed(() => ({
 
 .profile-img {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 4/3;
   object-fit: cover;
   user-select: none;
   -webkit-user-drag: none;
@@ -209,10 +254,9 @@ const wrapperStyle = computed(() => ({
   height: 6rem;
   padding: 0.5rem;
   margin: 1% auto 0;
-  background: rgba(255,255,255,0.8);
+  background: rgba(255, 255, 255, 0.8);
   border-radius: 4px;
   overflow-y: auto;
-  white-space: normal;
   word-break: break-word;
   z-index: 1;
 }
@@ -221,14 +265,15 @@ const wrapperStyle = computed(() => ({
   width: 6px;
 }
 .bio-text::-webkit-scrollbar-thumb {
-  background-color: rgba(0,0,0,0.2);
+  background-color: rgba(0, 0, 0, 0.2);
   border-radius: 3px;
 }
 
 .controls {
   width: 100%;
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
+  gap: 16px;
   margin-top: 2%;
   z-index: 1;
 }
@@ -258,15 +303,15 @@ const wrapperStyle = computed(() => ({
   position: absolute;
   top: 40%;
   transform: translateY(-50%);
-  background-color: rgba(255,255,255,0.8);
+  background-color: rgba(255, 255, 255, 0.8);
   z-index: 4;
 }
 
 .nav-btn.left {
-  left: 0%;
+  left: 0;
 }
 
 .nav-btn.right {
-  right: 0%;
+  right: 0;
 }
 </style>
