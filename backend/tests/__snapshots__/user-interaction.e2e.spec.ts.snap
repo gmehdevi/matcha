@@ -27,11 +27,11 @@ exports[`Users interaction testing API : GET recommended should get user A data 
 
 exports[`Users interaction testing API : GET recommended should recommend all interaction test users, except self 1`] = `
 [
+  "Bobby",
   "Fanny",
   "Ethan",
-  "Dianna",
   "Clyve",
-  "Bobby",
+  "Dianna",
 ]
 `;
 

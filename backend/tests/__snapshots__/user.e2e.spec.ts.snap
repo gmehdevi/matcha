@@ -59,34 +59,3 @@ exports[`User CRUD actions should update user password 1`] = `
   "message": "User credentials updated successfully",
 }
 `;
-
-exports[`Users API GET /auth/me should return a user object 1`] = `
-{
-  "auth_user_id": Any<Number>,
-  "bio": "TEST statue enthusiast, coach",
-  "birthday": "1974-01-17T00:00:00.000Z",
-  "fame_rating": "0.000",
-  "first_name": "Joanne",
-  "gender": "male",
-  "interests": [
-    "chinese cabbage",
-    "flamingo",
-    "Philosophy",
-    "Acoustic",
-  ],
-  "last_connect": Any<String>,
-  "last_name": "Carroll",
-  "location": {
-    "x": 42.7816,
-    "y": 7.0737,
-  },
-  "pictures": [
-    "https://picsum.photos/seed/CubejhtVjD/3184/3251",
-    "https://loremflickr.com/2769/2647?lock=8532610581858708",
-    "https://loremflickr.com/1682/3529?lock=3553373639953404",
-    "https://picsum.photos/seed/Uj54E/580/3941",
-  ],
-  "preference": "female",
-  "profile": "https://avatars.githubusercontent.com/u/15335961",
-}
-`;
