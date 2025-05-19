@@ -137,6 +137,7 @@ export class UsersService {
       relationToMe,
       genderPref,
       genderIdent,
+      order,
     } = filters;
 
     const whereClauses: string[] = [];
@@ -249,13 +250,15 @@ export class UsersService {
     values.push(page * PAGE_LIMIT); // LIMIT
     values.push(page * PAGE_LIMIT - PAGE_LIMIT); // OFFSET
 
+    const orderBy = (order || "desc").toUpperCase();
+
     const where = whereClauses.length
       ? `AND ${whereClauses.join(" AND ")}`
       : "";
     const query = `SELECT * FROM users u
     JOIN fame_view f ON u.auth_user_id = f.auth_user_id
     WHERE u.auth_user_id != get_current_auth_user_id() ${where}
-    ORDER BY f.fame_rating DESC, u.auth_user_id
+    ORDER BY f.fame_rating ${orderBy}, u.auth_user_id
     LIMIT $${values.length - 1} OFFSET $${values.length}
     `;
 
