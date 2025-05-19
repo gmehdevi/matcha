@@ -228,7 +228,7 @@ describe("Users interaction testing API :", () => {
 
       expect(parsRecs(res2.body).reverse()).toEqual(resList);
     });
-  }); 
+  });
 
   afterAll(async () => {
     // maybe, will see

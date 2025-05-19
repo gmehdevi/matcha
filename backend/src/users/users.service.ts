@@ -249,38 +249,35 @@ export class UsersService {
     type Order = "ASC" | "DESC";
     const invertOrder = (): Order => (orderKeyword === "ASC" ? "DESC" : "ASC");
     var orderKeyword: Order = order === "asc" ? "ASC" : "DESC";
-    var secondOrderKeyword: Order = orderKeyword;
+    var secondOrderKeyword: Order = invertOrder();
 
     var orderJoinClauses = "";
     const orderCaluse = (() => {
       switch (sortBy) {
         case "numTagsMatched":
-          secondOrderKeyword = invertOrder();
           orderJoinClauses =
             "JOIN get_users_interest_score_to(get_current_auth_user_id()) i ON i.auth_user_id = u.auth_user_id";
           return "i.interest_score";
 
         case "matchScore":
-          secondOrderKeyword = invertOrder();
           orderJoinClauses =
             "JOIN get_users_match_score_to(get_current_auth_user_id()) m ON m.auth_user_id = u.auth_user_id";
           return "m.match_score";
 
         case "distance":
           orderKeyword = order === undefined ? "ASC" : orderKeyword;
+          secondOrderKeyword = orderKeyword;
           orderJoinClauses =
             "JOIN get_users_interest_score_to(get_current_auth_user_id()) i ON i.auth_user_id = u.auth_user_id";
           return "";
 
         case "age":
-          secondOrderKeyword = invertOrder();
           return "u.birthday";
 
         case undefined:
         // fall through intentionally
 
         case "fame":
-          secondOrderKeyword = invertOrder();
           return "f.fame_rating";
       }
     })();
