@@ -138,6 +138,7 @@ export class UsersService {
       genderPref,
       genderIdent,
       order,
+      sortBy,
     } = filters;
 
     const whereClauses: string[] = [];
@@ -245,20 +246,58 @@ export class UsersService {
       }
     }
 
+    type Order = "ASC" | "DESC";
+    const invertOrder = (): Order => (orderKeyword === "ASC" ? "DESC" : "ASC");
+    var orderKeyword: Order = order === "asc" ? "ASC" : "DESC";
+    var secondOrderKeyword: Order = orderKeyword;
+
+    var orderJoinClauses = "";
+    const orderCaluse = (() => {
+      switch (sortBy) {
+        case "numTagsMatched":
+          secondOrderKeyword = invertOrder();
+          orderJoinClauses =
+            "JOIN get_users_interest_score_to(get_current_auth_user_id()) i ON i.auth_user_id = u.auth_user_id";
+          return "i.interest_score";
+
+        case "matchScore":
+          secondOrderKeyword = invertOrder();
+          orderJoinClauses =
+            "JOIN get_users_match_score_to(get_current_auth_user_id()) m ON m.auth_user_id = u.auth_user_id";
+          return "m.match_score";
+
+        case "distance":
+          orderKeyword = order === undefined ? "ASC" : orderKeyword;
+          orderJoinClauses =
+            "JOIN get_users_interest_score_to(get_current_auth_user_id()) i ON i.auth_user_id = u.auth_user_id";
+          return "";
+
+        case "age":
+          secondOrderKeyword = invertOrder();
+          return "u.birthday";
+
+        case undefined:
+        // fall through intentionally
+
+        case "fame":
+          secondOrderKeyword = invertOrder();
+          return "f.fame_rating";
+      }
+    })();
+
     const PAGE_LIMIT = 10;
 
     values.push(page * PAGE_LIMIT); // LIMIT
     values.push(page * PAGE_LIMIT - PAGE_LIMIT); // OFFSET
 
-    const orderBy = (order || "desc").toUpperCase();
-
     const where = whereClauses.length
       ? `AND ${whereClauses.join(" AND ")}`
       : "";
-    const query = `SELECT * FROM users u
+    const query = `SELECT u.*, f.fame_rating FROM users u
     JOIN fame_view f ON u.auth_user_id = f.auth_user_id
+    ${orderJoinClauses}
     WHERE u.auth_user_id != get_current_auth_user_id() ${where}
-    ORDER BY f.fame_rating ${orderBy}, u.auth_user_id
+    ORDER BY ${orderCaluse} ${orderKeyword}, u.first_name ${secondOrderKeyword}
     LIMIT $${values.length - 1} OFFSET $${values.length}
     `;
 

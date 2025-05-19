@@ -67,3 +67,12 @@ exports[`Users interaction testing API : GET users should order users based on f
   "Ethan",
 ]
 `;
+
+exports[`Users interaction testing API : User sorting options should sort by fame 1`] = `
+[
+  "Fanny",
+  "Bobby",
+  "Clyve",
+  "Dianna",
+]
+`;

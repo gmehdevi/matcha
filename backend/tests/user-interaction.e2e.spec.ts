@@ -212,6 +212,24 @@ describe("Users interaction testing API :", () => {
     });
   });
 
+  describe("User sorting options", () => {
+    it("should sort by fame", async () => {
+      const res = await request(app)
+        .get("/users/?sortBy=fame")
+        .auth(store.a.token, { type: "bearer" })
+        .expect(200);
+      const resList = parsRecs(res.body);
+
+      expect(resList).toMatchSnapshot();
+      const res2 = await request(app)
+        .get("/users/?sortBy=fame&order=asc")
+        .auth(store.a.token, { type: "bearer" })
+        .expect(200);
+
+      expect(parsRecs(res2.body).reverse()).toEqual(resList);
+    });
+  }); 
+
   afterAll(async () => {
     // maybe, will see
   });
