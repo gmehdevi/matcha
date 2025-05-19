@@ -251,36 +251,53 @@ export class UsersService {
     var orderKeyword: Order = order === "asc" ? "ASC" : "DESC";
     var secondOrderKeyword: Order = invertOrder();
 
-    var orderJoinClauses = "";
-    const orderCaluse = (() => {
+    const { orderClause, selectClause, orderJoinClause } = (() => {
       switch (sortBy) {
         case "numTagsMatched":
-          orderJoinClauses =
-            "JOIN get_users_interest_score_to(get_current_auth_user_id()) i ON i.auth_user_id = u.auth_user_id";
-          return "i.interest_score";
+          return {
+            orderClause: "i.interest_score",
+            selectClause: ", i.interest_score",
+            orderJoinClause:
+              "JOIN get_users_interest_score_to(get_current_auth_user_id()) i ON i.auth_user_id = u.auth_user_id",
+          };
 
         case "matchScore":
-          orderJoinClauses =
-            "JOIN get_users_match_score_to(get_current_auth_user_id()) m ON m.auth_user_id = u.auth_user_id";
-          return "m.match_score";
+          return {
+            orderClause: "m.match_score",
+            selectClause: ", m.match_score",
+            orderJoinClause:
+              "JOIN get_users_match_score_to(get_current_auth_user_id()) m ON m.auth_user_id = u.auth_user_id",
+          };
 
         case "distance":
           orderKeyword = order === undefined ? "ASC" : orderKeyword;
           secondOrderKeyword = orderKeyword;
-          orderJoinClauses =
-            "JOIN get_users_distance_to(get_current_auth_user_id()) d ON d.auth_user_id = u.auth_user_id";
-          return "d.distance_km";
+
+          return {
+            orderClause: "d.distance_km",
+            selectClause: ", d.distance_km",
+            orderJoinClause:
+              "JOIN get_users_distance_to(get_current_auth_user_id()) d ON d.auth_user_id = u.auth_user_id",
+          };
 
         case "age":
           orderKeyword = order === undefined ? "ASC" : orderKeyword;
           secondOrderKeyword = orderKeyword;
-          return "u.birthday";
+          return {
+            orderClause: "u.birthday",
+            selectClause: "",
+            orderJoinClause: "",
+          };
 
         case undefined:
         // fall through intentionally
 
         case "fame":
-          return "f.fame_rating";
+          return {
+            orderClause: "f.fame_rating",
+            selectClause: "",
+            orderJoinClause: "",
+          };
       }
     })();
 
@@ -292,11 +309,12 @@ export class UsersService {
     const where = whereClauses.length
       ? `AND ${whereClauses.join(" AND ")}`
       : "";
-    const query = `SELECT u.*, f.fame_rating FROM users u
+    const query = `
+    SELECT u.*, f.fame_rating ${selectClause} FROM users u
     JOIN fame_view f ON u.auth_user_id = f.auth_user_id
-    ${orderJoinClauses}
+    ${orderJoinClause}
     WHERE u.auth_user_id != get_current_auth_user_id() ${where}
-    ORDER BY ${orderCaluse} ${orderKeyword}, u.first_name ${secondOrderKeyword}
+    ORDER BY ${orderClause} ${orderKeyword}, u.first_name ${secondOrderKeyword}
     LIMIT $${values.length - 1} OFFSET $${values.length}
     `;
 

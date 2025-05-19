@@ -188,25 +188,26 @@ describe("Users interaction testing API :", () => {
 
   describe("User object's returned", () => {
     [
-      { sortBy: "fame", defaultOrder: "desc" },
-      { sortBy: "matchScore", defaultOrder: "desc" },
-      { sortBy: "distance", defaultOrder: "asc" },
-      { sortBy: "age", defaultOrder: "asc" },
-      { sortBy: "numTagsMatched", defaultOrder: "desc" },
-    ].map(({ sortBy, defaultOrder }) => {
+      { sortBy: "fame", def: "desc", prop: "fame_rating" },
+      { sortBy: "matchScore", def: "desc", prop: "match_score" },
+      { sortBy: "distance", def: "asc", prop: "distance_km" },
+      { sortBy: "age", def: "asc", prop: "fame_rating" },
+      { sortBy: "numTagsMatched", def: "desc", prop: "interest_score" },
+    ].map(({ sortBy, def, prop }) => {
       it(`should sort by ${sortBy}`, async () => {
-        const invertOrder = defaultOrder === "desc" ? "asc" : "desc";
+        const invertOrder = def === "desc" ? "asc" : "desc";
 
         const res = await request(app)
           .get(`/users/?sortBy=${sortBy}`)
           .auth(store.a.token, { type: "bearer" })
           .expect(200);
         const resList = parsRecs(res.body);
+        expect(res.body[0][prop]).toBeDefined();
 
         expect(resList).toMatchSnapshot();
 
         const res2 = await request(app)
-          .get(`/users/?sortBy=${sortBy}&order=${defaultOrder}`)
+          .get(`/users/?sortBy=${sortBy}&order=${def}`)
           .auth(store.a.token, { type: "bearer" })
           .expect(200);
         expect(parsRecs(res2.body)).toEqual(resList);
