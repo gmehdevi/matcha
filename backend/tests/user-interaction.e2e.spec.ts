@@ -123,6 +123,23 @@ describe("Users interaction testing API :", () => {
         .expect(200);
       expect(parsRecs(res3.body)).not.toContain("Fanny");
     });
+
+    it("should filter users based of genderPref & genderIdent", async () => {
+      const res = await request(app)
+        .get("/users/?genderPref=female")
+        .auth(store.a.token, { type: "bearer" })
+        .expect(200);
+      expect(parsRecs(res.body)).toContain("Bobby");
+      expect(parsRecs(res.body)).toContain("Ethan");
+      expect(parsRecs(res.body)).toContain("Fanny");
+
+      const res2 = await request(app)
+        .get("/users/?genderIdent=female")
+        .auth(store.b.token, { type: "bearer" })
+        .expect(200);
+      expect(parsRecs(res2.body)).toContain("Alice");
+      expect(parsRecs(res2.body)).toContain("Fanny");
+    });
   });
 
   describe("GET recommended", () => {

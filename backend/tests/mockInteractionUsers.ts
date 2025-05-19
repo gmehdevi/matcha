@@ -111,7 +111,7 @@ export const users = {
     } as CreateAccountDto,
 
     update: {
-      gender: "male",
+      gender: "female",
       preference: "female",
       birthday: new Date(Date.UTC(2005, 0, 1)),
       interests: ["Fig", "Grapes", "InteractionTesting"],

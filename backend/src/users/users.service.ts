@@ -135,6 +135,8 @@ export class UsersService {
       page,
       relationByMe,
       relationToMe,
+      genderPref,
+      genderIdent,
     } = filters;
 
     const whereClauses: string[] = [];
@@ -225,6 +227,20 @@ export class UsersService {
         whereClauses.push(
           "NOT EXISTS (SELECT 1 FROM relations rTo WHERE rTo.liker_id = get_current_auth_user_id())",
         );
+      }
+    }
+
+    if (genderPref !== undefined) {
+      if (genderPref !== "other") {
+        values.push(genderPref);
+        whereClauses.push(`u.preference = $${values.length}`);
+      }
+    }
+
+    if (genderIdent !== undefined) {
+      if (genderPref !== "other") {
+        values.push(genderIdent);
+        whereClauses.push(`u.gender = $${values.length}`);
       }
     }
 
