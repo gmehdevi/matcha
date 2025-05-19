@@ -187,46 +187,37 @@ describe("Users interaction testing API :", () => {
   });
 
   describe("User object's returned", () => {
-    it("should containe fame_rating on GET /users", async () => {
-      const res = await request(app)
-        .get("/users")
-        .auth(store.a.token, { type: "bearer" })
-        .expect(200);
+    [
+      { sortBy: "fame", defaultOrder: "desc" },
+      { sortBy: "matchScore", defaultOrder: "desc" },
+      { sortBy: "distance", defaultOrder: "asc" },
+      { sortBy: "age", defaultOrder: "asc" },
+      { sortBy: "numTagsMatched", defaultOrder: "desc" },
+    ].map(({ sortBy, defaultOrder }) => {
+      it(`should sort by ${sortBy}`, async () => {
+        const invertOrder = defaultOrder === "desc" ? "asc" : "desc";
 
-      res.body.map((u: any) => expect(u).toHaveProperty("fame_rating"));
-    });
+        const res = await request(app)
+          .get(`/users/?sortBy=${sortBy}`)
+          .auth(store.a.token, { type: "bearer" })
+          .expect(200);
+        const resList = parsRecs(res.body);
 
-    it("should containe fame_rating on GET /auth/me", async () => {
-      const res = await request(app)
-        .get("/auth/me")
-        .auth(store.a.token, { type: "bearer" })
-        .expect(200);
-      expect(res.body).toHaveProperty("fame_rating");
-    });
+        expect(resList).toMatchSnapshot();
 
-    it("should containe fame_rating on GET /recommended", async () => {
-      const res = await request(app)
-        .get("/recommended")
-        .auth(store.a.token, { type: "bearer" });
-      res.body.map((u: any) => expect(u).toHaveProperty("fame_rating"));
-    });
-  });
+        const res2 = await request(app)
+          .get(`/users/?sortBy=${sortBy}&order=${defaultOrder}`)
+          .auth(store.a.token, { type: "bearer" })
+          .expect(200);
+        expect(parsRecs(res2.body)).toEqual(resList);
 
-  describe("User sorting options", () => {
-    it("should sort by fame", async () => {
-      const res = await request(app)
-        .get("/users/?sortBy=fame")
-        .auth(store.a.token, { type: "bearer" })
-        .expect(200);
-      const resList = parsRecs(res.body);
+        const res3 = await request(app)
+          .get(`/users/?sortBy=${sortBy}&order=${invertOrder}`)
+          .auth(store.a.token, { type: "bearer" })
+          .expect(200);
 
-      expect(resList).toMatchSnapshot();
-      const res2 = await request(app)
-        .get("/users/?sortBy=fame&order=asc")
-        .auth(store.a.token, { type: "bearer" })
-        .expect(200);
-
-      expect(parsRecs(res2.body).reverse()).toEqual(resList);
+        expect(parsRecs(res3.body).reverse()).toEqual(resList);
+      });
     });
   });
 

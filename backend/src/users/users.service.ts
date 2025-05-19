@@ -268,10 +268,12 @@ export class UsersService {
           orderKeyword = order === undefined ? "ASC" : orderKeyword;
           secondOrderKeyword = orderKeyword;
           orderJoinClauses =
-            "JOIN get_users_interest_score_to(get_current_auth_user_id()) i ON i.auth_user_id = u.auth_user_id";
-          return "";
+            "JOIN get_users_distance_to(get_current_auth_user_id()) d ON d.auth_user_id = u.auth_user_id";
+          return "d.distance_km";
 
         case "age":
+          orderKeyword = order === undefined ? "ASC" : orderKeyword;
+          secondOrderKeyword = orderKeyword;
           return "u.birthday";
 
         case undefined:

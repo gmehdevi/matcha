@@ -68,11 +68,47 @@ exports[`Users interaction testing API : GET users should order users based on f
 ]
 `;
 
-exports[`Users interaction testing API : User sorting options should sort by fame 1`] = `
+exports[`Users interaction testing API : User object's returned should sort by age 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Dianna",
+  "Fanny",
+]
+`;
+
+exports[`Users interaction testing API : User object's returned should sort by distance 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Dianna",
+  "Fanny",
+]
+`;
+
+exports[`Users interaction testing API : User object's returned should sort by fame 1`] = `
 [
   "Fanny",
   "Bobby",
   "Clyve",
   "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : User object's returned should sort by matchScore 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Fanny",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : User object's returned should sort by numTagsMatched 1`] = `
+[
+  "Bobby",
+  "Dianna",
+  "Clyve",
+  "Fanny",
 ]
 `;
