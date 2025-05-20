@@ -32,9 +32,6 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         httpStatus = HttpStatus.CONFLICT;
       } else {
         httpStatus = HttpStatus.BAD_REQUEST;
-
-        // TODO only for dev, should be removed after
-        console.log("EXCEPTION", exception);
       }
       message = exception.message;
     } else if (exception instanceof HttpException) {
@@ -47,6 +44,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
         message = exception.message;
       }
     }
+
+    // TODO only for dev, should be removed after
+    console.log("EXCEPTION", exception);
 
     const responseBody = {
       statusCode: httpStatus,

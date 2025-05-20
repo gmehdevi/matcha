@@ -224,8 +224,22 @@ describe("Users interaction testing API :", () => {
 
   /////////// TESTING user likes and messages
 
+  const parsMessages = (messages: any[]) =>
+    messages.map((m: any) => {
+      return {
+        content: m.content,
+        kind: m.kind,
+        seen: m.seen,
+      };
+    });
   describe("/relations to generate messages", () => {
-    it("should create a viewd by message", async () => {});
+    it("should create a viewd by message", async () => {
+      const res = await request(app)
+        .get(`/messages`)
+        .auth(store.f.token, { type: "bearer" })
+        .expect(200);
+      expect(parsMessages(res.body)).toMatchSnapshot();
+    });
   });
 
   afterAll(async () => {

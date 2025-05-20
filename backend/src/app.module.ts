@@ -7,6 +7,7 @@ import { RelationsController } from "./relations/relations.controller";
 import { FameController } from "./fame/fame.controller";
 import { RecommendedController } from "./recommended/recommended.controller";
 import { AppController } from "./app.controller";
+import { MessagesController } from "./messages/messages.controller";
 
 @Module({
   imports: [UsersModule, AuthModule, DbModule],
@@ -16,6 +17,7 @@ import { AppController } from "./app.controller";
     FameController,
     RecommendedController,
     AppController,
+    MessagesController,
   ],
 })
 export class AppModule {}

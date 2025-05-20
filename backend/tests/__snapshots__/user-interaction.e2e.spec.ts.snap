@@ -1,5 +1,20 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`Users interaction testing API : /relations to generate messages should create a viewd by message 1`] = `
+[
+  {
+    "content": "❤️ Bobby liked your profile",
+    "kind": "notification",
+    "seen": false,
+  },
+  {
+    "content": "👀 Alice viewed your profile",
+    "kind": "notification",
+    "seen": false,
+  },
+]
+`;
+
 exports[`Users interaction testing API : GET recommended should get user A data 1`] = `
 {
   "auth_user_id": Any<Number>,

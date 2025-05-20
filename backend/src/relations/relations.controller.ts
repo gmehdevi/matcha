@@ -8,7 +8,6 @@ import {
   Req,
   UseGuards,
 } from "@nestjs/common";
-import { DbContext } from "../db/db-context";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { Request } from "express";
 import "../auth/auth-user.types";
@@ -17,8 +16,6 @@ import { pool } from "../db/db";
 
 @Controller("relations")
 export class RelationsController {
-  constructor(private readonly dbContext: DbContext) {}
-
   // POST /api/relations/:id
   @UseGuards(JwtAuthGuard)
   @Post(":id")
@@ -69,7 +66,7 @@ export class RelationsController {
           ? [req.user.authUserId, id, "notification", content]
           : [req.user.authUserId, id, "notification", content];
 
-      await this.dbContext.query(query, values);
+      await client.query(query, values);
 
       await client.query("COMMIT");
       return { message: "success" };
