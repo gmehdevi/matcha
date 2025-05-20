@@ -34,6 +34,21 @@ exports[`Users interaction testing API : /relations to generate messages should 
 ]
 `;
 
+exports[`Users interaction testing API : /relations to generate messages should set messages as seen 1`] = `
+[
+  {
+    "content": "👀 Alice viewed your profile",
+    "kind": "notification",
+    "seen": true,
+  },
+  {
+    "content": "❤️ Bobby liked your profile",
+    "kind": "notification",
+    "seen": true,
+  },
+]
+`;
+
 exports[`Users interaction testing API : GET recommended should get user A data 1`] = `
 {
   "auth_user_id": Any<Number>,

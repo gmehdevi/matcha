@@ -262,6 +262,29 @@ describe("Users interaction testing API :", () => {
         expect(res3.body.length).toBe(0);
       });
     });
+
+    it("should set messages as seen", async () => {
+      const res = await request(app)
+        .get(`/messages/?seen=false`)
+        .auth(store.f.token, { type: "bearer" })
+        .expect(200);
+      const ids = res.body.map((m: any) => m.message_id);
+      await request(app)
+        .put(`/messages/viewed`)
+        .send({ids})
+        .auth(store.f.token, { type: "bearer" })
+        .expect(200);
+      const res3 = await request(app)
+        .get(`/messages`)
+        .auth(store.f.token, { type: "bearer" })
+        .expect(200);
+      expect(res3.body.length).toBe(0);
+      const res4 = await request(app)
+        .get(`/messages/?seen=true`)
+        .auth(store.f.token, { type: "bearer" })
+        .expect(200);
+      expect(parsMessages(res4.body)).toMatchSnapshot();
+    });
   });
 
   afterAll(async () => {

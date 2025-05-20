@@ -1,13 +1,16 @@
 import {
+  Body,
   Controller,
   Get,
+  Put,
   Query,
   UseGuards,
+  UsePipes,
   ValidationPipe,
 } from "@nestjs/common";
 import { DbContext } from "../db/db-context";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
-import { MessageQueryDto } from "../dto/message.dto";
+import { MarkMessagesSeenDto, MessageQueryDto } from "../dto/message.dto";
 
 @Controller("messages")
 export class MessagesController {
@@ -15,7 +18,7 @@ export class MessagesController {
 
   // GET /api/messages/
   @UseGuards(JwtAuthGuard)
-  @Get("/")
+  @Get()
   async messages(
     @Query(new ValidationPipe({ transform: true })) query: MessageQueryDto,
   ) {
@@ -61,5 +64,22 @@ export class MessagesController {
 
     const messages = await this.dbContext.query(dbQuery, values);
     return messages.rows;
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Put("viewed")
+  @UsePipes(new ValidationPipe({ transform: true }))
+  async viewed(@Body() body: MarkMessagesSeenDto) {
+    const ids = body.ids;
+
+    const placeholders = ids.map((_, i) => `$${i + 1}`).join(", ");
+    const query = `
+    UPDATE messages SET seen = true 
+    WHERE for_user_id = get_current_auth_user_id() AND message_id IN (${placeholders})
+    `;
+
+    await this.dbContext.query(query, ids);
+
+    return { message: "success" };
   }
 }

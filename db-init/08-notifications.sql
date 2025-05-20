@@ -37,13 +37,13 @@ CREATE OR REPLACE FUNCTION restrict_seen_to_true_only()
 RETURNS trigger AS $$
 BEGIN
   -- Prevent changing any column except 'seen'
-  IF NEW.id <> OLD.id
+  IF NEW.message_id <> OLD.message_id
      OR NEW.for_user_id <> OLD.for_user_id
      OR NEW.by_user_id <> OLD.by_user_id
      OR NEW.content <> OLD.content
-     OR NEW.message_type <> OLD.message_type
+     OR NEW.kind <> OLD.kind
      OR NEW.created_on <> OLD.created_on
-     OR NEW.seen = FALSE
+     OR NEW.seen = false
      THEN RAISE EXCEPTION 'Only the "seen" column can be updated.';
   END IF;
   RETURN NEW;

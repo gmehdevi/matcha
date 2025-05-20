@@ -4,6 +4,7 @@ import {
   HttpException,
   HttpStatus,
   Param,
+  ParseIntPipe,
   Post,
   Req,
   UseGuards,
@@ -20,7 +21,7 @@ export class RelationsController {
   @UseGuards(JwtAuthGuard)
   @Post(":id")
   async like(
-    @Param("id") id: string,
+    @Param("id", ParseIntPipe) id: string,
     @Req() req: Request,
     @Body() dto: RelationDto,
   ) {
