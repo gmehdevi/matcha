@@ -1,14 +1,33 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`Users interaction testing API : /relations to generate messages should create a viewd by message 1`] = `
+exports[`Users interaction testing API : /relations to generate messages should get "chat_message" messages for Fanny 1`] = `[]`;
+
+exports[`Users interaction testing API : /relations to generate messages should get "notification" messages for Fanny 1`] = `
 [
+  {
+    "content": "👀 Alice viewed your profile",
+    "kind": "notification",
+    "seen": false,
+  },
   {
     "content": "❤️ Bobby liked your profile",
     "kind": "notification",
     "seen": false,
   },
+]
+`;
+
+exports[`Users interaction testing API : /relations to generate messages should get "system_message" messages for Fanny 1`] = `[]`;
+
+exports[`Users interaction testing API : /relations to generate messages should get all message for Fanny 1`] = `
+[
   {
     "content": "👀 Alice viewed your profile",
+    "kind": "notification",
+    "seen": false,
+  },
+  {
+    "content": "❤️ Bobby liked your profile",
     "kind": "notification",
     "seen": false,
   },

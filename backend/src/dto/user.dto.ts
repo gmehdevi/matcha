@@ -133,6 +133,7 @@ export class UserQueryDto {
   })
   @IsNumber()
   @IsOptional()
+  @Min(1)
   page: number = 1;
 
   @IsOptional()

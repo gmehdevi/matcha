@@ -233,12 +233,34 @@ describe("Users interaction testing API :", () => {
       };
     });
   describe("/relations to generate messages", () => {
-    it("should create a viewd by message", async () => {
+    it("should get all message for Fanny", async () => {
       const res = await request(app)
         .get(`/messages`)
         .auth(store.f.token, { type: "bearer" })
         .expect(200);
       expect(parsMessages(res.body)).toMatchSnapshot();
+    });
+
+    ["notification", "chat_message", "system_message"].map(async (m) => {
+      it(`should get "${m}" messages for Fanny`, async () => {
+        const res = await request(app)
+          .get(`/messages/?kind=${m}`)
+          .auth(store.f.token, { type: "bearer" })
+          .expect(200);
+        expect(parsMessages(res.body)).toMatchSnapshot();
+
+        const res2 = await request(app)
+          .get(`/messages/?kind=${m}&seen=false`)
+          .auth(store.f.token, { type: "bearer" })
+          .expect(200);
+        expect(parsMessages(res.body)).toEqual(parsMessages(res2.body));
+
+        const res3 = await request(app)
+          .get(`/messages/?kind=${m}&seen=true`)
+          .auth(store.f.token, { type: "bearer" })
+          .expect(200);
+        expect(res3.body.length).toBe(0);
+      });
     });
   });
 
