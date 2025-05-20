@@ -41,6 +41,7 @@ export class DbContext {
       return result;
     } catch (error) {
       await client.query("ROLLBACK");
+      // with still go to finally
       throw error;
     } finally {
       client.release();

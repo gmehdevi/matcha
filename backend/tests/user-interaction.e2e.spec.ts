@@ -222,6 +222,71 @@ describe("Users interaction testing API :", () => {
     });
   });
 
+  /////////// TESTING user likes and messages
+
+  const parsMessages = (messages: any[]) =>
+    messages.map((m: any) => {
+      return {
+        content: m.content,
+        kind: m.kind,
+        seen: m.seen,
+      };
+    });
+  describe("/relations to generate messages", () => {
+    it("should get all message for Fanny", async () => {
+      const res = await request(app)
+        .get(`/messages`)
+        .auth(store.f.token, { type: "bearer" })
+        .expect(200);
+      expect(parsMessages(res.body)).toMatchSnapshot();
+    });
+
+    ["notification", "chat_message", "system_message"].map(async (m) => {
+      it(`should get "${m}" messages for Fanny`, async () => {
+        const res = await request(app)
+          .get(`/messages/?kind=${m}`)
+          .auth(store.f.token, { type: "bearer" })
+          .expect(200);
+        expect(parsMessages(res.body)).toMatchSnapshot();
+
+        const res2 = await request(app)
+          .get(`/messages/?kind=${m}&seen=false`)
+          .auth(store.f.token, { type: "bearer" })
+          .expect(200);
+        expect(parsMessages(res.body)).toEqual(parsMessages(res2.body));
+
+        const res3 = await request(app)
+          .get(`/messages/?kind=${m}&seen=true`)
+          .auth(store.f.token, { type: "bearer" })
+          .expect(200);
+        expect(res3.body.length).toBe(0);
+      });
+    });
+
+    it("should set messages as seen", async () => {
+      const res = await request(app)
+        .get(`/messages/?seen=false`)
+        .auth(store.f.token, { type: "bearer" })
+        .expect(200);
+      const ids = res.body.map((m: any) => m.message_id);
+      await request(app)
+        .put(`/messages/viewed`)
+        .send({ ids })
+        .auth(store.f.token, { type: "bearer" })
+        .expect(200);
+      const res3 = await request(app)
+        .get(`/messages`)
+        .auth(store.f.token, { type: "bearer" })
+        .expect(200);
+      expect(res3.body.length).toBe(0);
+      const res4 = await request(app)
+        .get(`/messages/?seen=true`)
+        .auth(store.f.token, { type: "bearer" })
+        .expect(200);
+      expect(parsMessages(res4.body)).toMatchSnapshot();
+    });
+  });
+
   afterAll(async () => {
     // maybe, will see
   });
