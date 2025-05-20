@@ -271,7 +271,7 @@ describe("Users interaction testing API :", () => {
       const ids = res.body.map((m: any) => m.message_id);
       await request(app)
         .put(`/messages/viewed`)
-        .send({ids})
+        .send({ ids })
         .auth(store.f.token, { type: "bearer" })
         .expect(200);
       const res3 = await request(app)
