@@ -121,4 +121,6 @@ export const users = {
       },
     } as UpdateUserDto,
   },
+
+  // TODO add incomplete user to test if it fails
 };

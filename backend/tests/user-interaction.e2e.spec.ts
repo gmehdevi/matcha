@@ -222,6 +222,12 @@ describe("Users interaction testing API :", () => {
     });
   });
 
+  /////////// TESTING user likes and messages
+
+  describe("/relations to generate messages", () => {
+    it("should create a viewd by message", async () => {});
+  });
+
   afterAll(async () => {
     // maybe, will see
   });
