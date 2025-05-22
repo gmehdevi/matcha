@@ -338,6 +338,22 @@ describe("Users interaction testing API :", () => {
     });
   });
 
+  describe("/chat to generate chat messages", () => {
+    it("should send a chat message successfully", async () => {
+      await request(app)
+        .post(`/chat`)
+        .auth(store.a.token, { type: "bearer" })
+        .send({ recipientId: store.b.id, message: "Hello from Alice to Bobby" })
+        .expect(201);
+
+      const res = await request(app)
+        .get(`/messages`)
+        .auth(store.b.token, { type: "bearer" })
+        .expect(200);
+      expect(res.body[0].content).toEqual("Hello from Alice to Bobby");
+    });
+  });
+
   afterAll(async () => {
     // maybe, will see
   });
