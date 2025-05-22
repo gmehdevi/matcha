@@ -285,6 +285,45 @@ describe("Users interaction testing API :", () => {
         .expect(200);
       expect(parsMessages(res4.body)).toMatchSnapshot();
     });
+
+    it("should not show messages from blocked users", async () => {
+      await request(app)
+        .post(`/relations/${store.a.id}`)
+        .auth(store.d.token, { type: "bearer" })
+        .send({ status: "liked" } as RelationDto)
+        .expect(201);
+      await request(app)
+        .post(`/blocked/${store.d.id}`)
+        .auth(store.a.token, { type: "bearer" })
+        .send({ status: "blocked" })
+        .expect(201);
+
+      const res = await request(app)
+        .get(`/messages`)
+        .auth(store.a.token, { type: "bearer" })
+        .expect(200);
+      expect(res.body.map((m: any) => m.by_user_id)).not.toContain(store.d.id);
+    });
+
+    it("should be the correct shape for a message", async () => {
+      await request(app)
+        .post(`/relations/${store.a.id}`)
+        .auth(store.b.token, { type: "bearer" })
+        .send({ status: "liked" } as RelationDto)
+        .expect(201);
+      const res = await request(app)
+        .get(`/messages`)
+        .auth(store.a.token, { type: "bearer" })
+        .expect(200);
+      expect(res.body[0]).toMatchSnapshot({
+        created_on: expect.any(String),
+        for_user_id: expect.any(Number),
+        by_user_id: expect.any(Number),
+        message_id: expect.any(Number),
+      });
+      expect(res.body[0].for_user_id).toBe(store.a.id);
+      expect(res.body[0].by_user_id).toBe(store.b.id);
+    });
   });
 
   afterAll(async () => {
