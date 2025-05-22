@@ -13,6 +13,19 @@ exports[`Users interaction testing API : /relations to generate messages should 
 }
 `;
 
+exports[`Users interaction testing API : /relations to generate messages should display a message for blocked 1`] = `
+{
+  "by_user_id": null,
+  "content": "🚫 Someone has blocked your profile",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "system_message",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "System",
+}
+`;
+
 exports[`Users interaction testing API : /relations to generate messages should get "chat_message" messages for Fanny 1`] = `[]`;
 
 exports[`Users interaction testing API : /relations to generate messages should get "notification" messages for Fanny 1`] = `

@@ -22,7 +22,8 @@ ON messages
 FOR INSERT
 TO public
 WITH CHECK (get_current_auth_user_id() = for_user_id 
-             OR get_current_auth_user_id() = by_user_id);
+             OR get_current_auth_user_id() = by_user_id
+             OR kind = 'system_message');
 
 CREATE POLICY "a user can set seen to true on UPDATE to messages table"
 ON messages

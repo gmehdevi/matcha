@@ -4,39 +4,64 @@ import {
   HttpException,
   HttpStatus,
   Param,
+  ParseIntPipe,
   Post,
   Req,
   UseGuards,
 } from "@nestjs/common";
-import { DbContext } from "../db/db-context";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { Request } from "express";
 import "../auth/auth-user.types";
 import { BlockDto } from "../dto/user.dto";
+import { pool } from "../db/db";
 
 @Controller("blocked")
 export class BlockedController {
-  constructor(private readonly dbContext: DbContext) {}
-
   // POST /api/blocked/:id
   @UseGuards(JwtAuthGuard)
   @Post(":id")
   async block(
-    @Param("id") id: string,
+    @Param("id", ParseIntPipe) id: string,
     @Req() req: Request,
     @Body() dto: BlockDto,
   ) {
-    if (!req.user || !req.user.authUserId) {
-      throw new HttpException(
-        `User id ${req.user?.authUserId} not found`,
-        HttpStatus.NOT_FOUND,
-      );
+    const status = dto.status || "blocked";
+    const client = await pool.connect();
+
+    if (
+      !(
+        req.user &&
+        req.user.authUserId &&
+        typeof req.user.authUserId == "number"
+      )
+    ) {
+      throw new HttpException("Missing auth id", HttpStatus.FORBIDDEN);
     }
 
-    await this.dbContext.query(
-      "INSERT INTO blocked (blocker_id, blocked_id, status) VALUES ($1, $2, $3)",
-      [req.user.authUserId, id, dto.status || "blocked"],
-    );
-    return { message: "success" };
+    try {
+      await client.query("BEGIN");
+      await client.query(`SET LOCAL rls.authId = '${req.user.authUserId}'`);
+
+      const emoji = status === "blocked" ? "🚫" : "📢";
+      const content = `${emoji} Someone has ${status} your profile`;
+
+      await client.query(
+        "INSERT INTO blocked (blocker_id, blocked_id, status) VALUES ($1, $2, $3)",
+        [req.user.authUserId, id, status],
+      );
+
+      await client.query(
+        "INSERT INTO messages (for_user_id, kind, content) VALUES ($1, $2, $3)",
+        [id, "system_message", content],
+      );
+
+      await client.query("COMMIT");
+      return { message: "success" };
+    } catch (error) {
+      await client.query("ROLLBACK");
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 }

@@ -324,6 +324,18 @@ describe("Users interaction testing API :", () => {
       expect(res.body[0].for_user_id).toBe(store.a.id);
       expect(res.body[0].by_user_id).toBe(store.b.id);
     });
+
+    it("should display a message for blocked", async () => {
+      const res = await request(app)
+        .get(`/messages`)
+        .auth(store.d.token, { type: "bearer" })
+        .expect(200);
+      expect(res.body[0]).toMatchSnapshot({
+        created_on: expect.any(String),
+        for_user_id: expect.any(Number),
+        message_id: expect.any(Number),
+      });
+    });
   });
 
   afterAll(async () => {
