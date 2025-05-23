@@ -338,6 +338,21 @@ describe("Users interaction testing API :", () => {
     });
   });
 
+  describe("relations interaction", () => {
+    it("should be able to change relation", async () => {
+      await request(app)
+        .post(`/relations/${store.b.id}`)
+        .auth(store.f.token, { type: "bearer" })
+        .send({ status: "viewed" } as RelationDto)
+        .expect(201);
+      await request(app)
+        .post(`/relations/${store.b.id}`)
+        .auth(store.f.token, { type: "bearer" })
+        .send({ status: "viewed" } as RelationDto)
+        .expect(201);
+    });
+  });
+
   describe("/chat to generate chat messages", () => {
     it("should send a chat message successfully", async () => {
       await request(app)

@@ -50,4 +50,4 @@ ON relations
 FOR UPDATE
 TO public
 USING (liker_id = get_current_auth_user_id())
-WITH CHECK (liker_id =get_current_auth_user_id());
+WITH CHECK (liker_id = get_current_auth_user_id());

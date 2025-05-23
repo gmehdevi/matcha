@@ -54,7 +54,10 @@ export class RelationsController {
       const content = `${emoji} ${user.first_name} ${status} your profile`;
 
       await client.query(
-        "INSERT INTO relations (liker_id, liked_id, status) VALUES ($1, $2, $3)",
+        `INSERT INTO relations (liker_id, liked_id, status) VALUES ($1, $2, $3)
+        ON CONFLICT(liker_id, liked_id)
+        DO UPDATE SET 
+          status = EXCLUDED.status`,
         [req.user!.authUserId, id, status],
       );
 
