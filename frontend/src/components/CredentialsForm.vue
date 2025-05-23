@@ -25,7 +25,7 @@
           :type="showNew ? 'text' : 'password'"
           :append-icon="showNew ? 'mdi-eye' : 'mdi-eye-off'"
           @click:append="showNew = !showNew"
-          :rules="[rules.required, rules.min(8)]"
+          :rules="[rules.required, rules.min(3)]"
         />
 
         <v-btn
@@ -42,10 +42,14 @@
     <!-- EMAIL FORM -->
     <div v-else>
       <v-form ref="emailFormRef" v-model="validEmail" lazy-validation>
+        <!-- require current password to change email -->
         <v-text-field
-          v-model="emailForm.oldEmail"
-          label="Current Email"
-          :rules="[rules.required, rules.email]"
+          v-model="emailForm.password"
+          label="Current Password"
+          :type="showEmail ? 'text' : 'password'"
+          :append-icon="showEmail ? 'mdi-eye' : 'mdi-eye-off'"
+          @click:append="showEmail = !showEmail"
+          :rules="[rules.required]"
         />
         <v-text-field
           v-model="emailForm.newEmail"
@@ -85,23 +89,24 @@ const tabIndex = ref(0)
 
 // PASSWORD
 const pwdFormRef = ref(null)
-const pwdForm = reactive({ oldPassword: '', newPassword: '' })
-const validPwd = ref(false)
-const showOld = ref(false)
-const showNew = ref(false)
+const pwdForm    = reactive({ oldPassword: '', newPassword: '' })
+const validPwd   = ref(false)
+const showOld    = ref(false)
+const showNew    = ref(false)
 
 // EMAIL
 const emailFormRef = ref(null)
-const emailForm = reactive({ oldEmail: '', newEmail: '' })
-const validEmail = ref(false)
+const emailForm    = reactive({ password: '', newEmail: '' })
+const validEmail   = ref(false)
+const showEmail    = ref(false)
 
 const alert = reactive({ message: '', type: 'success' })
 
 // RULES
 const rules = {
   required: v => !!v || 'Required.',
-  min: len => v => (v && v.length >= len) || `Min ${len} characters.`,
-  email: v => /.+@.+\..+/.test(v) || 'Must be a valid email.',
+  min: len  => v => (v && v.length >= len) || `Min ${len} characters.`,
+  email:   v => /.+@.+\..+/.test(v) || 'Must be a valid email.',
 }
 
 // SUBMIT HANDLERS
@@ -109,18 +114,21 @@ async function submitPassword() {
   if (pwdFormRef.value && !pwdFormRef.value.validate()) return
   alert.message = ''
   try {
-    await axios.post(
-      `${import.meta.env.VITE_API_URL}/auth/change-password`,
-      { oldPassword: pwdForm.oldPassword, newPassword: pwdForm.newPassword },
+    await axios.put(
+      `${import.meta.env.VITE_API_URL}/auth/me`,
+      {
+        oldPassword: pwdForm.oldPassword,
+        newPassword: pwdForm.newPassword
+      },
       { headers: { Authorization: `Bearer ${authStore.token}` } }
     )
-    alert.type = 'success'
+    alert.type    = 'success'
     alert.message = 'Password updated successfully.'
     pwdForm.oldPassword = ''
     pwdForm.newPassword = ''
     validPwd.value = false
   } catch (err) {
-    alert.type = 'error'
+    alert.type    = 'error'
     alert.message = err.response?.data?.message || 'Failed to update password.'
   }
 }
@@ -129,28 +137,27 @@ async function submitEmail() {
   if (emailFormRef.value && !emailFormRef.value.validate()) return
   alert.message = ''
   try {
-    await axios.post(
-      `${import.meta.env.VITE_API_URL}/auth/change-email`,
-      { oldEmail: emailForm.oldEmail, newEmail: emailForm.newEmail },
+    await axios.put(
+      `${import.meta.env.VITE_API_URL}/auth/me`,
+      {
+        oldPassword: emailForm.password,
+        newEmail: emailForm.newEmail
+      },
       { headers: { Authorization: `Bearer ${authStore.token}` } }
     )
-    alert.type = 'success'
+    alert.type    = 'success'
     alert.message = 'Email updated successfully.'
-    emailForm.oldEmail = ''
+    emailForm.password = ''
     emailForm.newEmail = ''
-    validEmail.value = false
+    validEmail.value   = false
   } catch (err) {
-    alert.type = 'error'
+    alert.type    = 'error'
     alert.message = err.response?.data?.message || 'Failed to update email.'
   }
 }
 </script>
 
 <style scoped>
-.mt-3 {
-  margin-top: 16px;
-}
-.mt-4 {
-  margin-top: 16px;
-}
+.mt-3 { margin-top: 16px; }
+.mt-4 { margin-top: 16px; }
 </style>

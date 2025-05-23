@@ -47,7 +47,7 @@
         <v-list-item-subtitle>{{ user.preference }}</v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
-    
+
     <!-- Interests -->
     <v-list-item v-if="user.interests.length">
       <v-list-item-content>
@@ -92,32 +92,26 @@
       </v-list-item-content>
     </v-list-item>
 
-    <v-list-item v-if="user.location">
+    <!-- Location -->
+    <v-list-item v-if="user.location && user.location.x != null">
       <v-list-item-content>
         <v-list-item-title>Location</v-list-item-title>
-        <v-list-item-subtitle>✔️</v-list-item-subtitle>
+        <v-list-item-subtitle>
+          {{ user.location.y.toFixed(4) }}, {{ user.location.x.toFixed(4) }}
+        </v-list-item-subtitle>
       </v-list-item-content>
     </v-list-item>
-
-    <v-list-item v-if="user.last_connect">
-      <v-list-item-content>
-        <v-list-item-title>Last Connected</v-list-item-title>
-        <v-list-item-subtitle>{{ user.last_connect }}</v-list-item-subtitle>
-      </v-list-item-content>
-    </v-list-item>
+    
   </v-list>
-
 </template>
 
 <script setup>
 import { computed } from 'vue'
 
-// accept the `user` prop
 const props = defineProps({
   user: { type: Object, required: true }
 })
 
-// compute our nice DD MMM YYYY
 const formattedBirthday = computed(() => {
   const b = props.user.birthday
   if (!b) return ''

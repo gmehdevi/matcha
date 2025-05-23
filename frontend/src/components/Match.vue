@@ -1,6 +1,7 @@
+<!-- src/views/Match.vue -->
 <template>
   <div class="deck-wrapper">
-    <div v-if="profiles.length" class="card-container">
+    <div v-if="current" class="card-container">
 
       <div
         class="card-wrapper"
@@ -49,6 +50,7 @@
         {{ current.bio }}
       </div>
 
+      <!-- controls: unlike, block, like -->
       <div class="controls">
         <v-btn icon @click="() => handleSwipe('unliked')">
           <v-icon size="2em">mdi-close</v-icon>
@@ -73,132 +75,164 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { onKeyStroke } from '@vueuse/core'
 import axios from 'axios'
 import { authStore } from '../store/auth'
-import fakeUsers from '../fakeUsers.json'
 
-const API_BASE = import.meta.env.VITE_API_URL
+const API_BASE        = import.meta.env.VITE_API_URL
+const perPage         = 5
+const refillThreshold = 2
 
+// profiles buffer & pagination
 const profiles = ref([])
-const currentIndex = ref(0)
-const dragging = ref(false)
-const startX = ref(0)
-const dragX = ref(0)
+const offset   = ref(0)
+
+// which image index in current profile
+const imageIndex = ref(0)
+
+// swipe/drag state
+const dragging         = ref(false)
+const startX           = ref(0)
+const dragX            = ref(0)
 const thresholdPercent = 0.2
 
-const current = computed(() => profiles.value[currentIndex.value] || {})
-const images = computed(() => {
-  const p = current.value
-  return p ? [p.profile, ...(p.pictures || [])] : []
-})
+// current profile & its images
+const current = computed(() => profiles.value[0] || null)
+const images  = computed(() => current.value
+  ? [current.value.profile, ...(current.value.pictures || [])]
+  : []
+)
 const currentImage = computed(() =>
   images.value.length
-    ? images.value[currentIndex.value % images.value.length]
+    ? images.value[imageIndex.value]
     : ''
 )
+
+// card transform style
 const wrapperStyle = computed(() => ({
   transform: `translateX(${dragX.value}px) rotate(${dragX.value / 10}deg)`,
   transition: dragging.value ? 'none' : 'transform 0.3s ease-out'
 }))
 
-async function loadRecommended() {
-  if (!authStore.token) {
-    profiles.value = [...fakeUsers]
-  } else {
-    try {
-      const { data } = await axios.get(
-        `${API_BASE}/recommended`,
-        { headers: { Authorization: `Bearer ${authStore.token}` } }
-      )
-      profiles.value = Array.isArray(data) ? data : []
-    } catch {
-      profiles.value = [...fakeUsers]
-    }
-  }
-  currentIndex.value = 0
-  dragX.value = 0
-}
-
-async function postRelation(id, status) {
-  if (!authStore.token) return
-  try {
-    await axios.post(
-      `${API_BASE}/relations/${id}`,
-      { status },
-      { headers: { Authorization: `Bearer ${authStore.token}` } }
-    )
-  } catch {
-    console.error('Failed to post relation:', id, status)
-  }
-}
-
+// pointer events
 function onPointerDown(e) {
   dragging.value = true
-  startX.value = e.clientX
+  startX.value   = e.clientX
   e.target.setPointerCapture(e.pointerId)
 }
 function onPointerMove(e) {
-  if (dragging.value) dragX.value = e.clientX - startX.value
+  if (!dragging.value) return
+  dragX.value = e.clientX - startX.value
 }
 function onPointerUp() {
   if (!dragging.value) return
   dragging.value = false
   const w = document.querySelector('.card-wrapper')?.offsetWidth || 1
-  if (dragX.value > w * thresholdPercent) handleSwipe('like')
-  else if (dragX.value < -w * thresholdPercent) handleSwipe('unlike')
+  if (dragX.value >  w * thresholdPercent)     handleSwipe('liked')
+  else if (dragX.value < -w * thresholdPercent) handleSwipe('unliked')
   else dragX.value = 0
 }
+
+// image navigation
 function prevImage() {
   if (!images.value.length) return
-  currentIndex.value =
-    (currentIndex.value - 1 + images.value.length) % images.value.length
+  imageIndex.value =
+    (imageIndex.value - 1 + images.value.length) % images.value.length
 }
 function nextImage() {
   if (!images.value.length) return
-  currentIndex.value =
-    (currentIndex.value + 1) % images.value.length
+  imageIndex.value =
+    (imageIndex.value + 1) % images.value.length
 }
 
-onKeyStroke('ArrowLeft', () => handleSwipe('unlike'))
-onKeyStroke('ArrowRight', () => handleSwipe('like'))
+// keyboard shortcuts
+onKeyStroke('ArrowLeft',  () => handleSwipe('unliked'))
+onKeyStroke('ArrowRight', () => handleSwipe('liked'))
 
-async function handleSwipe(type) {
-  if (!profiles.value.length) return
-  const u = profiles.value.shift()
-  await postRelation(u.id, type === 'like' ? 'liked' : 'unliked')
-  dragX.value = 0
-  if (!profiles.value.length) {
-    await loadRecommended()
+// post relation to server
+async function postRelation(userId, status) {
+  if (!authStore.token) return
+  try {
+    await axios.post(
+      `${API_BASE}/relations/${userId}`,
+      { status },
+      { headers: { Authorization: `Bearer ${authStore.token}` } }
+    )
+  } catch (err) {
+    console.error('Failed to post relation', userId, status, err)
   }
 }
 
+// swipe handler
+async function handleSwipe(status) {
+  if (!current.value) return
+  const dbId = current.value.auth_user_id  // use the auth_user_id from DB
+  await postRelation(dbId, status)
+  profiles.value.shift()
+  imageIndex.value = 0
+  dragX.value       = 0
+}
+
+// block handler
 async function handleBlock() {
-  if (!profiles.value.length) return
-  const u = profiles.value.shift()
-
-  if (authStore.token) {
-    try {
-      await axios.post(
-        `${API_BASE}/blocked/${u.id}`,
-        { status: 'blocked' },
-        { headers: { Authorization: `Bearer ${authStore.token}` } }
-      )
-    } catch (err) {
-      console.error('Failed to block user:', err)
-    }
+  if (!current.value) return
+  const dbId = current.value.auth_user_id
+  try {
+    await axios.post(
+      `${API_BASE}/blocked/${dbId}`,
+      { status: 'blocked' },
+      { headers: { Authorization: `Bearer ${authStore.token}` } }
+    )
+  } catch (err) {
+    console.error('Failed to block user', dbId, err)
   }
-
-  dragX.value = 0
-  if (!profiles.value.length) {
-    await loadRecommended()
-  }
+  profiles.value.shift()
+  imageIndex.value = 0
+  dragX.value       = 0
 }
 
-watch(profiles, (list) => {
-  if (list.length && list[0].id) {
-    postRelation(list[0].id, 'viewed')
+// whenever the “current” profile changes, mark it viewed
+watch(current, (profile) => {
+  if (profile && profile.auth_user_id) {
+    postRelation(profile.auth_user_id, 'viewed')
   }
 })
 
-onMounted(loadRecommended)
+// fetch a page of recommended profiles
+async function loadProfiles() {
+  if (!authStore.token) return
+  try {
+    const { data } = await axios.get(
+      `${API_BASE}/recommended`,
+      {
+        headers: { Authorization: `Bearer ${authStore.token}` },
+        params: { limit: perPage, offset: offset.value }
+      }
+    )
+    if (Array.isArray(data) && data.length) {
+      // ensure each profile object has auth_user_id
+      data.forEach(u => {
+        if (u.auth_user_id == null && u.id != null) {
+          u.auth_user_id = u.id
+        }
+      })
+      profiles.value.push(...data)
+      offset.value += data.length
+    }
+  } catch (err) {
+    console.error('Failed to load profiles', err)
+  }
+}
+
+// when buffer runs low, fetch more
+watch(
+  () => profiles.value.length,
+  len => {
+    if (len <= refillThreshold) {
+      loadProfiles()
+    }
+  }
+)
+
+// initial load
+onMounted(loadProfiles)
 </script>
 
 <style scoped>

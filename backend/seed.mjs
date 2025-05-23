@@ -111,6 +111,10 @@ async function seed() {
         birthday,
       ]);
 
+      
+
+
+
       console.log(`Created user: ${email}`);
     }
 

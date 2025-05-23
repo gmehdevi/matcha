@@ -31,14 +31,15 @@
       offset-y
       max-width="290"
       min-width="290"
-    >
+      >
       <template #activator="{ props: menuProps }">
         <v-text-field
-          v-bind="menuProps"
-          label="Birthday"
-          readonly
-          :model-value="formattedBirthday"
-          @click="menu = true"
+        v-bind="menuProps"
+        label="Birthday"
+        readonly
+        :model-value="formattedBirthday"
+        @click="menu = true"
+        :rules="[ rules.birthday ]"
         />
       </template>
 
@@ -48,6 +49,7 @@
         @update:modelValue="onDateSelected"
       />
     </v-menu>
+
     <!-- Gender & Preference -->
     <v-select
       v-model="editForm.gender"
@@ -85,20 +87,17 @@
 
     <!-- Location -->
     <v-text-field
-      v-model="editForm.location"
       label="Location"
       readonly
-      placeholder="(lon,lat)"
+      :model-value="locationString"
+      placeholder="Click “Use Browser Location” or “Use IP-based Location”"
     />
     <div class="d-flex gap-2">
       <v-btn text small @click="$emit('get-location')">Use Browser Location</v-btn>
       <v-btn text small @click="$emit('use-ip')">Use IP-based Location</v-btn>
     </div>
-
-
   </v-form>
 </template>
-
 
 <script setup>
 import { ref, watch, computed } from 'vue'
@@ -139,13 +138,19 @@ const formattedBirthday = computed(() => {
   })
 })
 
+const locationString = computed(() => {
+  const loc = props.editForm.location
+  return (loc && loc.x != null)
+    ? `${loc.y.toFixed(6)}, ${loc.x.toFixed(6)}`
+    : ''
+})
+
 function onDateSelected() {
   menu.value = false
 }
 </script>
 
 <style scoped>
-/* helper spacing… */
 .d-flex > .v-btn {
   margin-right: 8px;
 }

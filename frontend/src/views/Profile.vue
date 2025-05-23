@@ -1,3 +1,4 @@
+<!-- src/views/Profile.vue -->
 <template>
   <v-container fluid class="pa-0 profile-container">
     <div class="profile-wrapper">
@@ -66,17 +67,7 @@ import CredentialsForm from '../components/CredentialsForm.vue'
 
 const router = useRouter()
 
-// Helper to normalize location point
-function normalizeLocation(loc) {
-  if (!loc) return ''
-  if (typeof loc === 'string') return loc
-  if ('x' in loc && 'y' in loc) {
-    return `(${loc.x},${loc.y})`
-  }
-  return ''
-}
-
-// reactive user data
+// reactive user data; location is now an object
 const user = reactive({
   email:        '',
   bio:          '',
@@ -87,12 +78,10 @@ const user = reactive({
   interests:    [],
   profile:      '',
   pictures:     [],
-  location:     '',
+  location:     { y: null, x: null },
   birthday:     '',
-  last_connect: ''
 })
 
-// edit state + form
 const editMode   = ref(false)
 const validEdit  = ref(false)
 const editForm   = reactive({
@@ -104,22 +93,32 @@ const editForm   = reactive({
   interests:   [],
   profile:     '',
   pictures:    [],
-  location:    '',
+  location:    { y: null, x: null },
   birthday:    ''
 })
 const editError   = ref('')
 const editSuccess = ref('')
 
-// validation rules & helper data
-const rules   = {
+const rules = {
   required: v => !!v || 'Required',
   email:    v => /.+@.+\..+/.test(v) || 'E-mail must be valid',
   minLen:   v => v.length >= 3 || 'At least 3 characters',
   maxLen:   max => v => (v?.length ?? 0) <= max || `At most ${max} chars`,
   minTags:  v => v.length >= 1 || 'At least one tag',
-  maxTags:  v => v.length <= 10 || 'No more than 10 tags'
+  maxTags:  v => v.length <= 10 || 'No more than 10 tags',
+  // rule such that birthday is not in the future and not younger than 18 years, must account for days and months and leap years
+  birthday: v => {
+    const today = new Date()
+    const birthDate = new Date(v)
+    const age = today.getFullYear() - birthDate.getFullYear()
+    const monthDiff = today.getMonth() - birthDate.getMonth()
+    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
+      age--
+    }
+    return (age >= 18) || 'You must be at least 18 years old'
+  },
 }
-const genders = ['Male','Female','Other']
+const genders = ['male','female','other']
 
 // load profile once
 onMounted(async () => {
@@ -139,9 +138,8 @@ onMounted(async () => {
       interests:    Array.isArray(data.interests) ? data.interests : [],
       profile:      data.profile || '',
       pictures:     Array.isArray(data.pictures) ? data.pictures : [],
-      location:     normalizeLocation(data.location),
+      location:     data.location || { y: null, x: null },
       birthday:     data.birthday || '',
-      last_connect: data.last_connect,
     })
   } catch (err) {
     console.error('Failed to fetch profile', err)
@@ -159,7 +157,7 @@ function startEdit() {
     interests:   [...user.interests],
     profile:     user.profile,
     pictures:    [...user.pictures],
-    location:    user.location,
+    location:    { ...user.location },
     birthday:    user.birthday
   })
   editError.value   = ''
@@ -182,8 +180,10 @@ function getLocation() {
   }
   navigator.geolocation.getCurrentPosition(
     pos => {
-      const { latitude, longitude } = pos.coords
-      editForm.location = `(${longitude},${latitude})`
+      editForm.location = {
+        y: pos.coords.latitude,
+        x: pos.coords.longitude
+      }
     },
     err => {
       editError.value = `Error: ${err.message}`
@@ -196,7 +196,10 @@ async function useIpLocation() {
   editError.value = ''
   try {
     const { data } = await axios.get('https://ipapi.co/json/')
-    editForm.location = `(${data.longitude},${data.latitude})`
+    editForm.location = {
+      y: data.latitude,
+      x: data.longitude
+    }
   } catch {
     editError.value = 'Could not detect location via IP'
   }
@@ -217,7 +220,7 @@ async function saveEdit() {
       interests:   editForm.interests,
       profile:     editForm.profile,
       pictures:    editForm.pictures,
-      location:    editForm.location?.trim() || null,
+      location:    editForm.location,
       birthday:    editForm.birthday
     }
     const { data } = await axios.put(
@@ -225,10 +228,20 @@ async function saveEdit() {
       payload,
       { headers:{ Authorization:`Bearer ${authStore.token}` }}
     )
-    // update only what changed
-    user.bio      = data.bio || ''
-    user.location = normalizeLocation(data.location)
-    user.birthday = data.birthday || ''
+
+    Object.assign(user, {
+      email:        data.email ?? user.email,
+      bio:          data.bio   ?? user.bio,
+      first_name:   data.firstName   ?? user.first_name,
+      last_name:    data.lastName    ?? user.last_name,
+      gender:       data.gender      ?? user.gender,
+      preference:   data.preference  ?? user.preference,
+      interests:    Array.isArray(data.interests) ? data.interests : user.interests,
+      profile:      data.profile     ?? user.profile,
+      pictures:     Array.isArray(data.pictures)  ? data.pictures  : user.pictures,
+      location:     data.location    || { y: null, x: null },
+      birthday:     data.birthday    || user.birthday,
+    })
     editSuccess.value = 'Profile updated successfully.'
     editMode.value    = false
   } catch (err) {

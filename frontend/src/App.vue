@@ -1,5 +1,7 @@
 <template>
   <v-app>
+    <NotificationCenter />
+
     <v-app-bar app color="primary" dark>
       <v-toolbar-title>
         <router-link to="/" class="white--text text-decoration-none">
@@ -20,10 +22,13 @@
         <v-btn text v-if="isAuthenticated" :to="{ name: 'Profile' }">
           Profile
         </v-btn>
-        <v-btn text v-if="isAuthenticated" @click="logout">
-          Logout
+        <v-btn text v-if="isAuthenticated" :to="{ name: 'Chat' }">
+          Chat
         </v-btn>
       </v-toolbar-items>
+      <v-btn text v-if="isAuthenticated" @click="logout">
+        Logout
+      </v-btn>
     </v-app-bar>
 
     <v-main>
@@ -38,16 +43,28 @@ import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { authStore } from './store/auth'
 
+import NotificationCenter from './components/NotificationCenter.vue'
+import { notifications } from './store/notifications'
+
 const router = useRouter()
 const isAuthenticated = computed(() => !!authStore.token)
 
 onMounted(async () => {
-  if (!authStore.token) return
+  // If we have a token, verify it and then fetch notifications
+  if (!authStore.token) {
+    return
+  }
+
   try {
+    // verify user still valid
     await axios.get(`${import.meta.env.VITE_API_URL}/auth/me`, {
-      headers: { Authorization: `Bearer ${authStore.token}` },
+      headers: { Authorization: `Bearer ${authStore.token}` }
     })
+
+    // fetch the first page of unseen notifications
+    await notifications.fetch(1)
   } catch {
+    // on auth failure, clear token & go home
     authStore.removeToken()
     router.replace({ name: 'Home' })
   }
