@@ -8,6 +8,7 @@ import { FameController } from "./fame/fame.controller";
 import { RecommendedController } from "./recommended/recommended.controller";
 import { AppController } from "./app.controller";
 import { MessagesController } from "./messages/messages.controller";
+import { ChatController } from './chat/chat.controller';
 
 @Module({
   imports: [UsersModule, AuthModule, DbModule],
@@ -18,6 +19,7 @@ import { MessagesController } from "./messages/messages.controller";
     RecommendedController,
     AppController,
     MessagesController,
+    ChatController,
   ],
 })
 export class AppModule {}

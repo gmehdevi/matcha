@@ -40,8 +40,8 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Get the current user id from the set rls session setting, eg
--- SET LOCAL rls.session_token = '88c5e402-272d-411d-bcf1-3e487e233d6a';
--- SET LOCAL rls.email = 'foobar@gmail.com';
+-- SET ROLE match_user
+-- SET LOCAL rls.authId = '42';
 -- SELECT * FROM get_current_auth_user_id();
 -- > 1
 CREATE OR REPLACE FUNCTION get_current_auth_user_id()

@@ -8,6 +8,8 @@ exports[`Test unauthenticated access for entire API should block access to unaut
   "get /api/recommended -> 401 Unauthorized",
   "get /api -> 200 undefined",
   "get /api/messages -> 401 Unauthorized",
+  "put /api/messages/viewed -> 401 Unauthorized",
+  "post /api/chat -> 401 Unauthorized",
   "post /api/users -> 400 email must be an email,password must be a string,firstName must be a string,lastName must be a string",
   "get /api/users/42 -> 401 Unauthorized",
   "get /api/users -> 401 Unauthorized",

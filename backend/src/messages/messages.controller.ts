@@ -55,8 +55,11 @@ export class MessagesController {
       : "";
 
     const dbQuery = `
-    SELECT * FROM messages m
-    WHERE m.for_user_id = get_current_auth_user_id() ${where}
+    SELECT m.*, COALESCE(u.first_name, 'System') AS sent_by
+    FROM messages m
+    LEFT JOIN users u ON m.by_user_id = u.auth_user_id
+    WHERE (m.by_user_id IS NULL OR u.auth_user_id IS NOT NULL)
+    AND m.for_user_id = get_current_auth_user_id() ${where}
     ORDER BY m.created_on DESC
     LIMIT $${values.length - 1} OFFSET $${values.length}
 
