@@ -52,6 +52,7 @@ services:
       - ./frontend:/app
     networks:
       - app-network
+    restart: always
 
   pgadmin:
     image: dpage/pgadmin4

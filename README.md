@@ -22,3 +22,8 @@ Remove generated env files.
 ```
 ./gen_env.sh clean
 ```
+
+```bash
+# install on school pc
+docker run --rm -v .:/app -w/app node npm i
+```

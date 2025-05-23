@@ -107,6 +107,8 @@ if [ "$1" == 'genenv' ]; then
   else
     echo "Cannot generate init-users, no $ENV_FILE file found"
   fi
+
+  exit
 fi
 
 if [ "$1" == 'seed' ]; then
