@@ -1,19 +1,11 @@
 import * as request from "supertest";
-import { users } from "./mockInteractionUsers";
 import { RelationDto } from "../src/dto/user.dto";
+import { createAndLoginMockUsers, initMockUserStore } from "./setupMockUsers";
 
 const app = "http://localhost:3000/api";
 
 describe("Users interaction testing API :", () => {
-  type UserKey = keyof typeof users;
-  const store: Record<UserKey, { token: string; id: string }> = {
-    a: { token: "", id: "" },
-    b: { token: "", id: "" },
-    c: { token: "", id: "" },
-    d: { token: "", id: "" },
-    e: { token: "", id: "" },
-    f: { token: "", id: "" },
-  };
+  const store = initMockUserStore();
 
   const userMatchIgnore = {
     auth_user_id: expect.any(Number),
@@ -23,40 +15,7 @@ describe("Users interaction testing API :", () => {
   const parsRecs = (users: any[]) => users.map((u: any) => u.first_name);
 
   beforeAll(async () => {
-    // Create all users
-    for (const key of Object.keys(users) as UserKey[]) {
-      const user = users[key];
-
-      const existingRes = await request(app)
-        .post("/auth/login")
-        .send({ email: user.auth.email, password: user.auth.password });
-
-      if (existingRes.statusCode == 201) {
-        await request(app)
-          .delete("/auth/me")
-          .auth(existingRes.body.token, { type: "bearer" })
-          .expect(204);
-      }
-
-      await request(app).post("/users").send(user.auth).expect(201);
-
-      const loginResponse = await request(app)
-        .post("/auth/login")
-        .send({
-          email: user.auth.email,
-          password: user.auth.password,
-        })
-        .expect(201);
-
-      store[key].token = loginResponse.body.token;
-      store[key].id = loginResponse.body.id;
-
-      await request(app)
-        .put("/users/me")
-        .auth(store[key].token, { type: "bearer" })
-        .send(user.update)
-        .expect(200);
-    }
+    await createAndLoginMockUsers(store);
   }, 30000);
 
   describe("GET users", () => {

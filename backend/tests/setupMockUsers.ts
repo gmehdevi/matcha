@@ -1,0 +1,115 @@
+// setupTestUsers.ts
+import * as request from "supertest";
+import { users } from "./mockInteractionUsers";
+
+const apiUrl = "http://localhost:3000/api";
+
+type UserKey = keyof typeof users;
+
+type UserRecord = { token: string; id: string };
+
+type Store = Record<UserKey, UserRecord> & {
+  as: (actorKey: UserKey) => RelationAPI;
+};
+
+type RelationAPI = {
+  like: (targetKey: UserKey) => request.Test;
+  view: (targetKey: UserKey) => request.Test;
+  unlike: (targetKey: UserKey) => request.Test;
+  block: (targetKey: UserKey) => request.Test;
+};
+
+export function initMockUserStore(): Store {
+  // Initialize empty users with empty tokens and ids
+  const users: Record<UserKey, UserRecord> = {
+    a: { token: "", id: "" },
+    b: { token: "", id: "" },
+    c: { token: "", id: "" },
+    d: { token: "", id: "" },
+    e: { token: "", id: "" },
+    f: { token: "", id: "" },
+  };
+
+  // Define the `as()` method for chaining
+  const as = (actorKey: UserKey): RelationAPI => {
+    const actor = users[actorKey];
+
+    const api: RelationAPI = {
+
+      like(targetKey: UserKey) {
+        return request(apiUrl)
+          .post(`/relations/${users[targetKey].id}`)
+          .auth(actor.token, { type: "bearer" })
+          .send({ status: "liked" })
+      },
+
+      view(targetKey: UserKey) {
+        return request(apiUrl)
+          .post(`/relations/${users[targetKey].id}`)
+          .auth(actor.token, { type: "bearer" })
+          .send({ status: "viewed" })
+      },
+
+      unlike(targetKey: UserKey) {
+        return request(apiUrl)
+          .post(`/relations/${users[targetKey].id}`)
+          .auth(actor.token, { type: "bearer" })
+          .send({ status: "unliked" })
+      },
+
+      block(targetKey: UserKey) {
+        return request(apiUrl)
+          .post(`/blocked/${users[targetKey].id}`)
+          .auth(actor.token, { type: "bearer" })
+          .send({ status: "blocked" })
+      },
+    };
+
+    return api;
+  };
+
+  // Return the store with the `.as()` method attached
+  return {
+    ...users,
+    as,
+  };
+}
+
+export async function createAndLoginMockUsers(
+  store: Record<UserKey, { token: string; id: string }>,
+) {
+  for (const key of Object.keys(users) as UserKey[]) {
+    const user = users[key];
+
+    // Try logging in to delete if already exists
+    const existingRes = await request(apiUrl)
+      .post("/auth/login")
+      .send({ email: user.auth.email, password: user.auth.password });
+
+    if (existingRes.statusCode === 201) {
+      await request(apiUrl)
+        .delete("/auth/me")
+        .auth(existingRes.body.token, { type: "bearer" })
+        .expect(204);
+    }
+
+    await request(apiUrl).post("/users").send(user.auth).expect(201);
+
+    const loginResponse = await request(apiUrl)
+      .post("/auth/login")
+      .send({
+        email: user.auth.email,
+        password: user.auth.password,
+      })
+      .expect(201);
+
+    store[key].token = loginResponse.body.token;
+    store[key].id = loginResponse.body.id;
+
+    await request(apiUrl)
+      .put("/users/me")
+      .auth(store[key].token, { type: "bearer" })
+      .send(user.update)
+      .expect(200);
+  }
+}

@@ -7,7 +7,7 @@
     "build": "nest build",
     "seed": "node seed.mjs",
     "prettier": "prettier . --write",
-    "test": "jest --watch"
+    "test": "jest --watch --runInBand"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.1",
