@@ -7,18 +7,19 @@ import { RelationsController } from "./relations/relations.controller";
 import { FameController } from "./fame/fame.controller";
 import { RecommendedController } from "./recommended/recommended.controller";
 import { AppController } from "./app.controller";
+import { MessagesController } from "./messages/messages.controller";
 import { ChatController } from "./chat/chat.controller";
 import { EventsModule } from "./events/events.module";
-import { MessagesModule } from './messages/messages.module';
 
 @Module({
-  imports: [UsersModule, AuthModule, DbModule, EventsModule, MessagesModule],
+  imports: [UsersModule, AuthModule, DbModule, EventsModule],
   controllers: [
     BlockedController,
     RelationsController,
     FameController,
     RecommendedController,
     AppController,
+    MessagesController,
     ChatController,
   ],
   providers: [],
