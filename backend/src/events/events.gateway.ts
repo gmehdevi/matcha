@@ -8,6 +8,8 @@ import {
 import { from, Observable } from "rxjs";
 import { map } from "rxjs/operators";
 import { Server } from "socket.io";
+import { MessagesService } from "../messages/messages.service";
+import { MessageQueryDto } from "../dto/message.dto";
 
 @WebSocketGateway({
   cors: {
@@ -17,6 +19,8 @@ import { Server } from "socket.io";
 export class EventsGateway {
   @WebSocketServer()
   server: Server;
+
+  constructor(private readonly messagesService: MessagesService) {}
 
   @SubscribeMessage("events")
   findAll(@MessageBody() data: any): Observable<WsResponse<number>> {
@@ -36,10 +40,15 @@ export class EventsGateway {
     return "Hello World!";
   }
 
-  @SubscribeMessage("notifications")
+@SubscribeMessage("notifications")
   async notifications() {
-    return ["notifications", "stuff"];
-  }
+    const query: MessageQueryDto = {
+      kind: ["notification", "system_message"],
+      page: 1,
+      seen: false,
+    };
 
-  
+    const messages = await this.messagesService.getMessages(query);
+    return messages;
+  }
 }
