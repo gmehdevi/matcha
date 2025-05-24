@@ -8,6 +8,7 @@ import {
 import { from, Observable } from "rxjs";
 import { map } from "rxjs/operators";
 import { Server } from "socket.io";
+import { EventsService } from "./events.service";
 
 @WebSocketGateway({
   cors: {
@@ -17,6 +18,8 @@ import { Server } from "socket.io";
 export class EventsGateway {
   @WebSocketServer()
   server: Server;
+
+  constructor(private readonly eventsService: EventsService) {}
 
   @SubscribeMessage("events")
   findAll(@MessageBody() data: any): Observable<WsResponse<number>> {
@@ -38,7 +41,8 @@ export class EventsGateway {
 
   @SubscribeMessage("notifications")
   async notifications() {
-    return ["notifications", "stuff"];
+    const auth_user_id = 42;
+    return this.eventsService.getNotifications(auth_user_id);
   }
 
   
