@@ -1,0 +1,11 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Websocket communicaiton : websocket connection should generate then get a list of notifications 1`] = `
+[
+  "📢 Someone has reported your profile",
+  "🚫 Someone has blocked your profile",
+  "💔 Dianna unliked your profile",
+  "👀 Dianna viewed your profile",
+  "❤️ Bobby liked your profile",
+]
+`;

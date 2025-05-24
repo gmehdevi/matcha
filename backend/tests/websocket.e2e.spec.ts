@@ -21,23 +21,35 @@ describe("Websocket communicaiton :", () => {
     beforeAll((done) => {
       socket = io(app, { auth: { token: store.a.token } });
 
-      socket.on("connect", () => {
-        console.log("Connected!");
-        done();
-      });
+      socket.on("connect", () => done());
     });
 
     it("should rescive hello world from hello", async () => {
-      socket.emit("hello", (res: any) => {
-        console.log("GOT ANSWER", res);
+      const res = await new Promise((resolve) => {
+        socket.emit("hello", (res: any) => resolve(res));
       });
+      expect(res).toBe("Hello World!");
     });
 
-    it("should get a list of notifications", async () => {
+    // TODO, move this to somewhere that's apropriate for a relations & message test
+    // this also tests the blocking, c's viewed notificaiton should not be visible, but the reported one yes
+    it("should generate then get a list of notifications", async () => {
       await store.as("b").like("a").expect(201);
       await store.as("c").view("a").expect(201);
       await store.as("d").view("a").expect(201);
       await store.as("d").unlike("a").expect(201);
+      await store.as("e").block("a").expect(201);
+      await store.as("c").report("a").expect(201);
+      const res = await store.as("a").get("/messages").expect(200);
+      const resParsed = res.body.map((m: any) => m.content);
+      expect(resParsed).toMatchSnapshot();
+    });
+
+    it("should get notifications from socket", async () => {
+      const res = await new Promise((resolve) => {
+        socket.emit("notifications", (res: any) => resolve(res));
+      });
+      expect(res).toBe("jaj");
     });
   });
 });

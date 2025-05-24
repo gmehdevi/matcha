@@ -25,6 +25,9 @@
         <v-btn text v-if="isAuthenticated" :to="{ name: 'Chat' }">
           Chat
         </v-btn>
+        <v-btn text :to="{ name: 'WStest' }">
+          WS socket test
+        </v-btn>
       </v-toolbar-items>
       <v-btn text v-if="isAuthenticated" @click="logout">
         Logout
@@ -45,6 +48,7 @@ import { authStore } from './store/auth'
 
 import NotificationCenter from './components/NotificationCenter.vue'
 import { notifications } from './store/notifications'
+import WebsocketTests from './views/WebsocketTests.vue'
 
 const router = useRouter()
 const isAuthenticated = computed(() => !!authStore.token)

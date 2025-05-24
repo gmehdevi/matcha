@@ -61,14 +61,12 @@ export class RelationsController {
         [req.user!.authUserId, id, status],
       );
 
-      const query =
-        status === "unliked"
-          ? `INSERT INTO messages (for_user_id, kind, content) VALUES ($1, $2, $3)`
-          : `INSERT INTO messages (by_user_id, for_user_id, kind, content) VALUES ($1, $2, $3, $4)`;
-      const values =
-        status === "unliked"
-          ? [id, "notification", content]
-          : [req.user.authUserId, id, "notification", content];
+      const query = `
+        INSERT INTO messages (by_user_id, for_user_id, kind, content) VALUES ($1, $2, $3, $4)`;
+      const values = [req.user.authUserId, id, "notification", content];
+
+    console.log("MESSAGES QUERY", query, values);
+
 
       await client.query(query, values);
 

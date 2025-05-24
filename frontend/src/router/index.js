@@ -6,6 +6,7 @@ import Register from '../views/Register.vue'
 import Profile from '../views/Profile.vue'
 import Search from '../views/Search.vue'
 import Chat from '../views/Chat.vue'
+import WebSocketTest from '../views/WebsocketTests.vue'
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -14,6 +15,7 @@ const routes = [
   { path: '/profile', name: 'Profile', component: Profile },
   { path: '/search', name: 'Search', component: Search },
   { path: '/chat', name: 'Chat', component: Chat },
+  { path: '/wstest', name: 'WStest', component: WebSocketTest },
 ]
 
 const router = createRouter({

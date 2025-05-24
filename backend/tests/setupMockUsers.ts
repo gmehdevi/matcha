@@ -9,7 +9,7 @@ type UserKey = keyof typeof users;
 type UserRecord = { token: string; id: string };
 
 type Store = Record<UserKey, UserRecord> & {
-  as: (actorKey: UserKey) => RelationAPI;
+  as: (actorKey: UserKey) => RelationAPI & HttpVerbs;
 };
 
 type RelationAPI = {
@@ -17,6 +17,14 @@ type RelationAPI = {
   view: (targetKey: UserKey) => request.Test;
   unlike: (targetKey: UserKey) => request.Test;
   block: (targetKey: UserKey) => request.Test;
+  report: (targetKey: UserKey) => request.Test;
+};
+
+type HttpVerbs = {
+  get: (url: string) => request.Test;
+  post: (url: string) => request.Test;
+  put: (url: string) => request.Test;
+  delete: (url: string) => request.Test;
 };
 
 export function initMockUserStore(): Store {
@@ -31,41 +39,64 @@ export function initMockUserStore(): Store {
   };
 
   // Define the `as()` method for chaining
-  const as = (actorKey: UserKey): RelationAPI => {
+  const as = (actorKey: UserKey) => {
     const actor = users[actorKey];
 
     const api: RelationAPI = {
-
       like(targetKey: UserKey) {
         return request(apiUrl)
           .post(`/relations/${users[targetKey].id}`)
           .auth(actor.token, { type: "bearer" })
-          .send({ status: "liked" })
+          .send({ status: "liked" });
       },
 
       view(targetKey: UserKey) {
         return request(apiUrl)
           .post(`/relations/${users[targetKey].id}`)
           .auth(actor.token, { type: "bearer" })
-          .send({ status: "viewed" })
+          .send({ status: "viewed" });
       },
 
       unlike(targetKey: UserKey) {
         return request(apiUrl)
           .post(`/relations/${users[targetKey].id}`)
           .auth(actor.token, { type: "bearer" })
-          .send({ status: "unliked" })
+          .send({ status: "unliked" });
       },
 
       block(targetKey: UserKey) {
         return request(apiUrl)
           .post(`/blocked/${users[targetKey].id}`)
           .auth(actor.token, { type: "bearer" })
-          .send({ status: "blocked" })
+          .send({ status: "blocked" });
+      },
+
+      report(targetKey: UserKey) {
+        return request(apiUrl)
+          .post(`/blocked/${users[targetKey].id}`)
+          .auth(actor.token, { type: "bearer" })
+          .send({ status: "reported" });
       },
     };
 
-    return api;
+    const verbs: HttpVerbs = {
+      get(url) {
+        return request(apiUrl).get(url).auth(actor.token, { type: "bearer" });
+      },
+      post(url) {
+        return request(apiUrl).post(url).auth(actor.token, { type: "bearer" });
+      },
+      put(url) {
+        return request(apiUrl).put(url).auth(actor.token, { type: "bearer" });
+      },
+      delete(url) {
+        return request(apiUrl)
+          .delete(url)
+          .auth(actor.token, { type: "bearer" });
+      },
+    };
+
+    return { ...api, ...verbs };
   };
 
   // Return the store with the `.as()` method attached
