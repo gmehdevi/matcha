@@ -9,9 +9,10 @@ import { RecommendedController } from "./recommended/recommended.controller";
 import { AppController } from "./app.controller";
 import { MessagesController } from "./messages/messages.controller";
 import { ChatController } from "./chat/chat.controller";
+import { EventsModule } from "./events/events.module";
 
 @Module({
-  imports: [UsersModule, AuthModule, DbModule],
+  imports: [UsersModule, AuthModule, DbModule, EventsModule],
   controllers: [
     BlockedController,
     RelationsController,
@@ -21,5 +22,6 @@ import { ChatController } from "./chat/chat.controller";
     MessagesController,
     ChatController,
   ],
+  providers: [],
 })
 export class AppModule {}
