@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`Websocket communicaiton : websocket connection should generate then get a list of notifications 1`] = `
+exports[`Websocket communicaiton : notification & chat messages should generate then get a list of notifications 1`] = `
 [
   "📢 Someone has reported your profile",
   "🚫 Someone has blocked your profile",
@@ -10,15 +10,16 @@ exports[`Websocket communicaiton : websocket connection should generate then get
 ]
 `;
 
-exports[`Websocket communicaiton : websocket connection should get chats where there are new messages 1`] = `
+exports[`Websocket communicaiton : notification & chat messages should get conversations where there are new messages 1`] = `
 [
   {
+    "by_first_name": "Bobby",
     "latest_message": "Hello test",
   },
 ]
 `;
 
-exports[`Websocket communicaiton : websocket connection should get notifications from socket 1`] = `
+exports[`Websocket communicaiton : notification & chat messages should get notifications from socket 1`] = `
 [
   "📢 Someone has reported your profile",
   "🚫 Someone has blocked your profile",

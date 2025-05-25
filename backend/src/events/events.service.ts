@@ -34,7 +34,7 @@ export class EventsService {
     return [];
   }
 
-  async getChatMessages(auth_user_id: number) {
+  async getConversations(auth_user_id: number) {
     const client = await pool.connect();
 
     try {
@@ -44,7 +44,7 @@ export class EventsService {
 
       const res = await client.query(
         `
-        SELECT by_user_id, content as latest_message, created_on as sent_on
+        SELECT by_user_id, u.first_name as by_first_name, content as latest_message, created_on as sent_on
         FROM (
             SELECT 
                 m.by_user_id,
@@ -59,6 +59,7 @@ export class EventsService {
               AND m.kind = 'chat_message'
               AND m.seen = false
         ) sub
+        JOIN users u ON u.auth_user_id = sub.by_user_id
         WHERE rn = 1;
         `,
       );

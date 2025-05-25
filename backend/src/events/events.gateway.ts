@@ -53,14 +53,14 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @SubscribeMessage("notifications")
   async notifications(@ConnectedSocket() client: Socket) {
     const auth_user_id = client.data.user!.id;
-    console.log("REQUESTED notificaitons", auth_user_id);
+    console.log("REQUESTED notifications", auth_user_id);
     return await this.eventsService.getNotifications(auth_user_id);
   }
 
-  @SubscribeMessage("chat_messages")
-  async chat_messages(@ConnectedSocket() client: Socket) {
+  @SubscribeMessage("conversations")
+  async conversations(@ConnectedSocket() client: Socket) {
     const auth_user_id = client.data.user!.id;
-    console.log("REQUESTED chat_messages", auth_user_id);
-    return await this.eventsService.getChatMessages(auth_user_id);
+    console.log("REQUESTED conversations", auth_user_id);
+    return await this.eventsService.getConversations(auth_user_id);
   }
 }

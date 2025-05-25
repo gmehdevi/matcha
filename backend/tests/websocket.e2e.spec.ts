@@ -17,7 +17,7 @@ describe("Websocket communicaiton :", () => {
     }
   });
 
-  describe("websocket connection", () => {
+  describe("notification & chat messages", () => {
     beforeAll((done) => {
       socket = io(app, { auth: { token: store.a.token } });
 
@@ -54,12 +54,15 @@ describe("Websocket communicaiton :", () => {
       expect(resParsed).toMatchSnapshot();
     });
 
-    it("should get chats where there are new messages", async () => {
+    it("should get conversations where there are new messages", async () => {
       await store.as("a").like("b").expect(201);
       await store.as("b").message("a", "Hello test").expect(201);
-
+      await store.as("c").like("a").expect(201);
+      await store.as("a").like("c").expect(201);
+      await store.as("c").message('a', "Hello Alice").expect(201);
+      
       const res = await new Promise((resolve) => {
-        socket.emit("chat_messages", (res: any) => resolve(res));
+        socket.emit("conversations", (res: any) => resolve(res));
       });
       const resParsed = (res as any[]).map((m) => {
         const { sent_on, by_user_id, ...rest } = m;
