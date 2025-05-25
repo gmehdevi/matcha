@@ -16,6 +16,10 @@ exports[`Websocket communicaiton : notification & chat messages should get conve
     "by_first_name": "Bobby",
     "latest_message": "Hello test",
   },
+  {
+    "by_first_name": "Fanny",
+    "latest_message": "Hello, Nice profile",
+  },
 ]
 `;
 

@@ -57,10 +57,10 @@ describe("Websocket communicaiton :", () => {
     it("should get conversations where there are new messages", async () => {
       await store.as("a").like("b").expect(201);
       await store.as("b").message("a", "Hello test").expect(201);
-      await store.as("c").like("a").expect(201);
-      await store.as("a").like("c").expect(201);
-      await store.as("c").message('a', "Hello Alice").expect(201);
-      
+      await store.as("f").like("a").expect(201);
+      await store.as("a").like("f").expect(201);
+      await store.as("f").message('a', "Hello, Nice profile").expect(201);
+
       const res = await new Promise((resolve) => {
         socket.emit("conversations", (res: any) => resolve(res));
       });
