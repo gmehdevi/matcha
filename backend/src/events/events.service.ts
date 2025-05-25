@@ -18,8 +18,8 @@ export class EventsService {
         LEFT JOIN users u ON m.by_user_id = u.auth_user_id
         WHERE (m.by_user_id IS NULL OR u.auth_user_id IS NOT NULL)
         AND m.for_user_id = get_current_auth_user_id()
-        WHERE m.kind = (chat_message OR m.kind = system_message)
-          AND m.seen = false
+        AND (m.kind = 'notification' OR m.kind = 'system_message')
+        AND m.seen = false
         ORDER BY m.created_on DESC
         LIMIT 10
         `,

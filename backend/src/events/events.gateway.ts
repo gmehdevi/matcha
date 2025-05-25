@@ -1,13 +1,13 @@
 import {
-  MessageBody,
+  ConnectedSocket,
+  OnGatewayConnection,
+  OnGatewayDisconnect,
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
-  WsResponse,
 } from "@nestjs/websockets";
-import { from, Observable } from "rxjs";
-import { map } from "rxjs/operators";
-import { Server } from "socket.io";
+import { Server, Socket } from "socket.io";
+import * as jwt from "jsonwebtoken";
 import { EventsService } from "./events.service";
 
 @WebSocketGateway({
@@ -15,22 +15,33 @@ import { EventsService } from "./events.service";
     origin: "*",
   },
 })
-export class EventsGateway {
+export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
 
   constructor(private readonly eventsService: EventsService) {}
 
-  @SubscribeMessage("events")
-  findAll(@MessageBody() data: any): Observable<WsResponse<number>> {
-    return from([1, 2, 3]).pipe(
-      map((item) => ({ event: "events", data: item })),
-    );
+  async handleConnection(client: Socket) {
+    const token = client.handshake.auth?.token;
+    console.log("NEW CONNECTIONS", token);
+    if (!token) {
+      client.disconnect();
+      console.log("ERROR WS AUTH");
+      return;
+    }
+
+    try {
+      const decoded: any = jwt.verify(token, process.env.JWT_SECRET || "");
+      client.data.user = { id: decoded.sub };
+      console.log("FOUND CLINET", decoded);
+    } catch (err) {
+      client.disconnect();
+    }
   }
 
-  @SubscribeMessage("identity")
-  async identity(@MessageBody() data: number): Promise<number> {
-    return data;
+  handleDisconnect(client: Socket) {
+    // Optional cleanup
+    console.log(`Client disconnected: ${client.id}`);
   }
 
   @SubscribeMessage("hello")
@@ -40,10 +51,9 @@ export class EventsGateway {
   }
 
   @SubscribeMessage("notifications")
-  async notifications() {
-    const auth_user_id = 42;
-    return this.eventsService.getNotifications(auth_user_id);
+  async notifications(@ConnectedSocket() client: Socket) {
+    const auth_user_id = client.data.user!.id;
+    console.log("REQUESTED notificaitons", auth_user_id);
+    return await this.eventsService.getNotifications(auth_user_id);
   }
-
-  
 }

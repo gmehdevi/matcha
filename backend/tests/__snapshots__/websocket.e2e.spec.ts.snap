@@ -9,3 +9,13 @@ exports[`Websocket communicaiton : websocket connection should generate then get
   "❤️ Bobby liked your profile",
 ]
 `;
+
+exports[`Websocket communicaiton : websocket connection should get notifications from socket 1`] = `
+[
+  "📢 Someone has reported your profile",
+  "🚫 Someone has blocked your profile",
+  "💔 Dianna unliked your profile",
+  "👀 Dianna viewed your profile",
+  "❤️ Bobby liked your profile",
+]
+`;

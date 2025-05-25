@@ -65,8 +65,7 @@ export class RelationsController {
         INSERT INTO messages (by_user_id, for_user_id, kind, content) VALUES ($1, $2, $3, $4)`;
       const values = [req.user.authUserId, id, "notification", content];
 
-    console.log("MESSAGES QUERY", query, values);
-
+    // console.log("MESSAGES QUERY", query, values);
 
       await client.query(query, values);
 
