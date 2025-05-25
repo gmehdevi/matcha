@@ -9,7 +9,7 @@ type UserKey = keyof typeof users;
 type UserRecord = { token: string; id: string };
 
 type Store = Record<UserKey, UserRecord> & {
-  as: (actorKey: UserKey) => RelationAPI & HttpVerbs;
+  as: (actorKey: UserKey) => RelationAPI & HttpVerbs & MessageAPI;
 };
 
 type RelationAPI = {
@@ -18,6 +18,10 @@ type RelationAPI = {
   unlike: (targetKey: UserKey) => request.Test;
   block: (targetKey: UserKey) => request.Test;
   report: (targetKey: UserKey) => request.Test;
+};
+
+type MessageAPI = {
+  message: (targetKey: UserKey, message: string) => request.Test;
 };
 
 type HttpVerbs = {
@@ -42,7 +46,7 @@ export function initMockUserStore(): Store {
   const as = (actorKey: UserKey) => {
     const actor = users[actorKey];
 
-    const api: RelationAPI = {
+    const relation: RelationAPI = {
       like(targetKey: UserKey) {
         return request(apiUrl)
           .post(`/relations/${users[targetKey].id}`)
@@ -79,6 +83,15 @@ export function initMockUserStore(): Store {
       },
     };
 
+    const message = {
+      message(targetKey: UserKey, message: string) {
+        return request(apiUrl)
+          .post(`/chat`)
+          .auth(actor.token, { type: "bearer" })
+          .send({ recipientId: users[targetKey].id, message });
+      },
+    };
+
     const verbs: HttpVerbs = {
       get(url) {
         return request(apiUrl).get(url).auth(actor.token, { type: "bearer" });
@@ -96,7 +109,7 @@ export function initMockUserStore(): Store {
       },
     };
 
-    return { ...api, ...verbs };
+    return { ...relation, ...verbs, ...message };
   };
 
   // Return the store with the `.as()` method attached

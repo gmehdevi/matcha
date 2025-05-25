@@ -10,6 +10,14 @@ exports[`Websocket communicaiton : websocket connection should generate then get
 ]
 `;
 
+exports[`Websocket communicaiton : websocket connection should get chats where there are new messages 1`] = `
+[
+  {
+    "latest_message": "Hello test",
+  },
+]
+`;
+
 exports[`Websocket communicaiton : websocket connection should get notifications from socket 1`] = `
 [
   "📢 Someone has reported your profile",

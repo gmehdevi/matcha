@@ -53,5 +53,19 @@ describe("Websocket communicaiton :", () => {
       const resParsed = (res as any[]).map((m) => m.content);
       expect(resParsed).toMatchSnapshot();
     });
+
+    it("should get chats where there are new messages", async () => {
+      await store.as("a").like("b").expect(201);
+      await store.as("b").message("a", "Hello test").expect(201);
+
+      const res = await new Promise((resolve) => {
+        socket.emit("chat_messages", (res: any) => resolve(res));
+      });
+      const resParsed = (res as any[]).map((m) => {
+        const { sent_on, by_user_id, ...rest } = m;
+        return rest;
+      });
+      expect(resParsed).toMatchSnapshot();
+    });
   });
 });
