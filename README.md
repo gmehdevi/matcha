@@ -27,3 +27,27 @@ Remove generated env files.
 # install on school pc
 docker run --rm -v .:/app -w/app node npm i
 ```
+
+# Chat sockets
+
+## Socket Events
+### Client → Server
+
+`get_conversations`	none	ConversationSummary[]
+
+`get_messages`	{ conversationId: string } & MessageQueryDto	Message[]
+
+`mark_seen`	{ conversationId: string } & MarkMessagesSeenDto	none / updated summary
+
+`new_message`	{ conversationId: string; content: string }	saved Message + broadcasts
+
+### Server → Client
+
+`conversations`	ConversationSummary[]	response to get_conversations and on update
+
+`messages`	Message[]	response to get_messages
+
+`message`	single Message
+
+
+
