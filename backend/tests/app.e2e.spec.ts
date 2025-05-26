@@ -5,7 +5,7 @@ const app = "http://localhost:3000";
 describe("Test unauthenticated access for entire API", () => {
   let routes: { path: string; verb: string }[] = [];
 
-  it.only("should list all api routes", async () => {
+  it("should list all api routes", async () => {
     const res = await request(app).get("/api").expect(200);
     expect(res.body).toHaveProperty("routes");
     expect(res.body.routes).toBeInstanceOf(Array);
@@ -15,7 +15,7 @@ describe("Test unauthenticated access for entire API", () => {
     routes = res.body.routes;
   });
 
-  it.only("should block access to unauthenticated requests", async () => {
+  it("should block access to unauthenticated requests", async () => {
     let allRes: string[] = [];
 
     for (let route of routes) {

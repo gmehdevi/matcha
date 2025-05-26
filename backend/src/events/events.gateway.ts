@@ -9,6 +9,7 @@ import {
 import { Server, Socket } from "socket.io";
 import * as jwt from "jsonwebtoken";
 import { EventsService } from "./events.service";
+import { pool } from "../db/db";
 
 @WebSocketGateway({
   cors: {
@@ -19,29 +20,35 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
 
+  private clients: Map<number, Socket> = new Map();
+
   constructor(private readonly eventsService: EventsService) {}
 
   async handleConnection(client: Socket) {
     const token = client.handshake.auth?.token;
-    console.log("NEW CONNECTIONS", token);
     if (!token) {
       client.disconnect();
       console.log("ERROR WS AUTH");
       return;
     }
-
     try {
       const decoded: any = jwt.verify(token, process.env.JWT_SECRET || "");
       client.data.user = { id: decoded.sub };
-      console.log("FOUND CLINET", decoded);
+
+      this.clients.set(decoded.sub, client);
+
+      // console.log("FOUND CLINET", decoded);
     } catch (err) {
       client.disconnect();
     }
   }
 
   handleDisconnect(client: Socket) {
-    // Optional cleanup
-    console.log(`Client disconnected: ${client.id}`);
+    const userId = client.data.user?.id;
+    if (userId) {
+      this.clients.delete(userId);
+      console.log(`User ${userId} disconnected`);
+    }
   }
 
   @SubscribeMessage("hello")
@@ -62,5 +69,36 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const auth_user_id = client.data.user!.id;
     console.log("REQUESTED conversations", auth_user_id);
     return await this.eventsService.getConversations(auth_user_id);
+  }
+
+  async sendMessageToUser(userId: number, message: any) {
+    const client = this.clients.get(userId);
+
+    // console.log("EMMITING messagxe to", client.data.user.id, message);
+
+    if (client) {
+      if (message.by_user_id) {
+        const dbClient = await pool.connect();
+        await dbClient.query("BEGIN");
+        await dbClient.query(`SET LOCAL rls.authId = '${userId}'`);
+        const res = await dbClient.query(
+          `SELECT u.first_name FROM users u WHERE u.auth_user_id = $1`,
+          [message.by_user_id],
+        );
+        if (res.rowCount != 1) {
+          console.log("USER NOT allowed to see notif");
+          return;
+        }
+        client.emit("new_message", {
+          ...message,
+          sender_name: res.rows[0].first_name,
+        });
+      } else {
+        console.log("NO BY user id!");
+        client.emit("new_message", message);
+      }
+    } else {
+      console.log(`User ${userId} is not connected`);
+    }
   }
 }

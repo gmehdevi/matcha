@@ -32,3 +32,14 @@ exports[`Websocket communicaiton : notification & chat messages should get notif
   "❤️ Bobby liked your profile",
 ]
 `;
+
+exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 1`] = `
+{
+  "by_user_id": Any<Number>,
+  "content": "❤️ Bobby liked your profile",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "notification",
+  "message_id": Any<Number>,
+}
+`;

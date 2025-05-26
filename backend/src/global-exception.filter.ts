@@ -46,7 +46,11 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     }
 
     // TODO only for dev, should be removed after
-    console.log("EXCEPTION", exception);
+    if (exception instanceof HttpException && exception.getStatus() === 401) {
+      console.log("401 UNAUTHORIZED");
+    } else {
+      console.log("EXCEPTION", exception);
+    }
 
     const responseBody = {
       statusCode: httpStatus,
