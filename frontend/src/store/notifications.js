@@ -33,6 +33,7 @@ export const notifications = reactive({
   async fetch() {
     if (!authStore.token) return
 
+    const API = meta.env.VITE_API_URL || 'http://localhost:3000/'
     try {
       const res = await axios.get(`${API}/notifications`, {
         headers: { Authorization: `Bearer ${authStore.token}` }
