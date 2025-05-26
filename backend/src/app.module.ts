@@ -11,6 +11,7 @@ import { NotificationsController } from "./notifications/notifications.controlle
 import { ChatController } from "./chat/chat.controller";
 import { EventsModule } from "./events/events.module";
 import { PostgresListenerService } from './postgres-listener/postgres-listener.service';
+import { MatchesController } from './matches/matches.controller';
 
 @Module({
   imports: [UsersModule, AuthModule, DbModule, EventsModule],
@@ -22,6 +23,7 @@ import { PostgresListenerService } from './postgres-listener/postgres-listener.s
     AppController,
     NotificationsController,
     ChatController,
+    MatchesController,
   ],
   providers: [PostgresListenerService],
 })

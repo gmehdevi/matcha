@@ -44,3 +44,10 @@ exports[`Websocket communicaiton : push notificaions via websocket should push r
   "sender_name": "Bobby",
 }
 `;
+
+exports[`Websocket communicaiton : test matches endpoint should get a list of matches 1`] = `
+[
+  "Bobby",
+  "Fanny",
+]
+`;

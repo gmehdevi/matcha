@@ -108,6 +108,13 @@ describe("Websocket communicaiton :", () => {
       socket.disconnect();
     });
   });
+
+  describe("test matches endpoint", ()=> {
+    it("should get a list of matches", async () => {
+      const res = await store.as("a").get("/matches").expect(200);
+      expect(res.body.map((m: any) => m.first_name)).toMatchSnapshot();
+    });
+  });
 });
 
 const waitForSocketEvent = <T = any>(
@@ -126,3 +133,5 @@ const waitForSocketEvent = <T = any>(
     });
   });
 };
+
+
