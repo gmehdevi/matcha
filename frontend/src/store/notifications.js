@@ -1,46 +1,63 @@
 import { reactive } from 'vue'
-import { messageService } from '../services/messageService'
+import socket from '../services/socket.js'
+import axios from 'axios'
+import { authStore } from './auth'
+
+const API = 'http://localhost:3000/'
 
 export const notifications = reactive({
   list: [],
 
-  // load all unseen notifications from server
-  async fetch(page = 1) {
-    try {
-      const msgs = await messageService.fetchNotifications(page)
-      // Dedupe by id
-      const existingIds = new Set(this.list.map(n => n.message_id))
-      msgs.forEach(m => {
-        if (!existingIds.has(m.message_id)) {
-          this.list.push({ 
-            id:        m.message_id,
-            type:      'info',            // or derive from m.kind
-            message:   m.body,            // adjust field name
-            timeout:   8000,
+  init() {
+    if (!authStore.token) return
+
+    socket.on('connect', () => {
+      socket.emit('notifications')
+    })
+
+    socket.on('new_message', (msgs) => {
+      for (const m of msgs) {
+        if (!this.list.find(n => n.id === m.message_id)) {
+          this.list.push({
+            id:      m.message_id,
+            message: m.body,
+            timeout: 3000
           })
         }
+      }
+    })
+  },
+
+
+  // fetch notification from the server get nortifications to display
+  async fetch() {
+    if (!authStore.token) return
+
+    try {
+      const res = await axios.get(`${API}/notifications`, {
+        headers: { Authorization: `Bearer ${authStore.token}` }
       })
+      this.list = res.data
     } catch (err) {
       console.error('Failed to fetch notifications', err)
     }
   },
 
-  // remove and inform backend that these were seen
-  async markSeen(ids = []) {
-    try {
-      await messageService.markSeen(ids)
-      // remove locally
-      ids.forEach(id => {
-        const i = this.list.findIndex(n => n.id === id)
-        if (i !== -1) this.list.splice(i, 1)
-      })
-    } catch (err) {
-      console.error('Failed to mark notifications seen', err)
-    }
-  },
 
-  // utility: clear all
-  clear() {
-    this.list.splice(0, this.list.length)
+  async markSeen(ids) {
+    if (!ids || !ids.length) return
+    try {
+      await axios.put(
+        `${API}/notifications/viewed`,
+        { ids },
+        { headers: { Authorization: `Bearer ${authStore.token}` } }
+      )
+      for (const id of ids) {
+        const idx = this.list.findIndex(n => n.id === id)
+        if (idx !== -1) this.list.splice(idx, 1)
+      }
+    } catch (err) {
+      console.error('Failed to mark seen', err)
+    }
   }
 })

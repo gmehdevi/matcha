@@ -5,7 +5,7 @@
       <!-- PROFILE CARD -->
       <v-card class="pa-4" max-width="800">
         <v-card-title>
-          <div class="d-flex justify-space-between align-center" style="width:100%">
+          <div>
             <span>My Profile</span>
             <div class="action-buttons">
               <v-btn text v-if="!editMode" @click="startEdit">Edit Profile</v-btn>
@@ -17,12 +17,14 @@
           </div>
         </v-card-title>
         <v-divider />
+
         <v-card-text>
           <!-- display mode -->
           <ProfileView 
             v-if="!editMode" 
             :user="user" 
           />
+
           <!-- edit mode -->
           <ProfileEdit
             v-else
@@ -33,9 +35,11 @@
             @get-location="getLocation"
             @use-ip="useIpLocation"
           />
+
           <v-alert v-if="editError" type="error" dense>{{ editError }}</v-alert>
           <v-alert v-if="editSuccess" type="success" dense>{{ editSuccess }}</v-alert>
         </v-card-text>
+
         <v-card-actions v-if="editMode">
           <v-btn color="primary" @click="saveEdit" :disabled="!validEdit">
             Save
@@ -67,7 +71,21 @@ import CredentialsForm from '../components/CredentialsForm.vue'
 
 const router = useRouter()
 
-// reactive user data; location is now an object
+// Helper: normalize incoming data.location into { x: number, y: number }
+function normalizeLocation(loc) {
+  if (!loc) return { x: null, y: null }
+  // already an object?
+  if (typeof loc === 'object' && 'x' in loc && 'y' in loc) {
+    return { x: Number(loc.x), y: Number(loc.y) }
+  }
+  // e.g. "(123.45,67.89)" or "123.45,67.89"
+  const str = String(loc).replace(/[()]/g, '')
+  const [x, y] = str.split(',').map(s => parseFloat(s.trim()))
+  if (!isNaN(x) && !isNaN(y)) return { x, y }
+  return { x: null, y: null }
+}
+
+// reactive user data
 const user = reactive({
   email:        '',
   bio:          '',
@@ -78,7 +96,7 @@ const user = reactive({
   interests:    [],
   profile:      '',
   pictures:     [],
-  location:     { y: null, x: null },
+  location:     { x: null, y: null },
   birthday:     '',
 })
 
@@ -93,12 +111,13 @@ const editForm   = reactive({
   interests:   [],
   profile:     '',
   pictures:    [],
-  location:    { y: null, x: null },
+  location:    { x: null, y: null },
   birthday:    ''
 })
 const editError   = ref('')
 const editSuccess = ref('')
 
+// validation rules (including the 18+ rule you already have)
 const rules = {
   required: v => !!v || 'Required',
   email:    v => /.+@.+\..+/.test(v) || 'E-mail must be valid',
@@ -106,21 +125,19 @@ const rules = {
   maxLen:   max => v => (v?.length ?? 0) <= max || `At most ${max} chars`,
   minTags:  v => v.length >= 1 || 'At least one tag',
   maxTags:  v => v.length <= 10 || 'No more than 10 tags',
-  // rule such that birthday is not in the future and not younger than 18 years, must account for days and months and leap years
   birthday: v => {
+    if (!v) return true
     const today = new Date()
-    const birthDate = new Date(v)
-    const age = today.getFullYear() - birthDate.getFullYear()
-    const monthDiff = today.getMonth() - birthDate.getMonth()
-    if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-      age--
-    }
-    return (age >= 18) || 'You must be at least 18 years old'
-  },
+    const bd = new Date(v)
+    let age = today.getFullYear() - bd.getFullYear()
+    const m = today.getMonth() - bd.getMonth()
+    if (m < 0 || (m === 0 && today.getDate() < bd.getDate())) age--
+    return age >= 18 || 'You must be at least 18 years old'
+  }
 }
 const genders = ['male','female','other']
 
-// load profile once
+// load profile on mount
 onMounted(async () => {
   if (!authStore.token) return
   try {
@@ -130,23 +147,23 @@ onMounted(async () => {
     )
     Object.assign(user, {
       email:        data.email,
-      bio:          data.bio || '',
+      bio:          data.bio       || '',
       first_name:   data.first_name,
       last_name:    data.last_name,
-      gender:       data.gender || '',
-      preference:   data.preference || '',
+      gender:       data.gender    || '',
+      preference:   data.preference|| '',
       interests:    Array.isArray(data.interests) ? data.interests : [],
-      profile:      data.profile || '',
-      pictures:     Array.isArray(data.pictures) ? data.pictures : [],
-      location:     data.location || { y: null, x: null },
-      birthday:     data.birthday || '',
+      profile:      data.profile   || '',
+      pictures:     Array.isArray(data.pictures)  ? data.pictures  : [],
+      location:     normalizeLocation(data.location),
+      birthday:     data.birthday  || ''
     })
   } catch (err) {
     console.error('Failed to fetch profile', err)
   }
 })
 
-// enter edit mode
+// edit-mode toggles
 function startEdit() {
   Object.assign(editForm, {
     bio:         user.bio,
@@ -165,13 +182,11 @@ function startEdit() {
   validEdit.value   = false
   editMode.value    = true
 }
-
-// cancel edit
 function cancelEdit() {
   editMode.value = false
 }
 
-// browser geo
+// geolocation → { x: lon, y: lat }
 function getLocation() {
   editError.value = ''
   if (!navigator.geolocation) {
@@ -181,8 +196,8 @@ function getLocation() {
   navigator.geolocation.getCurrentPosition(
     pos => {
       editForm.location = {
-        y: pos.coords.latitude,
-        x: pos.coords.longitude
+        x: pos.coords.longitude,
+        y: pos.coords.latitude
       }
     },
     err => {
@@ -191,14 +206,14 @@ function getLocation() {
   )
 }
 
-// IP lookup
+// IP-based fallback
 async function useIpLocation() {
   editError.value = ''
   try {
     const { data } = await axios.get('https://ipapi.co/json/')
     editForm.location = {
-      y: data.latitude,
-      x: data.longitude
+      x: data.longitude,
+      y: data.latitude
     }
   } catch {
     editError.value = 'Could not detect location via IP'
@@ -229,19 +244,20 @@ async function saveEdit() {
       { headers:{ Authorization:`Bearer ${authStore.token}` }}
     )
 
+    // update reactive user
     Object.assign(user, {
-      email:        data.email ?? user.email,
-      bio:          data.bio   ?? user.bio,
-      first_name:   data.firstName   ?? user.first_name,
-      last_name:    data.lastName    ?? user.last_name,
-      gender:       data.gender      ?? user.gender,
-      preference:   data.preference  ?? user.preference,
-      interests:    Array.isArray(data.interests) ? data.interests : user.interests,
-      profile:      data.profile     ?? user.profile,
-      pictures:     Array.isArray(data.pictures)  ? data.pictures  : user.pictures,
-      location:     data.location    || { y: null, x: null },
-      birthday:     data.birthday    || user.birthday,
+      bio:         data.bio      || user.bio,
+      first_name:  data.firstName|| user.first_name,
+      last_name:   data.lastName || user.last_name,
+      gender:      data.gender   || user.gender,
+      preference:  data.preference||user.preference,
+      interests:   Array.isArray(data.interests) ? data.interests : user.interests,
+      profile:     data.profile  || user.profile,
+      pictures:    Array.isArray(data.pictures)  ? data.pictures  : user.pictures,
+      location:    normalizeLocation(data.location),
+      birthday:    data.birthday || user.birthday,
     })
+
     editSuccess.value = 'Profile updated successfully.'
     editMode.value    = false
   } catch (err) {
@@ -249,9 +265,9 @@ async function saveEdit() {
   }
 }
 
-// delete account
+// delete
 async function deleteProfile() {
-  if (!window.confirm('Are you sure you want to delete your profile?')) return
+  if (!window.confirm('Delete your profile?')) return
   try {
     await axios.delete(
       `${import.meta.env.VITE_API_URL}/auth/me`,
@@ -269,10 +285,6 @@ async function deleteProfile() {
 .profile-wrapper {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 24px;
-  padding: 24px 0;
 }
 .action-buttons > .v-btn {
   margin: 0 8px;

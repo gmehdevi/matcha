@@ -1,3 +1,4 @@
+<!-- src/views/Search.vue -->
 <template>
   <v-container fluid class="pa-0 search-container">
     <!-- Loading state -->
@@ -27,46 +28,38 @@
           <v-tab value="liked">Liked Me</v-tab>
         </v-tabs>
 
-        <!-- Search form -->
+        <!-- Filters -->
         <template v-if="tab === 'search'">
           <v-divider class="mb-4" />
           <v-card-text>
             <v-form @submit.prevent="performSearch">
               <v-row dense>
-                <!-- Age range -->
                 <v-col cols="12">
                   <v-range-slider
                     v-model="filters.age"
-                    :min="18"
-                    :max="60"
+                    :min="18" :max="99"
                     step="1"
                     label="Age Range"
                     thumb-label
                     class="full-width"
                   />
                 </v-col>
-
-                <!-- Fame rating -->
                 <v-col cols="12">
                   <v-range-slider
                     v-model="filters.fame"
-                    :min="0"
-                    :max="100"
+                    :min="0" :max="100"
                     step="1"
-                    label="Fame Rating (0–100)"
+                    label="Fame Rating"
                     thumb-label
                     class="full-width"
                   />
                 </v-col>
-
-                <!-- Distance + Any -->
                 <v-col cols="12" class="d-flex align-center">
                   <v-slider
                     v-model="filters.distance"
-                    :min="0"
-                    :max="500"
+                    :min="0" :max="500"
                     step="1"
-                    label="Max Distance (km)"
+                    label="Max Distance"
                     thumb-label
                     :disabled="filters.anyDistance"
                     class="full-width"
@@ -77,8 +70,6 @@
                     class="ml-4 no-break"
                   />
                 </v-col>
-
-                <!-- Interests -->
                 <v-col cols="12">
                   <v-combobox
                     v-model="filters.tags"
@@ -90,8 +81,6 @@
                     class="full-width"
                   />
                 </v-col>
-
-                <!-- Submit -->
                 <v-col cols="12" class="text-right">
                   <v-btn type="submit" color="primary">Search</v-btn>
                 </v-col>
@@ -112,83 +101,59 @@
           class="elevation-1"
           :items-per-page="itemsPerPage"
           :page.sync="page"
-          @update:page="page = $event"
+          @click:row="(_, row) => openProfile(row)"
         >
-          <!-- Name column tooltip -->
-          <template #header.name="{ column }">
-            <v-tooltip>
-              <template #activator="{ props }">
-                <span v-bind="props">{{ column.text }}</span>
-              </template>
-              Sort by Name
-            </v-tooltip>
-          </template>
-
-          <!-- Age column tooltip -->
-          <template #header.age="{ column }">
-            <v-tooltip>
-              <template #activator="{ props }">
-                <span v-bind="props">{{ column.text }}</span>
-              </template>
-              Sort by Age
-            </v-tooltip>
-          </template>
-
-          <!-- Fame column tooltip -->
-          <template #header.fame="{ column }">
-            <v-tooltip>
-              <template #activator="{ props }">
-                <span v-bind="props">{{ column.text }}</span>
-              </template>
-              Sort by Fame
-            </v-tooltip>
-          </template>
-
-          <!-- Distance column tooltip -->
-          <template #header.distance="{ column }">
-            <v-tooltip>
-              <template #activator="{ props }">
-                <span v-bind="props">{{ column.text }}</span>
-              </template>
-              Sort by Distance
-            </v-tooltip>
-          </template>
-
-          <!-- Rendered rows -->
-          <template #item.name="{ item }">
-            {{ item.name }}
-          </template>
-          <template #item.age="{ item }">
-            {{ item.age }}
-          </template>
-          <template #item.fame="{ item }">
-            {{ item.fame }}
-          </template>
+          <template #item.name="{ item }">{{ item.name }}</template>
+          <template #item.age="{ item }">{{ item.age }}</template>
+          <template #item.fame="{ item }">{{ item.fame }}</template>
           <template #item.distance="{ item }">
             {{ item.distance != null ? item.distance : '—' }}
           </template>
           <template #item.interests="{ item }">
-            <v-chip v-for="tag in item.interests" :key="tag" small class="ma-1">
-              {{ tag }}
-            </v-chip>
+            <v-chip
+              v-for="tag in item.interests"
+              :key="tag"
+              small
+              class="ma-1"
+            >{{ tag }}</v-chip>
           </template>
         </v-data-table>
+
+        <div v-if="!displayedResults.length" class="text-center pa-4">
+          No profiles found.
+        </div>
       </v-card>
     </div>
+
+    <!-- Single-user modal -->
+    <v-dialog
+      v-model="showModal"
+      fullscreen
+      hide-overlay
+      transition="dialog-bottom-transition"
+    >
+      <UserModal
+        v-if="singleUserId"
+        :id="singleUserId"
+        @close="closeModal"
+        @action="refreshAll"
+      />
+    </v-dialog>
   </v-container>
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { authStore } from '../store/auth'
+import UserModal from '../components/UserModal.vue'
 
 const router       = useRouter()
 const API_BASE     = import.meta.env.VITE_API_URL
 const itemsPerPage = 10
 
-// loading & current user
+// Current user & loading
 const loading = ref(false)
 const user    = ref(null)
 
@@ -196,70 +161,87 @@ const profileComplete = computed(() => {
   if (!user.value) return false
   const { first_name, last_name, gender, preference, interests, profile } = user.value
   return (
-    !!first_name &&
-    !!last_name &&
-    !!gender &&
-    !!preference &&
+    first_name &&
+    last_name &&
+    gender &&
+    preference &&
     Array.isArray(interests) && interests.length > 0 &&
-    !!profile
+    profile
   )
 })
 
-// tabs and pagination
+// Tabs & pagination
 const tab  = ref('search')
 const page = ref(1)
 
-// filter state
+// Filters
 const filters = reactive({
-  age:         [18, 60],
+  age:         [18, 99],
   fame:        [0, 100],
   distance:    100,
   anyDistance: false,
   tags:        [],
 })
 
-// results
+// Results
 const searchResults = ref([])
 const viewedResults = ref([])
 const likedResults  = ref([])
 
-// sorting state
+// Sorting
 const sortBy   = ref(['distance'])
 const sortDesc = ref([false])
-
-// mapping between v-data-table fields and API sortBy
 const apiSortMap = { age: 'age', fame: 'fame', distance: 'distance' }
 
-// table headers
+// Table headers
 const headers = [
-  { text: 'Name',          value: 'name',       sortable: true },
-  { text: 'Age',           value: 'age',        sortable: true },
-  { text: 'Fame',          value: 'fame',       sortable: true },
-  { text: 'Distance',      value: 'distance',   sortable: true },
-  { text: 'Interests',     value: 'interests',  sortable: false },
+  { text: 'Name',      value: 'name',       sortable: true },
+  { text: 'Age',       value: 'age',        sortable: true },
+  { text: 'Fame',      value: 'fame',       sortable: true },
+  { text: 'Distance',  value: 'distance',   sortable: true },
+  { text: 'Interests', value: 'interests',  sortable: false },
 ]
 
-// choose which list to display
 const displayedResults = computed(() => {
   if (tab.value === 'viewed') return viewedResults.value
   if (tab.value === 'liked')  return likedResults.value
   return searchResults.value
 })
 
-function computeAge(birthday) {
-  if (!birthday) return null
-  const years = (Date.now() - new Date(birthday).getTime()) / (1000*60*60*24*365.25)
-  return Math.floor(years)
+// Modal state
+const showModal    = ref(false)
+const singleUserId = ref(null)
+
+function openProfile(item) {
+  const id = item.item.auth_user_id ?? item.id
+  singleUserId.value = String(id)
+  showModal.value    = true
 }
 
+function closeModal() {
+  showModal.value    = false
+  singleUserId.value = null
+}
+
+function refreshAll() {
+  if (tab.value === 'search')      performSearch()
+  else if (tab.value === 'viewed') fetchViewed()
+  else if (tab.value === 'liked')  fetchLiked()
+}
+
+function computeAge(birthday) {
+  if (!birthday) return null
+  return Math.floor((Date.now() - new Date(birthday).getTime())
+    / (1000*60*60*24*365.25))
+}
 
 function transformUser(u) {
   return {
     ...u,
-    name:      `${u.first_name} ${u.last_name}`,
-    age:       computeAge(u.birthday),
-    fame:      Math.round((u.fame_rating ?? 0) * 100),
-    distance:  Math.round(u.distance_km) ?? null,
+    name:     `${u.first_name} ${u.last_name}`,
+    age:      computeAge(u.birthday),
+    fame:     Math.round((u.fame_rating ?? 0) * 100),
+    distance: u.distance_km != null ? Math.round(u.distance_km) : null,
   }
 }
 
@@ -299,51 +281,38 @@ async function performSearch() {
       ? { sortBy: apiSort, order: sortDesc.value[0] ? 'desc' : 'asc' }
       : {}
     )
-  }
-
+  } 
   try {
-    const { data } = await axios.get(
-      `${API_BASE}/users`,
-      {
-        headers: { Authorization: `Bearer ${authStore.token}` },
-        params
-      }
-    )
+    const { data } = await axios.get(`${API_BASE}/users`, {
+      headers: { Authorization: `Bearer ${authStore.token}` },
+      params
+    })
     searchResults.value = data.map(transformUser)
-  } catch (err) {
-    console.error('Search failed', err)
+  } catch {
     searchResults.value = []
   }
 }
 
 async function fetchViewed() {
   try {
-    const { data } = await axios.get(
-      `${API_BASE}/users`,
-      {
-        headers: { Authorization: `Bearer ${authStore.token}` },
-        params: { relationToMe: 'viewed', page: 1 }
-      }
-    )
+    const { data } = await axios.get(`${API_BASE}/users`, {
+      headers: { Authorization: `Bearer ${authStore.token}` },
+      params: { relationToMe: 'viewed', page: page.value }
+    })
     viewedResults.value = data.map(transformUser)
-  } catch (err) {
-    console.error('Failed to load viewed', err)
+  } catch {
     viewedResults.value = []
   }
 }
 
 async function fetchLiked() {
   try {
-    const { data } = await axios.get(
-      `${API_BASE}/users`,
-      {
-        headers: { Authorization: `Bearer ${authStore.token}` },
-        params: { relationToMe: 'liked', page: 1 }
-      }
-    )
+    const { data } = await axios.get(`${API_BASE}/users`, {
+      headers: { Authorization: `Bearer ${authStore.token}` },
+      params: { relationToMe: 'liked', page: page.value }
+    })
     likedResults.value = data.map(transformUser)
-  } catch (err) {
-    console.error('Failed to load liked', err)
+  } catch {
     likedResults.value = []
   }
 }
@@ -359,7 +328,7 @@ watch(
   [tab, page, sortBy, sortDesc],
   ([newTab]) => {
     if (!profileComplete.value) return
-    if (newTab === 'search')    performSearch()
+    if (newTab === 'search')      performSearch()
     else if (newTab === 'viewed') fetchViewed()
     else if (newTab === 'liked')  fetchLiked()
   }
@@ -367,19 +336,7 @@ watch(
 </script>
 
 <style scoped>
-.full-width {
-  width: 100%;
-}
-.search-wrapper, .home-card, .loading-state {
-  display: flex;
-  justify-content: center;
-  padding: 24px 0;
-}
+.full-width { width: 100%; }
 
-.no-break :deep(.v-label) {
-  white-space: nowrap;
-}
-.ml-4 {
-  margin-left: 16px !important;
-}
+.no-break :deep(.v-label) { white-space: nowrap; }
 </style>

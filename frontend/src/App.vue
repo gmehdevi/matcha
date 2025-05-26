@@ -2,30 +2,77 @@
   <v-app>
     <NotificationCenter />
 
+    <v-navigation-drawer
+      v-model="drawer"
+      app
+      temporary
+    >
+      <v-list nav dense>
+        <v-list-item
+          v-if="!isAuthenticated"
+          :to="{ name: 'Login' }"
+          link
+        >
+          <v-list-item-title>Login</v-list-item-title>
+        </v-list-item>
+
+        <v-list-item
+          v-if="!isAuthenticated"
+          :to="{ name: 'Register' }"
+          link
+        >
+          <v-list-item-title>Register</v-list-item-title>
+        </v-list-item>
+
+        <v-list-item
+          v-if="isAuthenticated"
+          :to="{ name: 'Search' }"
+          link
+        >
+          <v-list-item-title>Search</v-list-item-title>
+        </v-list-item>
+
+        <v-list-item
+          v-if="isAuthenticated"
+          :to="{ name: 'Profile' }"
+          link
+        >
+          <v-list-item-title>Profile</v-list-item-title>
+        </v-list-item>
+
+        <v-list-item
+          v-if="isAuthenticated"
+          :to="{ name: 'Chat' }"
+          link
+        >
+          <v-list-item-title>Chat</v-list-item-title>
+        </v-list-item>
+
+        <v-divider v-if="isAuthenticated" class="my-2" />
+
+        <v-list-item
+          v-if="isAuthenticated"
+          @click="logout"
+        >
+          <v-list-item-title>Logout</v-list-item-title>
+        </v-list-item>
+      </v-list>
+    </v-navigation-drawer>
+
+    <!-- TOP BAR -->
     <v-app-bar app color="primary" dark>
+      <!-- hamburger to open drawer -->
+      <v-app-bar-nav-icon @click.stop="drawer = !drawer" />
+
       <v-toolbar-title>
         <router-link to="/" class="white--text text-decoration-none">
           Matcha
         </router-link>
       </v-toolbar-title>
+
       <v-spacer />
-      <v-toolbar-items>
-        <v-btn text v-if="!isAuthenticated" :to="{ name: 'Login' }">
-          Login
-        </v-btn>
-        <v-btn text v-if="!isAuthenticated" :to="{ name: 'Register' }">
-          Register
-        </v-btn>
-        <v-btn text v-if="isAuthenticated" :to="{ name: 'Search' }">
-          Search
-        </v-btn>
-        <v-btn text v-if="isAuthenticated" :to="{ name: 'Profile' }">
-          Profile
-        </v-btn>
-        <v-btn text v-if="isAuthenticated" :to="{ name: 'Chat' }">
-          Chat
-        </v-btn>
-      </v-toolbar-items>
+
+      <!-- KEEP logout here if you want it always visible -->
       <v-btn text v-if="isAuthenticated" @click="logout">
         Logout
       </v-btn>
@@ -37,81 +84,58 @@
   </v-app>
 </template>
 
-<script setup lang="ts">
-import { computed, onMounted } from 'vue'
+<script>
+import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { authStore } from './store/auth'
-
 import NotificationCenter from './components/NotificationCenter.vue'
-import { notifications } from './store/notifications'
 
-const router = useRouter()
-const isAuthenticated = computed(() => !!authStore.token)
+export default {
+  name: 'App',
+  components: { NotificationCenter },
+  setup() {
+    const router = useRouter()
+    const drawer = ref(false)
+    const isAuthenticated = computed(() => !!authStore.token)
 
-onMounted(async () => {
-  // If we have a token, verify it and then fetch notifications
-  if (!authStore.token) {
-    return
-  }
+    onMounted(async () => {
+      if (!authStore.token) return
 
-  try {
-    // verify user still valid
-    await axios.get(`${import.meta.env.VITE_API_URL}/auth/me`, {
-      headers: { Authorization: `Bearer ${authStore.token}` }
+      try {
+        await axios.get(`${import.meta.env.VITE_API_URL}/auth/me`, {
+          headers: { Authorization: `Bearer ${authStore.token}` }
+        })
+      } catch {
+        authStore.removeToken()
+        router.replace({ name: 'Home' })
+      }
     })
 
-    // fetch the first page of unseen notifications
-    await notifications.fetch(1)
-  } catch {
-    // on auth failure, clear token & go home
-    authStore.removeToken()
-    router.replace({ name: 'Home' })
-  }
-})
+    function logout() {
+      authStore.removeToken()
+      router.push({ name: 'Home' })
+    }
 
-function logout() {
-  authStore.removeToken()
-  router.push({ name: 'Home' })
+    return { drawer, isAuthenticated, logout }
+  }
 }
 </script>
 
 <style>
-html,
-body,
-#app {
-  margin: auto;
-  padding: 0;
-  width: 100vw;
-  height: 100vh;
+html, body, #app {
+  margin: 0; padding: 0;
+  width: 100vw; height: 100vh;
 }
-
 .v-application--wrap {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
+  display: flex; flex-direction: column; height: 100%;
 }
-
-.v-application .v-main {
-  flex: 1;
-  display: flex;
-}
-
-.fill-height {
-  height: 100%;
-}
+.v-main { flex: 1; display: flex; }
+.fill-height { height: 100%; }
 .center-content {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: flex; align-items: center; justify-content: center;
 }
-.pa-0 {
-  padding: 0 !important;
-}
-.white--text {
-  color: white !important;
-}
-.text-decoration-none {
-  text-decoration: none !important;
-}
+.pa-0 { padding: 0 !important; }
+.white--text { color: white !important; }
+.text-decoration-none { text-decoration: none !important; }
 </style>

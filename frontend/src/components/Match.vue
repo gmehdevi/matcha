@@ -163,7 +163,7 @@ async function postRelation(userId, status) {
 // swipe handler
 async function handleSwipe(status) {
   if (!current.value) return
-  const dbId = current.value.auth_user_id  // use the auth_user_id from DB
+  const dbId = current.value.auth_user_id 
   await postRelation(dbId, status)
   profiles.value.shift()
   imageIndex.value = 0
@@ -198,9 +198,24 @@ watch(current, (profile) => {
 // fetch a page of recommended profiles
 async function loadProfiles() {
   if (!authStore.token) return
+
+  let user_gender = ''
+  let user_pref   = ''
+
+  // set user gender and preference
+  const user = await axios.get(
+    `${API_BASE}/auth/me`,
+    { headers: { Authorization: `Bearer ${authStore.token}` } }
+  ).then(res => res.data).catch(() => null)
+
+  if (user) {
+    user_gender = user.gender
+    user_pref   = user.preference
+  }
+
   try {
     const { data } = await axios.get(
-      `${API_BASE}/recommended`,
+      `${API_BASE}/users/?orderBy=match_score&genderPref=${user_pref}&genderIdent=${user_gender}& relationByMe=unseen`,
       {
         headers: { Authorization: `Bearer ${authStore.token}` },
         params: { limit: perPage, offset: offset.value }

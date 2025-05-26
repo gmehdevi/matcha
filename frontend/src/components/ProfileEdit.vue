@@ -1,3 +1,4 @@
+<!-- src/components/ProfileEdit.vue -->
 <template>
   <v-form ref="formRef" v-model="localValid">
     <!-- Bio -->
@@ -29,20 +30,16 @@
       :close-on-content-click="false"
       transition="scale-transition"
       offset-y
-      max-width="290"
-      min-width="290"
-      >
+    >
       <template #activator="{ props: menuProps }">
         <v-text-field
-        v-bind="menuProps"
-        label="Birthday"
-        readonly
-        :model-value="formattedBirthday"
-        @click="menu = true"
-        :rules="[ rules.birthday ]"
+          v-bind="menuProps"
+          label="Birthday"
+          readonly
+          :model-value="formattedBirthday"
+          @click="menu = true"
         />
       </template>
-
       <v-date-picker
         v-model="localDate"
         :max="today"
@@ -85,16 +82,19 @@
       deletable-chips
     />
 
-    <!-- Location -->
+    <!-- Location (editable) -->
     <v-text-field
-      label="Location"
-      readonly
-      :model-value="locationString"
-      placeholder="Click “Use Browser Location” or “Use IP-based Location”"
+      v-model="locationString"
+      label="Location (lng, lat)"
+      placeholder="e.g. -122.4194, 37.7749"
     />
-    <div class="d-flex gap-2">
-      <v-btn text small @click="$emit('get-location')">Use Browser Location</v-btn>
-      <v-btn text small @click="$emit('use-ip')">Use IP-based Location</v-btn>
+    <div>
+      <v-btn text small @click="$emit('get-location')">
+        Use Browser Location
+      </v-btn>
+      <v-btn text small @click="$emit('use-ip')">
+        Use IP-based Location
+      </v-btn>
     </div>
   </v-form>
 </template>
@@ -114,11 +114,12 @@ const formRef    = ref(null)
 const menu       = ref(false)
 const localValid = ref(props.valid)
 
+// keep parent in sync
 watch(() => props.valid, v => (localValid.value = v))
 watch(localValid,    v => emit('update:valid', v))
 
+// Birthday helpers
 const today = computed(() => new Date().toISOString().split('T')[0])
-
 const localDate = ref(props.editForm.birthday || '')
 watch(() => props.editForm.birthday, v => {
   localDate.value = v || ''
@@ -126,7 +127,6 @@ watch(() => props.editForm.birthday, v => {
 watch(localDate, v => {
   props.editForm.birthday = v
 })
-
 const formattedBirthday = computed(() => {
   const b = props.editForm.birthday
   if (!b) return ''
@@ -137,21 +137,28 @@ const formattedBirthday = computed(() => {
     year:  'numeric',
   })
 })
-
-const locationString = computed(() => {
-  const loc = props.editForm.location
-  return (loc && loc.x != null)
-    ? `${loc.y.toFixed(6)}, ${loc.x.toFixed(6)}`
-    : ''
-})
-
 function onDateSelected() {
   menu.value = false
 }
+
+const locationString = computed({
+  get() {
+    const loc = props.editForm.location
+    if (!loc || loc.x == null || loc.y == null) return ''
+    return `${loc.x}, ${loc.y}`
+  },
+  set(value) {
+    const parts = value.split(',').map(s => parseFloat(s.trim()))
+    if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+      props.editForm.location = { x: parts[0], y: parts[1] }
+    } else {
+      props.editForm.location = null
+    }
+  }
+})
 </script>
 
 <style scoped>
-.d-flex > .v-btn {
-  margin-right: 8px;
-}
+
+
 </style>

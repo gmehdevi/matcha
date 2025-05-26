@@ -5,7 +5,7 @@
       :key="note.id"
       v-model="visible[note.id]"
       :timeout="note.timeout"
-      :color="note.type"
+      color="info"
       location="bottom left"
       @after-leave="onClose(note.id)"
     >
@@ -20,23 +20,18 @@ import { notifications } from '../store/notifications'
 
 const visible = reactive({})
 
-// whenever list updates, show all new ones
-watch(
-  () => notifications.list.map(n => n.id),
-  ids => {
-    ids.forEach(id => visible[id] = true)
-  }
-)
+watch(() => notifications.list.map(n => n.id), ids => {
+  ids.forEach(id => (visible[id] = true))
+})
 
-// when each snackbar finishes its leave animation, mark it seen
 function onClose(id) {
   notifications.markSeen([id])
   delete visible[id]
 }
 
-// on mount, fetch first page
 onMounted(() => {
-  notifications.fetch(1)
+  notifications.init()
+  notifications.fetch()
 })
 </script>
 
