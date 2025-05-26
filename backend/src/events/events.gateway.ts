@@ -74,6 +74,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     console.log("ALL CLIENTS:", this.clients.size);
     const client = this.clients.get(userId);
     if (client) {
+      console.log("EMMITING message to", client.data.user.id, message);
       client.emit("new_message", message);
     } else {
       console.log(`User ${userId} is not connected`);

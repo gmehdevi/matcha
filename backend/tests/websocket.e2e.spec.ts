@@ -90,7 +90,19 @@ describe("Websocket communicaiton :", () => {
     it("should push relevant new notifications for user", async () => {
       socket.on("new_message", nm);
 
-      await store.as("b").like("f").expect(201); // No await since we're using `done` callback
+      await store.as("b").like("f").expect(201);
+
+      await new Promise((resolve, reject) => {
+        const timeout = setTimeout(
+          () => reject("new_message not received in time"),
+          500,
+        );
+        socket.on("new_message", (msg) => {
+          clearTimeout(timeout);
+          resolve(msg);
+        });
+      });
+
       expect(nm).toHaveBeenCalled();
     });
 
