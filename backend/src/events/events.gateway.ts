@@ -82,8 +82,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
         await dbClient.query("BEGIN");
         await dbClient.query(`SET LOCAL rls.authId = '${userId}'`);
         const res = await dbClient.query(
-          `
-          SELECT u.first_name FROM users u WHERE u.auth_user_id = $1`,
+          `SELECT u.first_name FROM users u WHERE u.auth_user_id = $1`,
           [message.by_user_id],
         );
         if (res.rowCount != 1) {
