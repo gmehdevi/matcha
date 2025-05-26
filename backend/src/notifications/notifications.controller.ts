@@ -29,12 +29,26 @@ export class NotificationsController {
 
     if (kind !== undefined) {
       const kindClauses: string[] = [];
-      ["notification", "chat_message", "system_message"].map((m) => {
+      ["notification", "system_message"].map((m) => {
         if (kind.includes(m)) {
           values.push(m);
           kindClauses.push(`m.kind = $${values.length}`);
         }
       });
+      if (kind.includes("chat_message")) {
+        kindClauses.push(`
+          (
+            m.kind = 'chat_message'
+            AND EXISTS (
+              SELECT 1 FROM matches_view mv
+              WHERE (
+                (mv.user1_id = m.by_user_id AND mv.user2_id = m.for_user_id) OR
+                (mv.user1_id = m.for_user_id AND mv.user2_id = m.by_user_id)
+              )
+            )
+          )
+          `);
+      }
       whereClauses.push(
         kindClauses.length ? `(${kindClauses.join(" OR ")})` : "",
       );
@@ -64,6 +78,8 @@ export class NotificationsController {
     LIMIT $${values.length - 1} OFFSET $${values.length}
 
     `;
+
+    // console.log("NOTIF QUERY", dbQuery);
 
     const notifications = await this.dbContext.query(dbQuery, values);
     return notifications.rows;

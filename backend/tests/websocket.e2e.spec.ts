@@ -41,7 +41,7 @@ describe("Websocket communicaiton :", () => {
       await store.as("d").unlike("a").expect(201);
       await store.as("e").block("a").expect(201);
       await store.as("c").report("a").expect(201);
-      const res = await store.as("a").get("/messages").expect(200);
+      const res = await store.as("a").get("/notifications").expect(200);
       const resParsed = res.body.map((m: any) => m.content);
       expect(resParsed).toMatchSnapshot();
     });
@@ -72,7 +72,7 @@ describe("Websocket communicaiton :", () => {
     });
   });
 
-  describe.only("push notificaions via websocket", () => {
+  describe("push notificaions via websocket", () => {
     let socket: Socket;
 
     const nm = jest.fn((m: any) => {

@@ -33,7 +33,7 @@ export class AuthController {
       this.usersService.updateLastConnected(res.sub);
       return { success: true, token: res.token, id: res.sub };
     } catch {
-      throw new HttpException("Error logging in", HttpStatus.I_AM_A_TEAPOT);
+      throw new HttpException("Error logging in", HttpStatus.UNAUTHORIZED);
     }
   }
 
