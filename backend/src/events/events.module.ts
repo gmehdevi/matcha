@@ -4,6 +4,6 @@ import { EventsService } from './events.service';
 
 @Module({
   providers: [EventsGateway, EventsService],
-  exports: [EventsModule],
+  exports: [EventsGateway],
 })
 export class EventsModule {}

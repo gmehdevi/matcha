@@ -85,7 +85,7 @@ export function initMockUserStore(): Store {
 
     const message = {
       message(targetKey: UserKey, message: string) {
-        console.log("SENDING MESSAGE", message);
+        // console.log("SENDING MESSAGE", message);
         return request(apiUrl)
           .post(`/chat`)
           .auth(actor.token, { type: "bearer" })

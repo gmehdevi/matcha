@@ -11,17 +11,17 @@ describe("Websocket communicaiton :", () => {
     await createAndLoginMockUsers(store);
   }, 30000);
 
-  afterAll(() => {
-    if (socket.connected) {
-      socket.disconnect();
-    }
-  });
-
   describe("notification & chat messages", () => {
     beforeAll((done) => {
       socket = io(app, { auth: { token: store.a.token } });
 
       socket.on("connect", () => done());
+    });
+
+    afterAll(() => {
+      if (socket.connected) {
+        socket.disconnect();
+      }
     });
 
     // Now all sockets need auth to work!
@@ -59,7 +59,7 @@ describe("Websocket communicaiton :", () => {
       await store.as("b").message("a", "Hello test").expect(201);
       await store.as("f").like("a").expect(201);
       await store.as("a").like("f").expect(201);
-      await store.as("f").message('a', "Hello, Nice profile").expect(201);
+      await store.as("f").message("a", "Hello, Nice profile").expect(201);
 
       const res = await new Promise((resolve) => {
         socket.emit("conversations", (res: any) => resolve(res));
@@ -69,6 +69,38 @@ describe("Websocket communicaiton :", () => {
         return rest;
       });
       expect(resParsed).toMatchSnapshot();
+    });
+  });
+
+  describe.only("push notificaions via websocket", () => {
+    let socket: Socket;
+    it("should connect to socket as fanny", (done) => {
+      socket = io(app, { auth: { token: store.f.token } });
+
+      socket.on("connect", () => {
+        console.log("Conneted to socket! as fanny");
+        done();
+      });
+    });
+
+    const nm = jest.fn((m: any) => {
+      console.log("callback called!", m);
+    });
+
+    it("should push relevant new notifications for user", async () => {
+      socket.on("new_message", nm);
+
+      await store.as("b").like("f").expect(201); // No await since we're using `done` callback
+      expect(nm).toHaveBeenCalled();
+    });
+
+    it("should disconnect", () => {
+      console.log("DISCONNECTING FANNY");
+      socket.disconnect();
+    });
+
+    it("should fail", () => {
+      expect(false).toBe(true);
     });
   });
 });

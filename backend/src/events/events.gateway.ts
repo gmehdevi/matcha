@@ -19,20 +19,23 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer()
   server: Server;
 
+  private clients: Map<number, Socket> = new Map();
+
   constructor(private readonly eventsService: EventsService) {}
 
   async handleConnection(client: Socket) {
     const token = client.handshake.auth?.token;
-    console.log("NEW CONNECTIONS", token);
     if (!token) {
       client.disconnect();
       console.log("ERROR WS AUTH");
       return;
     }
-
     try {
       const decoded: any = jwt.verify(token, process.env.JWT_SECRET || "");
       client.data.user = { id: decoded.sub };
+
+      this.clients.set(decoded.sub, client);
+
       console.log("FOUND CLINET", decoded);
     } catch (err) {
       client.disconnect();
@@ -40,8 +43,11 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   }
 
   handleDisconnect(client: Socket) {
-    // Optional cleanup
-    console.log(`Client disconnected: ${client.id}`);
+    const userId = client.data.user?.id;
+    if (userId) {
+      this.clients.delete(userId);
+      console.log(`User ${userId} disconnected`);
+    }
   }
 
   @SubscribeMessage("hello")
@@ -62,5 +68,15 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const auth_user_id = client.data.user!.id;
     console.log("REQUESTED conversations", auth_user_id);
     return await this.eventsService.getConversations(auth_user_id);
+  }
+
+  sendMessageToUser(userId: number, message: any) {
+    console.log("ALL CLIENTS:", this.clients.size);
+    const client = this.clients.get(userId);
+    if (client) {
+      client.emit("new_message", message);
+    } else {
+      console.log(`User ${userId} is not connected`);
+    }
   }
 }

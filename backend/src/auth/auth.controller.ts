@@ -9,6 +9,7 @@ import {
   Res,
   Delete,
   Put,
+  HttpException,
 } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { UsersService } from "../users/users.service";
@@ -27,9 +28,13 @@ export class AuthController {
   // POST /api/auth/login
   @Post("login")
   async login(@Body() body: LoginDto) {
-    const res = await this.authService.login(body);
-    this.usersService.updateLastConnected(res.sub);
-    return { success: true, token: res.token, id: res.sub };
+    try {
+      const res = await this.authService.login(body);
+      this.usersService.updateLastConnected(res.sub);
+      return { success: true, token: res.token, id: res.sub };
+    } catch {
+      throw new HttpException("Error logging in", HttpStatus.I_AM_A_TEAPOT);
+    }
   }
 
   // GET /api/auth/me

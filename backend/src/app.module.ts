@@ -10,6 +10,7 @@ import { AppController } from "./app.controller";
 import { MessagesController } from "./messages/messages.controller";
 import { ChatController } from "./chat/chat.controller";
 import { EventsModule } from "./events/events.module";
+import { PostgresListenerService } from './postgres-listener/postgres-listener.service';
 
 @Module({
   imports: [UsersModule, AuthModule, DbModule, EventsModule],
@@ -22,6 +23,6 @@ import { EventsModule } from "./events/events.module";
     MessagesController,
     ChatController,
   ],
-  providers: [],
+  providers: [PostgresListenerService],
 })
 export class AppModule {}
