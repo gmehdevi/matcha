@@ -9,6 +9,7 @@ import {
 import { Server, Socket } from "socket.io";
 import * as jwt from "jsonwebtoken";
 import { EventsService } from "./events.service";
+import { pool } from "../db/db";
 
 @WebSocketGateway({
   cors: {
@@ -36,7 +37,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
       this.clients.set(decoded.sub, client);
 
-      console.log("FOUND CLINET", decoded);
+      // console.log("FOUND CLINET", decoded);
     } catch (err) {
       client.disconnect();
     }
@@ -70,12 +71,33 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     return await this.eventsService.getConversations(auth_user_id);
   }
 
-  sendMessageToUser(userId: number, message: any) {
-    console.log("ALL CLIENTS:", this.clients.size);
+  async sendMessageToUser(userId: number, message: any) {
     const client = this.clients.get(userId);
+
+    // console.log("EMMITING messagxe to", client.data.user.id, message);
+
     if (client) {
-      console.log("EMMITING message to", client.data.user.id, message);
-      client.emit("new_message", message);
+      if (message.by_user_id) {
+        const dbClient = await pool.connect();
+        await dbClient.query("BEGIN");
+        await dbClient.query(`SET LOCAL rls.authId = '${userId}'`);
+        const res = await dbClient.query(
+          `
+          SELECT u.first_name FROM users u WHERE u.auth_user_id = $1`,
+          [message.by_user_id],
+        );
+        if (res.rowCount != 1) {
+          console.log("USER NOT allowed to see notif");
+          return;
+        }
+        client.emit("new_message", {
+          ...message,
+          sender_name: res.rows[0].first_name,
+        });
+      } else {
+        console.log("NO BY user id!");
+        client.emit("new_message", message);
+      }
     } else {
       console.log(`User ${userId} is not connected`);
     }

@@ -18,11 +18,12 @@ export class PostgresListenerService implements OnModuleInit, OnModuleDestroy {
         const data = JSON.parse(msg.payload || "{}");
         const { for_user_id } = data;
 
-        console.log("🚀  New message for user", for_user_id, data);
+        // console.log("🚀  New message for user", for_user_id, data);
 
         this.gateway.sendMessageToUser(for_user_id, data);
       }
     });
+
 
     this.client.on("error", (err) => {
       console.error("❌  Postgres LISTEN client error:", err);

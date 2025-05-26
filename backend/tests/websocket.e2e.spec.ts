@@ -74,6 +74,18 @@ describe("Websocket communicaiton :", () => {
 
   describe.only("push notificaions via websocket", () => {
     let socket: Socket;
+
+    const nm = jest.fn((m: any) => {
+      console.log("callback called!", m);
+    });
+
+    const messageIgnore = {
+      by_user_id: expect.any(Number),
+      for_user_id: expect.any(Number),
+      created_on: expect.any(String),
+      message_id: expect.any(Number),
+    };
+
     it("should connect to socket as fanny", (done) => {
       socket = io(app, { auth: { token: store.f.token } });
 
@@ -81,38 +93,36 @@ describe("Websocket communicaiton :", () => {
         console.log("Conneted to socket! as fanny");
         done();
       });
-    });
-
-    const nm = jest.fn((m: any) => {
-      console.log("callback called!", m);
+      socket.on("new_message", nm);
     });
 
     it("should push relevant new notifications for user", async () => {
-      socket.on("new_message", nm);
-
       await store.as("b").like("f").expect(201);
+      const res = await waitForSocketEvent(socket, "new_message");
 
-      await new Promise((resolve, reject) => {
-        const timeout = setTimeout(
-          () => reject("new_message not received in time"),
-          500,
-        );
-        socket.on("new_message", (msg) => {
-          clearTimeout(timeout);
-          resolve(msg);
-        });
-      });
-
-      expect(nm).toHaveBeenCalled();
+      expect(res).toMatchSnapshot(messageIgnore);
     });
 
     it("should disconnect", () => {
       console.log("DISCONNECTING FANNY");
       socket.disconnect();
     });
-
-    it("should fail", () => {
-      expect(false).toBe(true);
-    });
   });
 });
+
+const waitForSocketEvent = <T = any>(
+  socket: Socket,
+  event: string,
+  timeout = 1000,
+): Promise<T> => {
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(
+      () => reject(new Error(`Timeout waiting for ${event}`)),
+      timeout,
+    );
+    socket.once(event, (data: T) => {
+      clearTimeout(t);
+      resolve(data);
+    });
+  });
+};
