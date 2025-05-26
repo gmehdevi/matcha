@@ -12,14 +12,14 @@ import { DbContext } from "../db/db-context";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { MarkMessagesSeenDto, MessageQueryDto } from "../dto/message.dto";
 
-@Controller("messages")
-export class MessagesController {
+@Controller("notifications")
+export class NotificationsController {
   constructor(private readonly dbContext: DbContext) {}
 
-  // GET /api/messages/
+  // GET /api/notifications/
   @UseGuards(JwtAuthGuard)
   @Get()
-  async messages(
+  async notifications(
     @Query(new ValidationPipe({ transform: true })) query: MessageQueryDto,
   ) {
     const { kind, page, seen } = query;
@@ -65,8 +65,8 @@ export class MessagesController {
 
     `;
 
-    const messages = await this.dbContext.query(dbQuery, values);
-    return messages.rows;
+    const notifications = await this.dbContext.query(dbQuery, values);
+    return notifications.rows;
   }
 
   @UseGuards(JwtAuthGuard)

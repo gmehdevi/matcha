@@ -191,61 +191,61 @@ describe("Users interaction testing API :", () => {
         seen: m.seen,
       };
     });
-  describe("/relations to generate messages", () => {
+  describe("/relations to generate notifications", () => {
     it("should get all message for Fanny", async () => {
       const res = await request(app)
-        .get(`/messages`)
+        .get(`/notifications`)
         .auth(store.f.token, { type: "bearer" })
         .expect(200);
       expect(parsMessages(res.body)).toMatchSnapshot();
     });
 
     ["notification", "chat_message", "system_message"].map(async (m) => {
-      it(`should get "${m}" messages for Fanny`, async () => {
+      it(`should get "${m}" notifications for Fanny`, async () => {
         const res = await request(app)
-          .get(`/messages/?kind=${m}`)
+          .get(`/notifications/?kind=${m}`)
           .auth(store.f.token, { type: "bearer" })
           .expect(200);
         expect(parsMessages(res.body)).toMatchSnapshot();
 
         const res2 = await request(app)
-          .get(`/messages/?kind=${m}&seen=false`)
+          .get(`/notifications/?kind=${m}&seen=false`)
           .auth(store.f.token, { type: "bearer" })
           .expect(200);
         expect(parsMessages(res.body)).toEqual(parsMessages(res2.body));
 
         const res3 = await request(app)
-          .get(`/messages/?kind=${m}&seen=true`)
+          .get(`/notifications/?kind=${m}&seen=true`)
           .auth(store.f.token, { type: "bearer" })
           .expect(200);
         expect(res3.body.length).toBe(0);
       });
     });
 
-    it("should set messages as seen", async () => {
+    it("should set notifications as seen", async () => {
       const res = await request(app)
-        .get(`/messages/?seen=false`)
+        .get(`/notifications/?seen=false`)
         .auth(store.f.token, { type: "bearer" })
         .expect(200);
       const ids = res.body.map((m: any) => m.message_id);
       await request(app)
-        .put(`/messages/viewed`)
+        .put(`/notifications/viewed`)
         .send({ ids })
         .auth(store.f.token, { type: "bearer" })
         .expect(200);
       const res3 = await request(app)
-        .get(`/messages`)
+        .get(`/notifications`)
         .auth(store.f.token, { type: "bearer" })
         .expect(200);
       expect(res3.body.length).toBe(0);
       const res4 = await request(app)
-        .get(`/messages/?seen=true`)
+        .get(`/notifications/?seen=true`)
         .auth(store.f.token, { type: "bearer" })
         .expect(200);
       expect(parsMessages(res4.body)).toMatchSnapshot();
     });
 
-    it("should not show messages from blocked users", async () => {
+    it("should not show notifications from blocked users", async () => {
       await request(app)
         .post(`/relations/${store.a.id}`)
         .auth(store.d.token, { type: "bearer" })
@@ -258,7 +258,7 @@ describe("Users interaction testing API :", () => {
         .expect(201);
 
       const res = await request(app)
-        .get(`/messages`)
+        .get(`/notifications`)
         .auth(store.a.token, { type: "bearer" })
         .expect(200);
       expect(res.body.map((m: any) => m.by_user_id)).not.toContain(store.d.id);
@@ -271,7 +271,7 @@ describe("Users interaction testing API :", () => {
         .send({ status: "liked" } as RelationDto)
         .expect(201);
       const res = await request(app)
-        .get(`/messages`)
+        .get(`/notifications`)
         .auth(store.a.token, { type: "bearer" })
         .expect(200);
       expect(res.body[0]).toMatchSnapshot({
@@ -286,7 +286,7 @@ describe("Users interaction testing API :", () => {
 
     it("should display a message for blocked", async () => {
       const res = await request(app)
-        .get(`/messages`)
+        .get(`/notifications`)
         .auth(store.d.token, { type: "bearer" })
         .expect(200);
       expect(res.body[0]).toMatchSnapshot({
@@ -321,7 +321,7 @@ describe("Users interaction testing API :", () => {
         .expect(201);
 
       const res = await request(app)
-        .get(`/messages`)
+        .get(`/notifications`)
         .auth(store.b.token, { type: "bearer" })
         .expect(200);
       expect(res.body[0].content).toEqual("Hello from Alice to Bobby");

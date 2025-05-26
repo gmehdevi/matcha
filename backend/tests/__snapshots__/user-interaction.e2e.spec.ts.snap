@@ -1,6 +1,6 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
-exports[`Users interaction testing API : /relations to generate messages should be the correct shape for a message 1`] = `
+exports[`Users interaction testing API : /relations to generate notifications should be the correct shape for a message 1`] = `
 {
   "by_user_id": Any<Number>,
   "content": "❤️ Bobby liked your profile",
@@ -13,7 +13,7 @@ exports[`Users interaction testing API : /relations to generate messages should 
 }
 `;
 
-exports[`Users interaction testing API : /relations to generate messages should display a message for blocked 1`] = `
+exports[`Users interaction testing API : /relations to generate notifications should display a message for blocked 1`] = `
 {
   "by_user_id": null,
   "content": "🚫 Someone has blocked your profile",
@@ -26,9 +26,9 @@ exports[`Users interaction testing API : /relations to generate messages should 
 }
 `;
 
-exports[`Users interaction testing API : /relations to generate messages should get "chat_message" messages for Fanny 1`] = `[]`;
+exports[`Users interaction testing API : /relations to generate notifications should get "chat_message" notifications for Fanny 1`] = `[]`;
 
-exports[`Users interaction testing API : /relations to generate messages should get "notification" messages for Fanny 1`] = `
+exports[`Users interaction testing API : /relations to generate notifications should get "notification" notifications for Fanny 1`] = `
 [
   {
     "content": "👀 Alice viewed your profile",
@@ -43,9 +43,9 @@ exports[`Users interaction testing API : /relations to generate messages should 
 ]
 `;
 
-exports[`Users interaction testing API : /relations to generate messages should get "system_message" messages for Fanny 1`] = `[]`;
+exports[`Users interaction testing API : /relations to generate notifications should get "system_message" notifications for Fanny 1`] = `[]`;
 
-exports[`Users interaction testing API : /relations to generate messages should get all message for Fanny 1`] = `
+exports[`Users interaction testing API : /relations to generate notifications should get all message for Fanny 1`] = `
 [
   {
     "content": "👀 Alice viewed your profile",
@@ -60,7 +60,7 @@ exports[`Users interaction testing API : /relations to generate messages should 
 ]
 `;
 
-exports[`Users interaction testing API : /relations to generate messages should set messages as seen 1`] = `
+exports[`Users interaction testing API : /relations to generate notifications should set notifications as seen 1`] = `
 [
   {
     "content": "👀 Alice viewed your profile",

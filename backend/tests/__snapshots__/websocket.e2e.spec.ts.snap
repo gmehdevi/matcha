@@ -41,5 +41,6 @@ exports[`Websocket communicaiton : push notificaions via websocket should push r
   "for_user_id": Any<Number>,
   "kind": "notification",
   "message_id": Any<Number>,
+  "sender_name": "Bobby",
 }
 `;

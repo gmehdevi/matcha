@@ -7,7 +7,7 @@ import { RelationsController } from "./relations/relations.controller";
 import { FameController } from "./fame/fame.controller";
 import { RecommendedController } from "./recommended/recommended.controller";
 import { AppController } from "./app.controller";
-import { MessagesController } from "./messages/messages.controller";
+import { NotificationsController } from "./notifications/notifications.controller";
 import { ChatController } from "./chat/chat.controller";
 import { EventsModule } from "./events/events.module";
 import { PostgresListenerService } from './postgres-listener/postgres-listener.service';
@@ -20,7 +20,7 @@ import { PostgresListenerService } from './postgres-listener/postgres-listener.s
     FameController,
     RecommendedController,
     AppController,
-    MessagesController,
+    NotificationsController,
     ChatController,
   ],
   providers: [PostgresListenerService],
