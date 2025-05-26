@@ -109,12 +109,25 @@ describe("Websocket communicaiton :", () => {
     });
   });
 
-  describe("test matches endpoint", ()=> {
+  describe("test matches endpoint", () => {
     it("should get a list of matches", async () => {
       const res = await store.as("a").get("/matches").expect(200);
       expect(res.body.map((m: any) => m.first_name)).toMatchSnapshot();
     });
   });
+
+  // TODO fix this test case
+  // describe("matches tests", () => {
+  //   it("blocking should remove from matches", async () => {
+  //     await store.as("e").like("d").expect(201);
+  //     await store.as("d").like("e").expect(201);
+  //     const res = await store.as("d").get("/matches").expect(200);
+  //     expect(res.body[0].first_name).toBe('Ethan');
+  //     await store.as("e").block("e").expect(201);
+  //     const res2 = await store.as("d").get("/matches").expect(200);
+  //     expect(res2.body.length).toBe(0);
+  //   });
+  // });
 });
 
 const waitForSocketEvent = <T = any>(
@@ -133,5 +146,3 @@ const waitForSocketEvent = <T = any>(
     });
   });
 };
-
-

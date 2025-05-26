@@ -81,6 +81,25 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
         const dbClient = await pool.connect();
         await dbClient.query("BEGIN");
         await dbClient.query(`SET LOCAL rls.authId = '${userId}'`);
+
+        // TODO finish this and test it
+        // if (message.kind === "chat_message") {
+        //   const matchRes = await dbClient.query(
+        //     `SELECT 1 FROM matches_view 
+        //       WHERE (user1_id = $1 AND user2_id = $2)
+        //           OR (user1_id = $2 AND user2_id = $1)
+        //       LIMIT 1`,
+        //     [userId, message.by_user_id],
+        //   );
+
+        //   if (matchRes.rowCount !== 1) {
+        //     console.log(
+        //       "Users are not matched are not allowed to send/receive chat_message.",
+        //     );
+        //     return;
+        //   }
+        // }
+
         const res = await dbClient.query(
           `SELECT u.first_name FROM users u WHERE u.auth_user_id = $1`,
           [message.by_user_id],
