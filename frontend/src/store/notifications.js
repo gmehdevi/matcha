@@ -29,13 +29,11 @@ export const notifications = reactive({
   },
 
 
-  // fetch notification from the server get nortifications to display
+  // TODO be able to import env variables
   async fetch() {
     if (!authStore.token) return
 
-    const API = meta.env.VITE_API_URL || 'http://localhost:3000/'
-    try {
-      const res = await axios.get(`${API}/notifications`, {
+      const res = await axios.get(`http://localhost:3000/api/notifications`, {
         headers: { Authorization: `Bearer ${authStore.token}` }
       })
       this.list = res.data
