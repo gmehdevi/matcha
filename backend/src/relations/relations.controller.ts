@@ -57,8 +57,8 @@ export class RelationsController {
       await client.query(
         `INSERT INTO relations (liker_id, liked_id, status) VALUES ($1, $2, $3)
         ON CONFLICT(liker_id, liked_id)
-        DO UPDATE SET 
-          status = EXCLUDED.status`,
+        DO UPDATE SET status = EXCLUDED.status
+        WHERE relations.status NOT IN ('liked', 'unliked') OR EXCLUDED.status != 'viewed'`,
         [req.user!.authUserId, id, status],
       );
 

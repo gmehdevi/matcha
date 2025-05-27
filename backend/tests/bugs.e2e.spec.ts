@@ -46,6 +46,14 @@ describe("Websocket communicaiton :", () => {
       expect(justNames(unseen.body)).toEqual(["Ethan", "Fanny"]);
     });
 
+    it("should not switch liked back to viewed", async () => {
+      await store.as("a").view('b').expect(201);
+      const liked = await store
+        .as("a")
+        .get("/users/?relationByMe=liked")
+        .expect(200);
+      expect(justNames(liked.body)).toEqual(["Bobby"]);
+    });
   });
 });
 
