@@ -26,9 +26,15 @@
       <v-btn color="error" @click="onAction('unliked')">
         <v-icon left>mdi-close</v-icon> Unlike
       </v-btn>
+
+      <v-btn color="secondary" @click="onReport">
+        <v-icon left>mdi-flag</v-icon> Report
+      </v-btn>
+
       <v-btn color="warning" @click="onBlock">
         <v-icon left>mdi-block-helper</v-icon> Block
       </v-btn>
+
       <v-btn color="primary" @click="onAction('liked')">
         <v-icon left>mdi-heart</v-icon> Like
       </v-btn>
@@ -112,6 +118,19 @@ async function onBlock() {
   }
 }
 
+async function onReport() {
+  try {
+    await axios.post(
+      `${API}/blocked/${props.id}`,
+      { status: 'reported' },
+      { headers: { Authorization: `Bearer ${authStore.token}` } }
+    )
+    emit('action', 'reported')
+  } finally {
+    emit('close')
+  }
+}
+
 onMounted(loadUser)
 </script>
 
@@ -148,8 +167,7 @@ onMounted(loadUser)
 .actions-container {
   display: flex;
   justify-content: center;
-  gap: 16px;
+  align-items: center;
   width: 100%;
-  padding: 16px 0;
 }
 </style>
