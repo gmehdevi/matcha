@@ -89,6 +89,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { authStore } from './store/auth'
+import { connectSocket } from './services/socket.js'
 import NotificationCenter from './components/NotificationCenter.vue'
 
 export default {
@@ -101,6 +102,8 @@ export default {
 
     onMounted(async () => {
       if (!authStore.token) return
+
+      connectSocket()
 
       try {
         await axios.get(`${import.meta.env.VITE_API_URL}/auth/me`, {
