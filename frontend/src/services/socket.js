@@ -7,4 +7,8 @@ const socket = io('http://localhost:3000', {
   autoConnect: false,
 })
 
+export function connectSocket() {
+  socket.connect();
+}
+
 export default socket

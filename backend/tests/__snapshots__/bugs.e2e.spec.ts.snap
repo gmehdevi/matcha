@@ -1,5 +1,15 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`Websocket communicaiton : relation updates should filter based off relation to user 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Dianna",
+  "Ethan",
+  "Fanny",
+]
+`;
+
 exports[`Websocket communicaiton : relation updates should get all users 1`] = `
 [
   {
