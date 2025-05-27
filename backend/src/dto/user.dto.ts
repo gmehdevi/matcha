@@ -69,7 +69,7 @@ class CreateUserDto {
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {}
 
-const relationBetween = ["viewed", "liked", "unseen"] as const;
+const relationBetween = ["viewed", "liked", "unliked", "unseen"] as const;
 type RelationBetween = (typeof relationBetween)[number];
 
 const sortBy = [

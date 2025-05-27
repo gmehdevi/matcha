@@ -53,6 +53,7 @@ export class RelationsController {
         status === "liked" ? "❤️" : status === "viewed" ? "👀" : "💔";
       const content = `${emoji} ${user.first_name} ${status} your profile`;
 
+      // TODO when scrolling around viewing profiles, it's constantly posting viewed and this is overwriting the status!
       await client.query(
         `INSERT INTO relations (liker_id, liked_id, status) VALUES ($1, $2, $3)
         ON CONFLICT(liker_id, liked_id)

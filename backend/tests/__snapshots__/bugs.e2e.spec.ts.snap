@@ -1,0 +1,106 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Websocket communicaiton : relation updates should get all users 1`] = `
+[
+  {
+    "bio": null,
+    "birthday": "1985-01-01T00:00:00.000Z",
+    "fame_rating": "0.000",
+    "first_name": "Bobby",
+    "gender": "male",
+    "interests": [
+      "Bannanas",
+      "Clementines",
+      "InteractionTesting",
+    ],
+    "last_name": "Bold",
+    "location": {
+      "x": 43.86364,
+      "y": 7.424987,
+    },
+    "pictures": [],
+    "preference": "female",
+    "profile": null,
+  },
+  {
+    "bio": null,
+    "birthday": "1990-01-01T00:00:00.000Z",
+    "fame_rating": "0.000",
+    "first_name": "Clyve",
+    "gender": "male",
+    "interests": [
+      "Clementines",
+      "Durian",
+      "InteractionTesting",
+    ],
+    "last_name": "Clever",
+    "location": {
+      "x": 44.04387,
+      "y": 7.647574,
+    },
+    "pictures": [],
+    "preference": "other",
+    "profile": null,
+  },
+  {
+    "bio": null,
+    "birthday": "1995-01-01T00:00:00.000Z",
+    "fame_rating": "0.000",
+    "first_name": "Dianna",
+    "gender": "other",
+    "interests": [
+      "Durian",
+      "Apples",
+      "InteractionTesting",
+    ],
+    "last_name": "Dinosaur",
+    "location": {
+      "x": 44.22401,
+      "y": 7.870331,
+    },
+    "pictures": [],
+    "preference": "other",
+    "profile": null,
+  },
+  {
+    "bio": null,
+    "birthday": "2000-01-01T00:00:00.000Z",
+    "fame_rating": "0.000",
+    "first_name": "Ethan",
+    "gender": "male",
+    "interests": [
+      "Elderberry",
+      "Fig",
+      "InteractionTesting",
+    ],
+    "last_name": "Ethanol",
+    "location": {
+      "x": 44.40404,
+      "y": 8.093251,
+    },
+    "pictures": [],
+    "preference": "female",
+    "profile": null,
+  },
+  {
+    "bio": null,
+    "birthday": "2005-01-01T00:00:00.000Z",
+    "fame_rating": "0.000",
+    "first_name": "Fanny",
+    "gender": "female",
+    "interests": [
+      "Fig",
+      "Grapes",
+      "InteractionTesting",
+    ],
+    "last_name": "Fanatic",
+    "location": {
+      "x": 44.58398,
+      "y": 8.316327,
+    },
+    "pictures": [],
+    "preference": "female",
+    "profile": null,
+  },
+]
+`;

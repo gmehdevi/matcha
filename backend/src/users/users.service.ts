@@ -197,17 +197,22 @@ export class UsersService {
         SELECT 1 FROM relations rBy
         WHERE rBy.liker_id = get_current_auth_user_id() AND rBy.liked_id = u.auth_user_id $AND )
       `;
-      if (relationByMe === "viewed" || relationByMe === "liked") {
+      if (relationByMe == "viewed") {
         whereClauses.push(
-          clause.replace("$AND", "AND rBy.status IN ('viewed', 'liked')"),
+          clause.replace(
+            "$AND",
+            "AND rBy.status IN ('viewed', 'liked', 'unliked')",
+          ),
         );
-      }
-      if (relationByMe === "liked") {
-        whereClauses.push(clause.replace("$AND", "AND rBy.status = 'liked'"));
-      }
-      if (relationByMe === "unseen") {
+      } else if (["liked", "unliked"].includes(relationByMe)) {
+        values.push(relationByMe);
         whereClauses.push(
-          "NOT EXISTS (SELECT 1 FROM relations rBy WHERE rBy.liker_id = get_current_auth_user_id())",
+          clause.replace("$AND", `AND rBy.status = $${values.length}`),
+        );
+      } else if (relationByMe === "unseen") {
+        whereClauses.push(
+          `NOT EXISTS (SELECT 1 FROM relations rBy WHERE 
+          rBy.liker_id = get_current_auth_user_id() AND rBy.liked_id = u.auth_user_id)`,
         );
       }
     }
@@ -217,17 +222,23 @@ export class UsersService {
       SELECT 1 FROM relations rTo
       WHERE rTo.liked_id = get_current_auth_user_id() AND rTo.liker_id = u.auth_user_id $AND )
       `;
-      if (relationToMe === "viewed" || relationToMe === "liked") {
+      if (relationByMe == "viewed") {
         whereClauses.push(
-          clause.replace("$AND", "AND rTo.status IN ('viewed', 'liked')"),
+          clause.replace(
+            "$AND",
+            "AND rTo.status IN ('viewed', 'liked', 'unliked')",
+          ),
         );
-      }
-      if (relationToMe === "liked") {
-        whereClauses.push(clause.replace("$AND", "AND rTo.status = 'liked'"));
+      } else if (["liked", "unliked"].includes(relationToMe)) {
+        values.push(relationToMe);
+        whereClauses.push(
+          clause.replace("$AND", `AND rTo.status = $${values.length}`),
+        );
       }
       if (relationToMe === "unseen") {
         whereClauses.push(
-          "NOT EXISTS (SELECT 1 FROM relations rTo WHERE rTo.liker_id = get_current_auth_user_id())",
+          `NOT EXISTS (SELECT 1 FROM relations rTo WHERE 
+          rTo.liker_id = get_current_auth_user_id() AND rTo.liked_id = u.auth_user_id)`,
         );
       }
     }
