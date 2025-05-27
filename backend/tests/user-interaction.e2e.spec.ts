@@ -325,6 +325,33 @@ describe("Users interaction testing API :", () => {
         .auth(store.b.token, { type: "bearer" })
         .expect(200);
       expect(res.body[0].content).toEqual("Hello from Alice to Bobby");
+      // TODO investigate why this message is getting though, it should be blocked by no match yet
+    });
+
+    it("should fetch chat messages for a spesific user", async () => {
+      await store
+        .as("b")
+        .post("/chat")
+        .send({
+          recipientId: store.a.id,
+          message: "Bobby says hello back to Alice",
+        })
+        .expect(201);
+      await store.as("a").like("b");
+      const res = await store
+        .as("b")
+        .get(`/notifications/?kind=chat_message&from=${store.a.id}`)
+        .expect(200);
+      expect(
+        res.body.map((m: any) => {
+          return {
+            content: m.content,
+            kind: m.kind,
+            seen: m.seen,
+            sent_by: m.sent_by,
+          };
+        }),
+      ).toMatchSnapshot();
     });
   });
 

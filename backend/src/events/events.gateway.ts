@@ -28,7 +28,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const token = client.handshake.auth?.token;
     if (!token) {
       client.disconnect();
-      console.log("ERROR WS AUTH");
+      console.log("CLIENT IS MISSING AUTH FOR WS CONNECTION");
       return;
     }
     try {
@@ -37,7 +37,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
       this.clients.set(decoded.sub, client);
 
-      // console.log("FOUND CLINET", decoded);
+      console.log("CLIENT WS CONNECTION", decoded);
     } catch (err) {
       client.disconnect();
     }

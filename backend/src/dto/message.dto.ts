@@ -37,8 +37,8 @@ export class MessageQueryDto {
   @IsOptional()
   seen: boolean = false;
 
-  // @IsOptional()
-  // from: number; // TODO implement this filtering
+  @IsOptional()
+  from: number; // TODO implement this filtering
 }
 
 export class MarkMessagesSeenDto {

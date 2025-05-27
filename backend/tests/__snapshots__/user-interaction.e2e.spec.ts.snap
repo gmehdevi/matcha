@@ -1,5 +1,22 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`Users interaction testing API : /chat to generate chat messages should fetch chat messages for a spesific user 1`] = `
+[
+  {
+    "content": "Bobby says hello back to Alice",
+    "kind": "chat_message",
+    "seen": false,
+    "sent_by": "Bobby",
+  },
+  {
+    "content": "Hello from Alice to Bobby",
+    "kind": "chat_message",
+    "seen": false,
+    "sent_by": "Alice",
+  },
+]
+`;
+
 exports[`Users interaction testing API : /relations to generate notifications should be the correct shape for a message 1`] = `
 {
   "by_user_id": Any<Number>,

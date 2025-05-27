@@ -22,7 +22,7 @@ export class NotificationsController {
   async notifications(
     @Query(new ValidationPipe({ transform: true })) query: MessageQueryDto,
   ) {
-    const { kind, page, seen } = query;
+    const { kind, page, seen, from } = query;
 
     const whereClauses: string[] = [];
     const values: any[] = [];
@@ -59,6 +59,17 @@ export class NotificationsController {
       whereClauses.push(`m.seen = $${values.length}`);
     }
 
+    if (from !== undefined) {
+      values.push(from);
+      whereClauses.push(
+        `(m.by_user_id = $${values.length} AND m.for_user_id = get_current_auth_user_id()
+          OR 
+          m.by_user_id = get_current_auth_user_id() AND m.for_user_id = $${values.length})`,
+      );
+    } else {
+      whereClauses.push('m.for_user_id = get_current_auth_user_id()')
+    }
+
     const PAGE_LIMIT = 10;
 
     values.push(page * PAGE_LIMIT); // LIMIT
@@ -73,7 +84,7 @@ export class NotificationsController {
     FROM messages m
     LEFT JOIN users u ON m.by_user_id = u.auth_user_id
     WHERE (m.by_user_id IS NULL OR u.auth_user_id IS NOT NULL)
-    AND m.for_user_id = get_current_auth_user_id() ${where}
+    ${where}
     ORDER BY m.created_on DESC
     LIMIT $${values.length - 1} OFFSET $${values.length}
 
