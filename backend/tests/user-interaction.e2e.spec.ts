@@ -77,7 +77,7 @@ describe("Users interaction testing API :", () => {
       expect(parsRecs(res2.body)).not.toContain("Alice");
 
       const res3 = await request(app)
-        .get("/users/?relationToMe=unseen")
+        .get("/users/?relationByMe=unseen")
         .auth(store.b.token, { type: "bearer" })
         .expect(200);
       expect(parsRecs(res3.body)).not.toContain("Fanny");

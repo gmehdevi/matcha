@@ -1,6 +1,8 @@
+import { Transform } from "class-transformer";
 import { IsEmail, IsOptional, IsString } from "class-validator";
 
 export class CreateAccountDto {
+  @Transform(({ value }) => value?.toLowerCase())
   @IsEmail()
   email: string;
 
@@ -15,6 +17,7 @@ export class CreateAccountDto {
 }
 
 export class LoginDto {
+  @Transform(({ value }) => value?.toLowerCase())
   @IsEmail()
   email: string;
 
