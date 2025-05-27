@@ -47,12 +47,39 @@ describe("Websocket communicaiton :", () => {
     });
 
     it("should not switch liked back to viewed", async () => {
-      await store.as("a").view('b').expect(201);
+      await store.as("a").view("b").expect(201);
       const liked = await store
         .as("a")
         .get("/users/?relationByMe=liked")
         .expect(200);
       expect(justNames(liked.body)).toEqual(["Bobby"]);
+    });
+
+    it("should filter based off relation to user", async () => {
+      expect(
+        justNames(
+          (await store.as("a").get("/users/?relationToMe=liked").expect(200))
+            .body,
+        ),
+      ).toEqual([]);
+      expect(
+        justNames(
+          (await store.as("a").get("/users/?relationToMe=unliked").expect(200))
+            .body,
+        ),
+      ).toEqual([]);
+      expect(
+        justNames(
+          (await store.as("a").get("/users/?relationToMe=viewed").expect(200))
+            .body,
+        ),
+      ).toEqual([]);
+      expect(
+        justNames(
+          (await store.as("a").get("/users/?relationToMe=unseen").expect(200))
+            .body,
+        ),
+      ).toMatchSnapshot();
     });
   });
 });

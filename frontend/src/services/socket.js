@@ -8,9 +8,13 @@ const socket = io('http://localhost:3000', {
 })
 
 export function connectSocket() {
+<<<<<<< HEAD
   if (!authStore.token) return
   socket.auth = { token: authStore.token }
   socket.connect()
+=======
+  socket.connect();
+>>>>>>> 0b8baaf560807320e4395ab4c1b7bbe7f37b6732
 }
 
 export default socket
