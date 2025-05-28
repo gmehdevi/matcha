@@ -228,9 +228,9 @@ async function loadProfiles() {
     const { data } = await axios.get(`${API_BASE}/users`, {
       headers: { Authorization: `Bearer ${authStore.token}` },
       params: {
-        genderPref:   user_pref,
-        genderIdent:  user_gender,
-        relationByMe: 'unseen',
+        genderPref:   user_gender,
+        genderIdent:  user_pref,
+        relationByMe: 'undecided',
         sortBy:       'matchScore',
         order:        'desc',
         page:         page.value

@@ -31,7 +31,10 @@ const realClient = new Client({
 const mockClient = {
   connect: async () => {},
   query: async (_, args) => {
-    console.log("Making user:", args);
+    // console.log("Making user:", args);
+    if (args.length > 2) {
+      console.log(`${args[1]} ${args[3]} ${args[4]}`);
+    }
     return { rows: [{ id: 42 }] };
   },
   end: async () => {},
@@ -46,13 +49,17 @@ async function seed() {
 
     const genders = ["male", "female", "other"];
 
-    for (let i = 0; i < 500; i++) {
+    for (let i = 0; i < 30; i++) {
       const password =
         "$2b$10$ZZwlqa5f7zJbftO7hr01eenLYfOTQsstDtnBumcPTtYAY4.y8BlHS";
-      const firstName = faker.person.firstName();
-      const lastName = faker.person.lastName();
-      const email = faker.internet.email({ firstName, lastName }).toLocaleLowerCase();
       const gender = faker.helpers.shuffle(genders)[0];
+      const firstName = faker.person.firstName(
+        gender === "other" ? undefined : gender,
+      );
+      const lastName = faker.person.lastName();
+      const email = faker.internet
+        .email({ firstName, lastName })
+        .toLocaleLowerCase();
       const preference = faker.helpers.shuffle(genders)[0];
       const lastConnect = faker.date.recent();
       // 42Nice : (43.683331, 7.202573)
@@ -67,9 +74,14 @@ async function seed() {
         faker.music.genre(),
       ];
 
-      const profile = faker.image.avatar();
+      const profile = faker.image.personPortrait({
+        sex: gender === "other" ? undefined : gender,
+      });
 
-      const pictures = Array.from({ length: 4 }, () => faker.image.url());
+      const pictures = Array.from(
+        { length: faker.number.int({ min: 1, max: 4 }) },
+        () => faker.image.urlPicsumPhotos(),
+      );
 
       const authUserInsert = `
         INSERT INTO auth_users (email, password)
@@ -111,7 +123,7 @@ async function seed() {
         birthday,
       ]);
 
-      console.log(`Created user: ${email}`);
+      // console.log(`Created user: ${email}`);
     }
 
     console.log("✅ Seeding complete");
