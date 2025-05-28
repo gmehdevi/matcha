@@ -44,6 +44,12 @@ describe("Websocket communicaiton :", () => {
         .get("/users?relationByMe=unseen")
         .expect(200);
       expect(justNames(unseen.body)).toEqual(["Ethan", "Fanny"]);
+
+      const undecided = await store
+        .as("a")
+        .get("/users?relationByMe=undecided")
+        .expect(200);
+      expect(justNames(undecided.body)).toEqual(["Clyve", "Ethan", "Fanny"]);
     });
 
     it("should not switch liked back to viewed", async () => {
@@ -77,6 +83,12 @@ describe("Websocket communicaiton :", () => {
       expect(
         justNames(
           (await store.as("a").get("/users/?relationToMe=unseen").expect(200))
+            .body,
+        ),
+      ).toMatchSnapshot();
+      expect(
+        justNames(
+          (await store.as("a").get("/users/?relationToMe=undecided").expect(200))
             .body,
         ),
       ).toMatchSnapshot();

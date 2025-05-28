@@ -204,6 +204,13 @@ export class UsersService {
             "AND rBy.status IN ('viewed', 'liked', 'unliked')",
           ),
         );
+      } else if (relationByMe === "undecided") {
+        whereClauses.push(
+          `NOT EXISTS (SELECT 1 FROM relations rBy WHERE 
+          rBy.liker_id = get_current_auth_user_id() AND rBy.liked_id = u.auth_user_id
+          AND rBy.status IN ('liked', 'unliked'))
+          `,
+        );
       } else if (["liked", "unliked"].includes(relationByMe)) {
         values.push(relationByMe);
         whereClauses.push(
@@ -228,6 +235,12 @@ export class UsersService {
             "$AND",
             "AND rTo.status IN ('viewed', 'liked', 'unliked')",
           ),
+        );
+      } else if (relationToMe === "undecided") {
+        whereClauses.push(
+          `NOT EXISTS (SELECT 1 FROM relations rTo WHERE 
+          rTo.liked_id = get_current_auth_user_id() AND rTo.liker_id = u.auth_user_id
+          AND rTo.status IN ('liked', 'unliked'))`,
         );
       } else if (["liked", "unliked"].includes(relationToMe)) {
         values.push(relationToMe);

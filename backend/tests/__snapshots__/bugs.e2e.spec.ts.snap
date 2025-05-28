@@ -10,6 +10,16 @@ exports[`Websocket communicaiton : relation updates should filter based off rela
 ]
 `;
 
+exports[`Websocket communicaiton : relation updates should filter based off relation to user 2`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Dianna",
+  "Ethan",
+  "Fanny",
+]
+`;
+
 exports[`Websocket communicaiton : relation updates should get all users 1`] = `
 [
   {
