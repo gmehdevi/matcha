@@ -9,30 +9,44 @@
       location="bottom left"
       @after-leave="onClose(note.id)"
     >
-      {{ note.message }}
+      <!-- Prefer note.message, else raw.content, else JSON dump -->
+      <div v-if="note.message">
+        {{ note.message }}
+      </div>
+      <div v-else-if="note.raw && note.raw.content">
+        {{ note.raw.content }}
+      </div>
+      <div v-else>
+        {{ JSON.stringify(note.raw) }}
+      </div>
     </v-snackbar>
   </div>
 </template>
 
 <script setup>
-import { reactive, watch, onMounted } from 'vue'
-import { notifications } from '../store/notifications'
+import { reactive, watch, onMounted } from "vue";
+import { notifications } from "../store/notifications";
 
-const visible = reactive({})
+const visible = reactive({});
 
-watch(() => notifications.list.map(n => n.id), ids => {
-  ids.forEach(id => (visible[id] = true))
-})
+// show snackbars for any new id
+watch(
+  () => notifications.list.map(n => n.id),
+  ids => {
+    ids.forEach(id => (visible[id] = true));
+  }
+);
+
 
 function onClose(id) {
-  notifications.markSeen([id])
-  delete visible[id]
+  notifications.markSeen([id]);
+  delete visible[id];
 }
 
 onMounted(() => {
-  notifications.init()
-  notifications.fetch()
-})
+  notifications.fetch();
+  notifications.init();
+});
 </script>
 
 <style scoped>

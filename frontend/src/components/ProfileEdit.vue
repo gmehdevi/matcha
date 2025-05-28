@@ -159,6 +159,10 @@ const locationString = computed({
 </script>
 
 <style scoped>
-
-
+.d-flex > .v-btn {
+  margin-right: 8px;
+}
+.gap-2 {
+  gap: 8px;
+}
 </style>
