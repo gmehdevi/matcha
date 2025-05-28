@@ -337,6 +337,9 @@ watch(
 
 <style scoped>
 .full-width { width: 100%; }
-
+.search-wrapper, .home-card, .loading-state {
+  display: flex; justify-content: center; padding: 24px 0;
+}
 .no-break :deep(.v-label) { white-space: nowrap; }
+.ml-4 { margin-left: 16px !important; }
 </style>

@@ -1,13 +1,12 @@
 <template>
   <v-container fluid class="pa-0 chat-container">
     <v-row no-gutters class="fill-height">
-
       <!-- Matches List -->
       <v-col cols="4" class="conversation-list pa-2">
         <v-card flat class="fill-height">
           <v-list two-line>
             <v-list-subheader>Matches</v-list-subheader>
-            <v-divider/>
+            <v-divider />
             <v-list-item
               v-for="conv in conversations"
               :key="conv.conversationId"
@@ -16,7 +15,7 @@
             >
               <template #prepend>
                 <v-avatar>
-                  <v-img :src="conv.profile || '/default-avatar.png'" />
+                  <v-img :src="conv.profile" />
                 </v-avatar>
               </template>
               <v-list-item-title>{{ conv.withUserName }}</v-list-item-title>
@@ -31,7 +30,7 @@
         <v-card flat class="flex-grow-1 d-flex flex-column">
           <v-card-title>
             <v-avatar class="mr-2">
-              <v-img :src="activeConversation?.profile || '/default-avatar.png'" />
+              <v-img :src="activeConversation?.profile" />
             </v-avatar>
             <span
               v-if="activeConversation"
@@ -42,7 +41,7 @@
             </span>
             <span v-else>No conversation selected</span>
           </v-card-title>
-          <v-divider/>
+          <v-divider />
 
           <v-card-text class="messages flex-grow-1 overflow-y-auto">
             <div
@@ -55,7 +54,7 @@
               <small class="timestamp">{{ formatTime(msg.timestamp) }}</small>
             </div>
           </v-card-text>
-          <v-divider/>
+          <v-divider />
 
           <v-card-actions class="pa-2">
             <v-text-field
@@ -75,11 +74,7 @@
     </v-row>
 
     <!-- User Modal -->
-    <v-dialog
-      v-model="showUserModal"
-      max-width="600"
-      persistent
-    >
+    <v-dialog v-model="showUserModal" max-width="600" persistent>
       <UserModal
         v-if="activeConversation"
         :id="activeConversation.conversationId"
@@ -91,30 +86,55 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, nextTick, onBeforeUnmount } from 'vue'
 import axios from 'axios'
 import socket, { connectSocket } from '../services/socket.js'
 import { authStore } from '../store/auth'
+import { chatStore } from '../store/chatStore'
 import UserModal from '../components/UserModal.vue'
 import {
-  VContainer, VRow, VCol, VCard, VList, VListItem, VListSubheader,
-  VListItemTitle, VListItemSubtitle, VAvatar, VImg, VDivider,
-  VCardTitle, VCardText, VCardActions, VTextField, VBtn, VIcon,
-  VDialog
+  VContainer, VRow, VCol, VCard, VList, VListItem,
+  VListSubheader, VListItemTitle, VListItemSubtitle,
+  VAvatar, VImg, VDivider, VCardTitle, VCardText,
+  VCardActions, VTextField, VBtn, VIcon, VDialog
 } from 'vuetify/components'
 
+const API = import.meta.env.VITE_API_URL.replace(/\/$/, '')
+
+// reactive state
+const myUserId           = ref(null)
 const conversations      = ref([])
 const activeConversation = ref(null)
 const messages           = ref([])
 const draft              = ref('')
 const showUserModal      = ref(false)
 
-const API = import.meta.env.VITE_API_URL.replace(/\/$/, '')
+// clear activeConversationId when leaving this component
+onBeforeUnmount(() => {
+  chatStore.activeConversationId.value = null
+})
 
+// friendly time formatter
 function formatTime(ts) {
-  return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return new Date(ts).toLocaleTimeString([], {
+    hour:   '2-digit',
+    minute: '2-digit',
+  })
 }
 
+// ① Fetch the current user’s ID
+async function loadMe() {
+  try {
+    const { data } = await axios.get(`${API}/auth/me`, {
+      headers: { Authorization: `Bearer ${authStore.token}` }
+    })
+    myUserId.value = data.auth_user_id ?? data.id
+  } catch (err) {
+    console.error('Failed to fetch /auth/me', err)
+  }
+}
+
+// ② Load your matches list + per-user profile
 async function loadMatches() {
   try {
     const { data: matches } = await axios.get(`${API}/matches`, {
@@ -127,88 +147,156 @@ async function loadMatches() {
       return {
         conversationId: m.auth_user_id,
         withUserName:   user.first_name,
-        profile:        user.profile,    // <-- use the profile field
+        profile:        user.profile,
         lastMessage:    ''
       }
     }))
+    // auto-open first
+    if (conversations.value.length) {
+      await selectConversation(conversations.value[0])
+    }
   } catch (e) {
     console.error('loadMatches failed', e)
   }
 }
 
+// ③ Fetch the full chat history when you click a conversation
 async function selectConversation(conv) {
+  chatStore.activeConversationId.value = conv.conversationId
+
   activeConversation.value = conv
   messages.value = []
+
   try {
-    const { data } = await axios.get(`${API}/notifications`, {
-      headers: { Authorization: `Bearer ${authStore.token}` },
-      params: {
-        kind: ['chat_message'],
-        page: 1,
-        seen: false
-      }
-    })
-    // filter only the two-way messages for this conv
-    const chat = data
-      .filter(m =>
-        (m.by_user_id === conv.conversationId && m.for_user_id === authStore.userId) ||
-        (m.for_user_id === conv.conversationId && m.by_user_id === authStore.userId)
-      )
+    let page = 1
+    const all = []
+
+    while (true) {
+      const { data } = await axios.get(`${API}/notifications`, {
+        headers: { Authorization: `Bearer ${authStore.token}` },
+        params: {
+          kind: 'chat_message',
+          from: conv.conversationId,
+          page,
+          seen: true
+        }
+      })
+      if (!data.length) break
+      all.push(...data)
+      page++
+    }
+
+    messages.value = all
       .sort((a, b) => new Date(a.created_on) - new Date(b.created_on))
       .map(m => ({
         id:        m.message_id,
         text:      m.content,
         timestamp: m.created_on,
-        fromMe:    m.by_user_id === authStore.userId
+        fromMe:    m.by_user_id === myUserId.value
       }))
 
-    messages.value = chat
-    if (chat.length) {
-      conv.lastMessage = chat.at(-1).text
+    if (messages.value.length) {
+      conv.lastMessage = messages.value.at(-1).text
+      await nextTick()
+      scrollToBottom()
     }
   } catch (e) {
     console.error('load chat failed', e)
   }
 }
 
+// ④ Send a new chat message (HTTP) + local echo
 function sendMessage() {
-  if (!activeConversation.value) return
+  const conv = activeConversation.value
   const text = draft.value.trim()
-  if (!text) return
+  if (!conv || !text) return
 
-  axios.post(`${API}/chat`, {
-    recipientId: activeConversation.value.conversationId,
-    message:     text
-  }, {
-    headers: { Authorization: `Bearer ${authStore.token}` }
-  })
+  axios.post(
+    `${API}/chat`,
+    { recipientId: conv.conversationId, message: text },
+    { headers: { Authorization: `Bearer ${authStore.token}` } }
+  )
   .then(() => {
+    const now = new Date().toISOString()
+    messages.value.push({
+      id:        `local-${now}`,
+      text,
+      timestamp: now,
+      fromMe:    true
+    })
+    conv.lastMessage = text
     draft.value = ''
+    nextTick(scrollToBottom())
   })
-  .catch(e => console.error('send failed', e))
+  .catch(err => console.error('send failed', err))
 }
 
-onMounted(() => {
-  connectSocket()
-  loadMatches()
+// helper to auto-scroll
+function scrollToBottom() {
+  const container = document.querySelector('.messages')
+  if (container) {
+    container.scrollTop = container.scrollHeight
+  }
+}
 
-  socket.on('new_message', m => {
-    if (m.kind === 'chat_message') {
-      // update list preview
-      const conv = conversations.value.find(c => c.conversationId === m.by_user_id)
-      if (conv) conv.lastMessage = m.content
-
-      // if this message belongs to the open chat, append it
-      if (activeConversation.value?.conversationId === m.by_user_id) {
-        messages.value.push({
-          id:        m.message_id,
-          text:      m.content,
-          timestamp: m.created_on,
-          fromMe:    m.by_user_id === authStore.userId
-        })
+// NEW: fetch the latest chat_message *for* this conversation via ?from=
+async function fetchLatestChat(convId) {
+  try {
+    const { data } = await axios.get(`${API}/notifications`, {
+      headers: { Authorization: `Bearer ${authStore.token}` },
+      params: {
+        kind: 'chat_message',
+        from: convId,
+        page: 1,
+        seen: false
       }
-    }
+    })
+    return data[0]
+  } catch (err) {
+    console.error('fetchLatestChat failed', err)
+  }
+}
+
+// NEW: on WS new_message, re-fetch *only* the newest chat_message
+async function handleNewMessage(wsMsg) {
+  // only care about chat messages
+
+  // grab the ID of the conversation the user is currently viewing
+  const convId = activeConversation.value?.conversationId
+  if (!convId) return
+
+  // fetch the single newest chat_message for that convo
+  const m = await fetchLatestChat(convId)
+  if (!m) return
+
+  // append into the open chat
+  messages.value.push({
+    id:        m.message_id,
+    text:      m.content,
+    timestamp: m.created_on,
+    fromMe:    m.by_user_id === myUserId.value
   })
+  await nextTick()
+  scrollToBottom()
+
+  // bump the preview in the list & move it to top
+  const conv = conversations.value.find(c => c.conversationId === convId)
+  if (conv) {
+    conv.lastMessage = m.content
+    conversations.value = [
+      conv,
+      ...conversations.value.filter(c => c.conversationId !== convId)
+    ]
+  }
+}
+
+onMounted(async () => {
+  await loadMe()
+  connectSocket()
+
+  socket.on('new_message', handleNewMessage)
+
+  await loadMatches()
 })
 
 function openUserModal() {
@@ -217,10 +305,10 @@ function openUserModal() {
 
 function handleUserAction(status) {
   if (status === 'unliked') {
-    conversations.value = conversations.value.filter(
-      c => c.conversationId !== activeConversation.value.conversationId
-    )
+    const drop = activeConversation.value.conversationId
+    conversations.value = conversations.value.filter(c => c.conversationId !== drop)
     activeConversation.value = null
+    chatStore.activeConversationId.value = null
   }
   showUserModal.value = false
 }

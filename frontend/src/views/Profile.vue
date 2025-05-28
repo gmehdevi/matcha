@@ -3,9 +3,9 @@
   <v-container fluid class="pa-0 profile-container">
     <div class="profile-wrapper">
       <!-- PROFILE CARD -->
-      <v-card class="pa-4" max-width="800">
+      <v-card class="pa-4">
         <v-card-title>
-          <div>
+          <div class>
             <span>My Profile</span>
             <div class="action-buttons">
               <v-btn text v-if="!editMode" @click="startEdit">Edit Profile</v-btn>
@@ -226,6 +226,7 @@ async function saveEdit() {
   try {
     editError.value   = ''
     editSuccess.value = ''
+    //swap location indices
     const payload = {
       bio:         editForm.bio,
       firstName:   editForm.firstName,
@@ -285,6 +286,9 @@ async function deleteProfile() {
 .profile-wrapper {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 24px 0;
 }
 .action-buttons > .v-btn {
   margin: 0 8px;

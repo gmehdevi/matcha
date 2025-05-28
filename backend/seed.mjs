@@ -46,12 +46,12 @@ async function seed() {
 
     const genders = ["male", "female", "other"];
 
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 500; i++) {
       const password =
         "$2b$10$ZZwlqa5f7zJbftO7hr01eenLYfOTQsstDtnBumcPTtYAY4.y8BlHS";
       const firstName = faker.person.firstName();
       const lastName = faker.person.lastName();
-      const email = faker.internet.email({ firstName, lastName });
+      const email = faker.internet.email({ firstName, lastName }).toLocaleLowerCase();
       const gender = faker.helpers.shuffle(genders)[0];
       const preference = faker.helpers.shuffle(genders)[0];
       const lastConnect = faker.date.recent();

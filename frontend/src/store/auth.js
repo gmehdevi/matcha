@@ -10,4 +10,6 @@ export const authStore = reactive({
     this.token = '';
     localStorage.removeItem('token');
   }
+  
+
 });

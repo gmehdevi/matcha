@@ -1,4 +1,3 @@
-<!-- src/views/Match.vue -->
 <template>
   <div class="deck-wrapper">
     <div v-if="current" class="card-container">
@@ -25,6 +24,7 @@
             :src="currentImage"
             class="profile-img"
             draggable="false"
+            @load="onImageLoad"
           />
           <v-card-title class="no-select">
             {{ current.first_name }} {{ current.last_name }}
@@ -82,7 +82,10 @@ const refillThreshold = 2
 
 // profiles buffer & pagination
 const profiles = ref([])
-const offset   = ref(0)
+const page     = ref(1)
+
+// track which profiles we've already marked viewed
+const viewedProfiles = new Set()
 
 // which image index in current profile
 const imageIndex = ref(0)
@@ -160,10 +163,23 @@ async function postRelation(userId, status) {
   }
 }
 
+// mark viewed when image has actually loaded/shown
+function onImageLoad() {
+  const profile = current.value
+  if (
+    profile &&
+    profile.auth_user_id &&
+    !viewedProfiles.has(profile.auth_user_id)
+  ) {
+    viewedProfiles.add(profile.auth_user_id)
+    postRelation(profile.auth_user_id, 'viewed')
+  }
+}
+
 // swipe handler
 async function handleSwipe(status) {
   if (!current.value) return
-  const dbId = current.value.auth_user_id 
+  const dbId = current.value.auth_user_id
   await postRelation(dbId, status)
   profiles.value.shift()
   imageIndex.value = 0
@@ -188,13 +204,6 @@ async function handleBlock() {
   dragX.value       = 0
 }
 
-// whenever the “current” profile changes, mark it viewed
-watch(current, (profile) => {
-  if (profile && profile.auth_user_id) {
-    postRelation(profile.auth_user_id, 'viewed')
-  }
-})
-
 // fetch a page of recommended profiles
 async function loadProfiles() {
   if (!authStore.token) return
@@ -203,10 +212,12 @@ async function loadProfiles() {
   let user_pref   = ''
 
   // set user gender and preference
-  const user = await axios.get(
-    `${API_BASE}/auth/me`,
-    { headers: { Authorization: `Bearer ${authStore.token}` } }
-  ).then(res => res.data).catch(() => null)
+  const user = await axios
+    .get(`${API_BASE}/auth/me`, {
+      headers: { Authorization: `Bearer ${authStore.token}` }
+    })
+    .then(res => res.data)
+    .catch(() => null)
 
   if (user) {
     user_gender = user.gender
@@ -214,23 +225,30 @@ async function loadProfiles() {
   }
 
   try {
-    const { data } = await axios.get(
-      `${API_BASE}/users/?orderBy=match_score&genderPref=${user_pref}&genderIdent=${user_gender}& relationByMe=unseen`,
-      {
-        headers: { Authorization: `Bearer ${authStore.token}` },
-        params: { limit: perPage, offset: offset.value }
+    const { data } = await axios.get(`${API_BASE}/users`, {
+      headers: { Authorization: `Bearer ${authStore.token}` },
+      params: {
+        genderPref:   user_pref,
+        genderIdent:  user_gender,
+        relationByMe: 'unseen',
+        sortBy:       'matchScore',
+        order:        'desc',
+        page:         page.value
       }
-    )
+    })
+    // advance to next page regardless of result
+    page.value += 1
+    console.log('Fetched profiles:', data.length, 'Page:', page.value)
+
     if (Array.isArray(data) && data.length) {
-      // ensure each profile object has auth_user_id
       data.forEach(u => {
         if (u.auth_user_id == null && u.id != null) {
           u.auth_user_id = u.id
         }
       })
       profiles.value.push(...data)
-      offset.value += data.length
     }
+    console.log('Loaded profiles:', data.length, 'Total:', profiles.value.length)
   } catch (err) {
     console.error('Failed to load profiles', err)
   }
