@@ -139,8 +139,8 @@ export class UsersService {
       genderIdent,
       order,
       sortBy,
+      limit,
     } = filters;
-
 
     console.log("findWithFilters: ", filters);
 
@@ -327,10 +327,9 @@ export class UsersService {
       }
     })();
 
-    const PAGE_LIMIT = 10;
-
-    values.push(page * PAGE_LIMIT); // LIMIT
-    values.push(page * PAGE_LIMIT - PAGE_LIMIT); // OFFSET
+    console.log("LIMIT", limit);
+    values.push(page * limit); // LIMIT
+    values.push(page * limit - limit); // OFFSET
 
     const where = whereClauses.length
       ? `AND ${whereClauses.join(" AND ")}`
@@ -344,6 +343,7 @@ export class UsersService {
     LIMIT $${values.length - 1} OFFSET $${values.length}
     `;
 
+    console.log("AJASDJASDASD");
     const result = await this.dbContext.query(query, values);
     return result.rows;
   }

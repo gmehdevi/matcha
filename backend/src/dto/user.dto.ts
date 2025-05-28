@@ -69,7 +69,13 @@ class CreateUserDto {
 
 export class UpdateUserDto extends PartialType(CreateUserDto) {}
 
-const relationBetween = ["viewed", "liked", "unliked", "unseen", "undecided"] as const;
+const relationBetween = [
+  "viewed",
+  "liked",
+  "unliked",
+  "unseen",
+  "undecided",
+] as const;
 type RelationBetween = (typeof relationBetween)[number];
 
 const sortBy = [
@@ -135,6 +141,13 @@ export class UserQueryDto {
   @IsOptional()
   @Min(1)
   page: number = 1;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsNumber()
+  @Min(10)
+  @Max(100)
+  limit: number = 10;
 
   @IsOptional()
   @IsIn(gender)
