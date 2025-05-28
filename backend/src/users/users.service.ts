@@ -327,7 +327,6 @@ export class UsersService {
       }
     })();
 
-    console.log("LIMIT", limit);
     values.push(page * limit); // LIMIT
     values.push(page * limit - limit); // OFFSET
 
@@ -343,7 +342,6 @@ export class UsersService {
     LIMIT $${values.length - 1} OFFSET $${values.length}
     `;
 
-    console.log("AJASDJASDASD");
     const result = await this.dbContext.query(query, values);
     return result.rows;
   }
