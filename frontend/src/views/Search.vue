@@ -23,9 +23,6 @@
     <div v-else class="search-wrapper">
       <v-card class="pa-4" max-width="800" mx-auto>
         <v-tabs v-model="tab" background-color="primary" dark grow>
-          <v-tab value="search">Search</v-tab>
-          <v-tab value="viewed">Viewed Me</v-tab>
-          <v-tab value="liked">Liked Me</v-tab>
         </v-tabs>
 
         <!-- Filters -->
@@ -111,6 +108,7 @@
           :sort-desc.sync="sortDesc"
           single-sort
           must-sort
+          hide-default-footer
           class="elevation-1"
           :items-per-page="itemsPerPage"
           :page.sync="page"
@@ -127,10 +125,6 @@
             >{{ tag }}</v-chip>
           </template>
         </v-data-table>
-
-        <div v-if="!displayedResults.length" class="text-center pa-4">
-          No profiles found.
-        </div>
       </v-card>
     </div>
 
@@ -187,8 +181,8 @@ const page = ref(1)
 const filters = reactive({
   age:         [18, 99],
   fame:        [0, 100],
-  distance:    100,
-  anyDistance: false,
+  distance:    500,
+  anyDistance: true,
   tags:        [],
   sortBy:      'matchScore',
   order:       'desc',
@@ -201,8 +195,6 @@ const filters = reactive({
 
 // Results
 const searchResults = ref([])
-const viewedResults = ref([])
-const likedResults  = ref([])
 
 // Sorting
 const sortBy   = ref(['distance'])
@@ -222,8 +214,6 @@ function getHeaders(sortBy) {
 }
 
 const displayedResults = computed(() => {
-  if (tab.value === 'viewed') return viewedResults.value
-  if (tab.value === 'liked')  return likedResults.value
   return searchResults.value
 })
 
@@ -244,8 +234,6 @@ function closeModal() {
 
 function refreshAll() {
   if (tab.value === 'search')      performSearch()
-  else if (tab.value === 'viewed') fetchViewed()
-  else if (tab.value === 'liked')  fetchLiked()
 }
 
 function computeAge(birthday) {
@@ -322,30 +310,6 @@ async function performSearch() {
   }
 }
 
-async function fetchViewed() {
-  try {
-    const { data } = await axios.get(`${API_BASE}/users`, {
-      headers: { Authorization: `Bearer ${authStore.token}` },
-      params: { relationToMe: 'viewed', page: page.value }
-    })
-    viewedResults.value = data.map(transformUser)
-  } catch {
-    viewedResults.value = []
-  }
-}
-
-async function fetchLiked() {
-  try {
-    const { data } = await axios.get(`${API_BASE}/users`, {
-      headers: { Authorization: `Bearer ${authStore.token}` },
-      params: { relationToMe: 'liked', page: page.value }
-    })
-    likedResults.value = data.map(transformUser)
-  } catch {
-    likedResults.value = []
-  }
-}
-
 onMounted(async () => {
   await loadUser()
   if (profileComplete.value) {
@@ -358,8 +322,6 @@ watch(
   ([newTab]) => {
     if (!profileComplete.value) return
     if (newTab === 'search')      performSearch()
-    else if (newTab === 'viewed') fetchViewed()
-    else if (newTab === 'liked')  fetchLiked()
   }
 )
 </script>

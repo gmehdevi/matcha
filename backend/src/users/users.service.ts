@@ -142,8 +142,6 @@ export class UsersService {
       limit,
     } = filters;
 
-    console.log("findWithFilters: ", filters);
-
     const whereClauses: string[] = [];
     const values: any[] = [];
 

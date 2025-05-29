@@ -49,7 +49,7 @@ async function seed() {
 
     const genders = ["male", "female", "other"];
 
-    for (let i = 0; i < 30; i++) {
+    for (let i = 0; i < 3000; i++) {
       const password =
         "$2b$10$ZZwlqa5f7zJbftO7hr01eenLYfOTQsstDtnBumcPTtYAY4.y8BlHS";
       const gender = faker.helpers.shuffle(genders)[0];
@@ -123,7 +123,7 @@ async function seed() {
         birthday,
       ]);
 
-      // console.log(`Created user: ${email}`);
+      console.log(`Created user: ${email}`);
     }
 
     console.log("✅ Seeding complete");
