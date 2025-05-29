@@ -28,7 +28,7 @@ export class UsersService {
         VALUES ($1, $2, $3)`,
         [authId, firstName, lastName],
       );
-      await pool.query("COMMIT");
+      await pool.query("COMMIT;");
       // TODO could set the JWT token here, so the user is already logged in.
       return { message: "User created successfully" };
     } catch (error) {
@@ -107,7 +107,7 @@ export class UsersService {
         `,
         [new Date(), authId],
       );
-      await client.query("COMMIT");
+      await client.query("COMMIT;");
       client.release();
     }
   }

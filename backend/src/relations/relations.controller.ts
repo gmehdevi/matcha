@@ -65,10 +65,10 @@ export class RelationsController {
 
       await client.query(query, values);
 
-      await client.query("COMMIT");
+      await client.query("COMMIT;");
       return { message: "success" };
     } catch (error) {
-      await client.query("ROLLBACK");
+      await client.query("ROLLBACK;");
       // with still go to finally
       throw error;
     } finally {

@@ -55,10 +55,10 @@ export class BlockedController {
         [id, "system_message", content],
       );
 
-      await client.query("COMMIT");
+      await client.query("COMMIT;");
       return { message: "success" };
     } catch (error) {
-      await client.query("ROLLBACK");
+      await client.query("ROLLBACK;");
       throw error;
     } finally {
       client.release();

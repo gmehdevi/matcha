@@ -36,11 +36,11 @@ export class DbContext {
       // console.log("PARAMS", params);
       const result = await client.query(text, params);
 
-      await client.query("COMMIT");
+      await client.query("COMMIT;");
 
       return result;
     } catch (error) {
-      await client.query("ROLLBACK");
+      await client.query("ROLLBACK;");
       // with still go to finally
       // console.log("callback for error"); 
       throw error;
