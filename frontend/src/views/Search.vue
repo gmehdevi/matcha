@@ -1,6 +1,6 @@
 <!-- src/views/Search.vue -->
 <template>
-  <v-container fluid class="pa-0 search-container">
+  <v-container x-small fluid class="pa-0 search-container">
     <!-- Loading state -->
     <div v-if="loading" class="loading-state">
       <v-progress-circular indeterminate color="primary" />
@@ -70,6 +70,19 @@
                     class="ml-4 no-break"
                   />
                 </v-col>
+                <v-col cols="12" class="d-flex ga-4">
+                  <v-select thumb-label v-model="filters.sortBy" label="Sort by" :items="sortByDto"/>
+                  <v-select thumb-label v-model="filters.order"  label="Order" :items="['asc', 'desc']"/>
+                  <v-number-input thumb-label v-model="filters.page" label="Page" :min="1" :max="1000" />
+                </v-col>
+                <v-col cols="12" class="d-flex ga-4">
+                  <v-select thumb-label v-model="filters.genderIdent" label="Gender" :items="genderOpts" />
+                  <v-select thumb-label v-model="filters.genderPref" label="Seeking" :items="genderOpts" />
+                </v-col>
+                <v-col cols="12" class="d-flex ga-4">
+                  <v-select thumb-label v-model="filters.relationByMe" label="I have __ them" :items="relationOpts" />
+                  <v-select thumb-label v-model="filters.relationToMe" label="They have __ me" :items="relationOpts" />
+                </v-col>
                 <v-col cols="12">
                   <v-combobox
                     v-model="filters.tags"
@@ -92,7 +105,7 @@
 
         <!-- Results table -->
         <v-data-table
-          :headers="headers"
+          :headers="getHeaders(filters.sortBy)"
           :items="displayedResults"
           :sort-by.sync="sortBy"
           :sort-desc.sync="sortDesc"
@@ -103,12 +116,8 @@
           :page.sync="page"
           @click:row="(_, row) => openProfile(row)"
         >
+          <template #item.sortValue="{ item }">{{ item.sortValue }}</template>
           <template #item.name="{ item }">{{ item.name }}</template>
-          <template #item.age="{ item }">{{ item.age }}</template>
-          <template #item.fame="{ item }">{{ item.fame }}</template>
-          <template #item.distance="{ item }">
-            {{ item.distance != null ? item.distance : '—' }}
-          </template>
           <template #item.interests="{ item }">
             <v-chip
               v-for="tag in item.interests"
@@ -181,6 +190,13 @@ const filters = reactive({
   distance:    100,
   anyDistance: false,
   tags:        [],
+  sortBy:      'matchScore',
+  order:       'desc',
+  genderIdent: 'any',
+  genderPref:  'any',
+  relationToMe: 'any',
+  relationByMe: 'any',
+  page:         1,
 })
 
 // Results
@@ -191,16 +207,19 @@ const likedResults  = ref([])
 // Sorting
 const sortBy   = ref(['distance'])
 const sortDesc = ref([false])
-const apiSortMap = { age: 'age', fame: 'fame', distance: 'distance' }
+const sortMap = { fame: 'Fame', matchScore: 'Match score', distance: 'Distance', age: "Age", numTagsMatched: "Shared interests" };
+const sortByDto = ["fame", "matchScore", "distance", "age", "numTagsMatched"];
+const genderOpts = ['any', 'other', 'male', 'female'];
+const relationOpts = ['any', 'viewed', 'liked', 'unliked', 'unseen', 'undecided'];
 
 // Table headers
-const headers = [
-  { text: 'Name',      value: 'name',       sortable: true },
-  { text: 'Age',       value: 'age',        sortable: true },
-  { text: 'Fame',      value: 'fame',       sortable: true },
-  { text: 'Distance',  value: 'distance',   sortable: true },
-  { text: 'Interests', value: 'interests',  sortable: false },
-]
+function getHeaders(sortBy) {
+    return [
+    { title: sortMap[sortBy], value: 'sortValue',  sortable: false },
+    { title: 'Name',      value: 'name',       sortable: false },
+    { title: 'Interests', value: 'interests',  sortable: false },
+  ];
+}
 
 const displayedResults = computed(() => {
   if (tab.value === 'viewed') return viewedResults.value
@@ -237,12 +256,22 @@ function computeAge(birthday) {
 
 function transformUser(u) {
   return {
-    ...u,
     name:     `${u.first_name} ${u.last_name}`,
-    age:      computeAge(u.birthday),
-    fame:     Math.round((u.fame_rating ?? 0) * 100),
-    distance: u.distance_km != null ? Math.round(u.distance_km) : null,
+    auth_user_id: u.auth_user_id,
+    interests: u.interests,
+    sortValue: transformSortableValue(u),
   }
+}
+
+function transformSortableValue(u) {
+  switch (filters.sortBy) {
+    case "fame": return Math.round((u.fame_rating ?? 0) * 100)
+    case "matchScore": return u.match_score != undefined ? Math.round(u.match_score) : undefined;
+    case "distance": u.distance_km != null ? Math.round(u.distance_km) : null;
+    case "age" : return computeAge(u.birthday);
+    case "numTagsMatched": return u.interest_score;
+  }
+  return "-"
 }
 
 async function loadUser() {
@@ -267,20 +296,20 @@ function goToProfile() {
 }
 
 async function performSearch() {
-  const sortKey = sortBy.value[0]
-  const apiSort = apiSortMap[sortKey]
   const params = {
-    page:      page.value,
+    page:      filters.page,
     minAge:    filters.age[0],
     maxAge:    filters.age[1],
     minFame:   filters.fame[0] / 100,
     maxFame:   filters.fame[1] / 100,
     distance:  filters.anyDistance ? undefined : filters.distance,
     interests: filters.tags.length ? filters.tags.join(',') : undefined,
-    ...(apiSort
-      ? { sortBy: apiSort, order: sortDesc.value[0] ? 'desc' : 'asc' }
-      : {}
-    )
+    sortBy:    filters.sortBy,
+    order:     filters.order,
+    genderPref: filters.genderPref === 'any' ? undefined : filters.genderPref,
+    genderIdent: filters.genderIdent === 'any' ? undefined : filters.genderIdent,
+    relationToMe: filters.relationToMe === 'any' ? undefined : filters.relationToMe,
+    relationByMe: filters.relationByMe === 'any' ? undefined : filters.relationByMe,
   } 
   try {
     const { data } = await axios.get(`${API_BASE}/users`, {
