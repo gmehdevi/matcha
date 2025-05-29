@@ -1,4 +1,3 @@
-<!-- src/components/ProfileEdit.vue -->
 <template>
   <v-form ref="formRef" v-model="localValid">
     <!-- Bio -->
@@ -69,17 +68,21 @@
       :rules="[ rules.minTags, rules.maxTags ]"
     />
 
-    <!-- Pictures -->
-    <v-text-field
-      v-model="editForm.profile"
-      label="Profile Picture URL"
+    <!-- Image Uploaders -->
+    <v-file-input
+      label="Upload Profile Picture"
+      accept="image/*"
+      @change="handleProfileFileChange"
+      show-size
+      dense
     />
-    <v-combobox
-      v-model="editForm.pictures"
-      label="Additional Pictures URLs"
+    <v-file-input
+      label="Upload Additional Pictures"
+      accept="image/*"
       multiple
-      chips
-      deletable-chips
+      @change="handleAdditionalFilesChange"
+      show-size
+      dense
     />
 
     <!-- Location (editable) -->
@@ -139,6 +142,33 @@ const formattedBirthday = computed(() => {
 })
 function onDateSelected() {
   menu.value = false
+}
+
+// Image uploader functions
+function handleProfileFileChange(file) {
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = e => {
+    props.editForm.profile = e.target.result
+  }
+  reader.readAsDataURL(file)
+}
+
+function handleAdditionalFilesChange(files) {
+  if (!files || !files.length) return
+  const results = []
+  let count = 0
+  Array.from(files).forEach(file => {
+    const reader = new FileReader()
+    reader.onload = e => {
+      results.push(e.target.result)
+      count++
+      if (count === files.length) {
+        props.editForm.pictures = results
+      }
+    }
+    reader.readAsDataURL(file)
+  })
 }
 
 const locationString = computed({
