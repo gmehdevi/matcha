@@ -73,6 +73,7 @@
                 <v-col cols="12" class="d-flex ga-4">
                   <v-select thumb-label v-model="filters.sortBy" label="Sort by" :items="sortByDto"/>
                   <v-select thumb-label v-model="filters.order"  label="Order" :items="['asc', 'desc']"/>
+                  <v-number-input thumb-label v-model="filters.page" label="Page" :min="1" :max="1000" />
                 </v-col>
                 <v-col cols="12" class="d-flex ga-4">
                   <v-select thumb-label v-model="filters.genderIdent" label="Gender" :items="genderOpts" />
@@ -195,6 +196,7 @@ const filters = reactive({
   genderPref:  'any',
   relationToMe: 'any',
   relationByMe: 'any',
+  page:         1,
 })
 
 // Results
@@ -295,7 +297,7 @@ function goToProfile() {
 
 async function performSearch() {
   const params = {
-    page:      page.value,
+    page:      filters.page,
     minAge:    filters.age[0],
     maxAge:    filters.age[1],
     minFame:   filters.fame[0] / 100,

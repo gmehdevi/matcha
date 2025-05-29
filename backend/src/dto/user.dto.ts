@@ -140,6 +140,7 @@ export class UserQueryDto {
   @IsNumber()
   @IsOptional()
   @Min(1)
+  @Max(1000)
   page: number = 1;
 
   @IsOptional()
