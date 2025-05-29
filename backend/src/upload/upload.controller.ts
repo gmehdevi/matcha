@@ -1,35 +1,50 @@
 import {
   Controller,
-  FileTypeValidator,
-  MaxFileSizeValidator,
-  ParseFilePipe,
   Post,
   UploadedFile,
   UseInterceptors,
+  BadRequestException,
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
-// import { diskStorage } from "multer";
-
-// const mimetypes = "image\\/(jpeg|png|gif)";
+import { diskStorage } from "multer";
+import { extname } from "path";
 
 @Controller("upload")
 export class UploadController {
   @Post("")
   @UseInterceptors(
-    FileInterceptor("file"),
-  )
-  uploadImage(
-    @UploadedFile(
-      new ParseFilePipe({
-        validators: [
-          new MaxFileSizeValidator({ maxSize: 420000 }),
-          new FileTypeValidator({ fileType: /image\/(jpeg|png|gif)/ }),
-        ],
+    FileInterceptor("file", {
+      storage: diskStorage({
+        destination: "./uploads/",
+        filename: (req, file, callback) => {
+          const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+          const ext = extname(file.originalname);
+          callback(null, `${file.fieldname}-${uniqueSuffix}${ext}`);
+        },
       }),
-    )
-    file: Express.Multer.File,
-  ) {
-    console.log(file);
-    return { message: "success" };
+      fileFilter: (req, file, callback) => {
+        const allowedTypes = ["image/jpeg", "image/png", "image/gif"];
+        if (!allowedTypes.includes(file.mimetype)) {
+          return callback(
+            new BadRequestException("Only JPEG, PNG, and GIF files are allowed."),
+            false,
+          );
+        }
+        callback(null, true);
+      },
+      limits: {
+        fileSize: 420000, // bytes
+      },
+    }),
+  )
+  uploadImage(@UploadedFile() file: Express.Multer.File) {
+    if (!file) {
+      throw new BadRequestException("Invalid file upload");
+    }
+
+    return {
+      message: "Upload successful",
+      filename: file.filename,
+    };
   }
 }

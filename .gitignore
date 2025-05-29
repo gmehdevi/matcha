@@ -4,3 +4,4 @@ dist
 dump
 # This sql script has the matcha_user password hardcoded into it, it's also a generated file
 db-init/01-init-databases-users.sql
+backend/uploads
