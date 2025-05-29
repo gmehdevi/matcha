@@ -41,17 +41,9 @@ export class RelationsController {
       await client.query("BEGIN");
       await client.query(`SET LOCAL rls.authId = '${req.user.authUserId}'`);
 
-      const resUser = await client.query(
-        "SELECT first_name FROM users WHERE $1 = users.auth_user_id",
-        [req.user.authUserId],
-      );
-      if (!resUser.rows.length) {
-        throw new HttpException("User not found", HttpStatus.NOT_FOUND);
-      }
-      const user = resUser.rows[0];
       const emoji =
         status === "liked" ? "❤️" : status === "viewed" ? "👀" : "💔";
-      const content = `${emoji} ${user.first_name} ${status} your profile`;
+      const content = `${emoji} ${status} your profile`;
 
       // TODO when scrolling around viewing profiles, it's constantly posting viewed and this is overwriting the status!
       await client.query(

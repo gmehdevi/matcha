@@ -141,5 +141,11 @@ if [ "$1" == 'test' ]; then
   exit
 fi
 
-echo "Usage    ./gen_env.sh [dbreset | restart | cleanenv | genev | seed {?number} | test]"
+if [ "$1" == 'bot' ]; then
+  echo "Starting interaction bot"
+  docker exec backend node splendidBot.mjs "$2"
+  exit
+fi
+
+echo "Usage    ./gen_env.sh [dbreset | restart | cleanenv | genev | seed {?number} | test | bot]"
 echo "typicaly ./gen_env.sh genenv"
