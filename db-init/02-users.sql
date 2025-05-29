@@ -3,10 +3,28 @@
 CREATE TABLE auth_users (
   id SERIAL PRIMARY KEY,
   email VARCHAR(255) UNIQUE NOT NULL, -- for UNIQUE postgres makes an index, so lookup is fast
-  password VARCHAR(255) NOT NULL
+  password VARCHAR(255) NOT NULL,
+  -- verified BOOLEAN,
+  -- token TEXT
 );
 
+-- SEND EMAIL VERIFICATION LINK ON SIGNUP REQUEST
+-- account is not valid until link is clicked
+-- account is not valid until profile pic is selected
+-- on link click send request to verify with body the secret token
+-- check token matches database and user is authed
+
+
+-- LAST CONNECTED
+-- NEED TO TELL IF A USER IS CURRETLY CONNECTED, TIED TO WS
+
+-- SPECIAL MESSAGE FOR LIKE BACK
+
+-- ON PROFILE VIEW
+-- THE GET TO USER/ID should return relation status between then, i viewed 
+
 CREATE TABLE users (
+  -- username VARCHAR(20),
   auth_user_id INT NOT NULL UNIQUE REFERENCES auth_users(id) ON DELETE CASCADE PRIMARY KEY,
   first_name VARCHAR(255) NOT NULL,
   last_name VARCHAR(255) NOT NULL,

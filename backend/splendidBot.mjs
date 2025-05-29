@@ -64,7 +64,10 @@ async function onNotification(msg) {
      * @type {{ for_user_id: number, by_user_id: number, content: string, kind: 'notification' | 'chat_message' | 'system_message' }}
      */
     const data = JSON.parse(msg.payload || "{}");
+    // console.log("DATA", data);
     const { for_user_id, by_user_id, kind, content } = data;
+
+    // console.log("notification", data);
 
     if (by_user_id !== targetId) {
       console.log("NOT active as selected user", content);
@@ -73,6 +76,7 @@ async function onNotification(msg) {
 
     if (kind === "notification") {
       if (content.search("viewed")) {
+        console.log("It's a viewed notification");
         const res = faker.number.int({ min: 0, max: 100 });
         as(for_user_id).like(targetId);
         if (res < 60) {
