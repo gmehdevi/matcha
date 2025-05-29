@@ -1,16 +1,20 @@
 import {
   Controller,
   Post,
+  Get,
+  Param,
   UploadedFile,
   UseInterceptors,
   BadRequestException,
+  Res,
   UseGuards,
+  
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from "multer";
 import { extname } from "path";
+import { Response } from "express"
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
-
 @Controller("upload")
 export class UploadController {
   @UseGuards(JwtAuthGuard)
@@ -36,7 +40,7 @@ export class UploadController {
         callback(null, true);
       },
       limits: {
-        fileSize: 420000, // bytes
+        fileSize: 420000,
       },
     }),
   )
@@ -49,5 +53,20 @@ export class UploadController {
       message: "Upload successful",
       filename: file.filename,
     };
+  }
+
+
+  @Get(":filename")
+  getFile(@Param("filename") filename: string, @Res() res: Response ) {
+    const filePath = `./uploads/${filename}`;
+    // Check if the file exists
+    if (!filename || !filename.match(/^[a-zA-Z0-9-_]+\.(jpg|jpeg|png|gif)$/)) {
+      throw new BadRequestException("Invalid filename");
+    }
+    res.sendFile(filePath, { root: '.' }, (err : Error) => {
+      if (err) {
+        throw new BadRequestException("File not found");
+      }
+    });
   }
 }
