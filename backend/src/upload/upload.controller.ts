@@ -7,12 +7,14 @@ import {
   UseInterceptors,
   BadRequestException,
   Res,
+  UseGuards,
+  
 } from "@nestjs/common";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { diskStorage } from "multer";
 import { extname } from "path";
 import { Response } from "express"
-
+import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 @Controller("upload")
 export class UploadController {
   @UseGuards(JwtAuthGuard)
