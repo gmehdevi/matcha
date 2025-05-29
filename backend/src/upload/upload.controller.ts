@@ -15,6 +15,7 @@ import { Response } from "express"
 
 @Controller("upload")
 export class UploadController {
+  @UseGuards(JwtAuthGuard)
   @Post("")
   @UseInterceptors(
     FileInterceptor("file", {
