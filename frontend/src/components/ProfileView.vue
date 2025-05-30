@@ -84,6 +84,12 @@
         {{ user.location.y.toFixed(4) }}, {{ user.location.x.toFixed(4) }}
       </v-list-item-subtitle>
     </v-list-item>
+
+    <!-- Last Connect -->
+    <v-list-item v-if="user.last_connect">
+      <v-list-item-title>Last Connect</v-list-item-title>
+      <v-list-item-subtitle>{{ formattedLastConnect }}</v-list-item-subtitle>
+    </v-list-item>
   </v-list>
 
   <!-- Fullscreen lightbox dialog -->
@@ -133,6 +139,19 @@ const formattedBirthday = computed(() => {
     day:   '2-digit',
     month: 'short',
     year:  'numeric'
+  })
+})
+
+const formattedLastConnect = computed(() => {
+  const lc = props.user.last_connect
+  if (!lc) return ''
+  const d = new Date(lc)
+  return d.toLocaleString(undefined, {
+    day:    '2-digit',
+    month:  'short',
+    year:   'numeric',
+    hour:   '2-digit',
+    minute: '2-digit'
   })
 })
 </script>

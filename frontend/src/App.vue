@@ -1,6 +1,6 @@
 <template>
   <v-app>
-    <NotificationCenter />
+    <NotificationCenter v-if="isAuthenticated" />
 
     <v-navigation-drawer
       v-model="drawer"

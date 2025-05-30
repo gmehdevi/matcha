@@ -22,11 +22,6 @@
     <!-- Search interface -->
     <div v-else class="search-wrapper">
       <v-card class="pa-4" max-width="800" mx-auto>
-        <v-tabs v-model="tab" background-color="primary" dark grow>
-        </v-tabs>
-
-        <!-- Filters -->
-        <template v-if="tab === 'search'">
           <v-divider class="mb-4" />
           <v-card-text>
             <v-form @submit.prevent="performSearch">
@@ -68,21 +63,57 @@
                   />
                 </v-col>
                 <v-col cols="12" class="d-flex ga-4">
-                  <v-select thumb-label v-model="filters.sortBy" label="Sort by" :items="sortByDto"/>
-                  <v-select thumb-label v-model="filters.order"  label="Order" :items="['asc', 'desc']"/>
-                  <v-number-input thumb-label v-model="filters.page" label="Page" :min="1" :max="1000" />
+                  <v-select
+                    v-model="filters.sortBy"
+                    label="Sort by"
+                    :items="sortByDto"
+                    thumb-label
+                  />
+                  <v-select
+                    v-model="filters.order"
+                    label="Order"
+                    :items="['asc','desc']"
+                    thumb-label
+                  />
+                  <v-number-input
+                    v-model="filters.page"
+                    label="Page"
+                    :min="1"
+                    :max="1000"
+                    thumb-label
+                  />
                 </v-col>
                 <v-col cols="12" class="d-flex ga-4">
-                  <v-select thumb-label v-model="filters.genderIdent" label="Gender" :items="genderOpts" />
-                  <v-select thumb-label v-model="filters.genderPref" label="Seeking" :items="genderOpts" />
+                  <v-select
+                    v-model="filters.genderIdent"
+                    label="Gender"
+                    :items="genderOpts"
+                    thumb-label
+                  />
+                  <v-select
+                    v-model="filters.genderPref"
+                    label="Seeking"
+                    :items="genderOpts"
+                    thumb-label
+                  />
                 </v-col>
                 <v-col cols="12" class="d-flex ga-4">
-                  <v-select thumb-label v-model="filters.relationByMe" label="I have __ them" :items="relationOpts" />
-                  <v-select thumb-label v-model="filters.relationToMe" label="They have __ me" :items="relationOpts" />
+                  <v-select
+                    v-model="filters.relationByMe"
+                    label="I have __ them"
+                    :items="relationOpts"
+                    thumb-label
+                  />
+                  <v-select
+                    v-model="filters.relationToMe"
+                    label="They have __ me"
+                    :items="relationOpts"
+                    thumb-label
+                  />
                 </v-col>
                 <v-col cols="12">
                   <v-combobox
-                    v-model="filters.tags"
+                    v-model="hashedTags"
                     multiple
                     chips
                     clearable
@@ -98,7 +129,6 @@
             </v-form>
           </v-card-text>
           <v-divider class="my-4" />
-        </template>
 
         <!-- Results table -->
         <v-data-table
@@ -156,7 +186,7 @@ const router       = useRouter()
 const API_BASE     = import.meta.env.VITE_API_URL
 const itemsPerPage = 10
 
-// Current user & loading
+// Loading and current user
 const loading = ref(false)
 const user    = ref(null)
 
@@ -179,89 +209,111 @@ const page = ref(1)
 
 // Filters
 const filters = reactive({
-  age:         [18, 99],
-  fame:        [0, 100],
-  distance:    500,
-  anyDistance: true,
-  tags:        [],
-  sortBy:      'matchScore',
-  order:       'desc',
-  genderIdent: 'any',
-  genderPref:  'any',
+  age:          [18,99],
+  fame:         [0,100],
+  distance:     500,
+  anyDistance:  true,
+  tags:         [],
+  sortBy:       'matchScore',
+  order:        'desc',
+  genderIdent:  'any',
+  genderPref:   'any',
   relationToMe: 'any',
   relationByMe: 'any',
   page:         1,
 })
 
-// Results
-const searchResults = ref([])
-
-// Sorting
-const sortBy   = ref(['distance'])
-const sortDesc = ref([false])
-const sortMap = { fame: 'Fame', matchScore: 'Match score', distance: 'Distance', age: "Age", numTagsMatched: "Shared interests" };
-const sortByDto = ["fame", "matchScore", "distance", "age", "numTagsMatched"];
-const genderOpts = ['any', 'other', 'male', 'female'];
-const relationOpts = ['any', 'viewed', 'liked', 'unliked', 'unseen', 'undecided'];
-
-// Table headers
-function getHeaders(sortBy) {
-    return [
-    { title: sortMap[sortBy], value: 'sortValue',  sortable: false },
-    { title: 'Name',      value: 'name',       sortable: false },
-    { title: 'Interests', value: 'interests',  sortable: false },
-  ];
-}
-
-const displayedResults = computed(() => {
-  return searchResults.value
+// Computed to ensure each tag starts with '#'
+const hashedTags = computed({
+  get() {
+    return filters.tags
+  },
+  set(vals) {
+    filters.tags = vals.map(v => {
+      const raw = v.trim()
+      return raw.startsWith('#') ? raw : `#${raw}`
+    })
+  }
 })
 
-// Modal state
+// Search results
+const searchResults = ref([])
+
+// Sorting config
+const sortBy   = ref(['distance'])
+const sortDesc = ref([false])
+const sortMap  = {
+  fame: 'Fame',
+  matchScore: 'Match score',
+  distance: 'Distance',
+  age: 'Age',
+  numTagsMatched: 'Shared interests'
+}
+const sortByDto    = ["fame","matchScore","distance","age","numTagsMatched"]
+const genderOpts   = ['any','other','male','female']
+const relationOpts = ['any','viewed','liked','unliked','unseen','undecided']
+
+// Table headers generator
+function getHeaders(sortBy) {
+  return [
+    { title: sortMap[sortBy],    value: 'sortValue', sortable: false },
+    { title: 'Name',             value: 'name',      sortable: false },
+    { title: 'Interests',        value: 'interests', sortable: false },
+  ]
+}
+
+const displayedResults = computed(() => searchResults.value)
+
+// Modal
 const showModal    = ref(false)
 const singleUserId = ref(null)
 
 function openProfile(item) {
-  const id = item.item.auth_user_id ?? item.id
+  const id = item.item?.auth_user_id ?? item.id
   singleUserId.value = String(id)
   showModal.value    = true
 }
-
 function closeModal() {
   showModal.value    = false
   singleUserId.value = null
 }
-
 function refreshAll() {
-  if (tab.value === 'search')      performSearch()
+  if (tab.value === 'search') performSearch()
 }
 
+// Transform user for display
 function computeAge(birthday) {
   if (!birthday) return null
-  return Math.floor((Date.now() - new Date(birthday).getTime())
-    / (1000*60*60*24*365.25))
-}
-
-function transformUser(u) {
-  return {
-    name:     `${u.first_name} ${u.last_name}`,
-    auth_user_id: u.auth_user_id,
-    interests: u.interests,
-    sortValue: transformSortableValue(u),
-  }
+  return Math.floor((Date.now() - new Date(birthday).getTime()) /
+    (1000*60*60*24*365.25))
 }
 
 function transformSortableValue(u) {
   switch (filters.sortBy) {
-    case "fame": return Math.round((u.fame_rating ?? 0) * 100)
-    case "matchScore": return u.match_score != undefined ? Math.round(u.match_score) : undefined;
-    case "distance": u.distance_km != null ? Math.round(u.distance_km) : null;
-    case "age" : return computeAge(u.birthday);
-    case "numTagsMatched": return u.interest_score;
+    case "fame":
+      return Math.round((u.fame_rating ?? 0) * 100)
+    case "matchScore":
+      return u.match_score != null ? Math.round(u.match_score) : null
+    case "distance":
+      return u.distance_km != null ? Math.round(u.distance_km) : null
+    case "age":
+      return computeAge(u.birthday)
+    case "numTagsMatched":
+      return u.interest_score
   }
   return "-"
 }
 
+function transformUser(u) {
+  return {
+    name:        `${u.first_name} ${u.last_name}`,
+    auth_user_id: u.auth_user_id,
+    interests:   u.interests,
+    sortValue:   transformSortableValue(u),
+  }
+}
+
+// Load current user
 async function loadUser() {
   if (!authStore.token) return
   loading.value = true
@@ -279,37 +331,44 @@ async function loadUser() {
   }
 }
 
+// Navigate to profile editor
 function goToProfile() {
   router.push({ name: 'Profile' })
 }
 
+// Perform search
 async function performSearch() {
   const params = {
-    page:      filters.page,
-    minAge:    filters.age[0],
-    maxAge:    filters.age[1],
-    minFame:   filters.fame[0] / 100,
-    maxFame:   filters.fame[1] / 100,
-    distance:  filters.anyDistance ? undefined : filters.distance,
-    interests: filters.tags.length ? filters.tags.join(',') : undefined,
-    sortBy:    filters.sortBy,
-    order:     filters.order,
-    genderPref: filters.genderPref === 'any' ? undefined : filters.genderPref,
-    genderIdent: filters.genderIdent === 'any' ? undefined : filters.genderIdent,
+    page:         filters.page,
+    minAge:       filters.age[0],
+    maxAge:       filters.age[1],
+    minFame:      filters.fame[0] / 100,
+    maxFame:      filters.fame[1] / 100,
+    distance:     filters.anyDistance ? undefined : filters.distance,
+    interests:    filters.tags.length ? filters.tags.join(',') : undefined,
+    sortBy:       filters.sortBy,
+    order:        filters.order,
+    genderPref:   filters.genderPref === 'any' ? undefined : filters.genderPref,
+    genderIdent:  filters.genderIdent === 'any' ? undefined : filters.genderIdent,
     relationToMe: filters.relationToMe === 'any' ? undefined : filters.relationToMe,
     relationByMe: filters.relationByMe === 'any' ? undefined : filters.relationByMe,
-  } 
+  }
+
   try {
-    const { data } = await axios.get(`${API_BASE}/users`, {
-      headers: { Authorization: `Bearer ${authStore.token}` },
-      params
-    })
+    const { data } = await axios.get(
+      `${API_BASE}/users`,
+      {
+        headers: { Authorization: `Bearer ${authStore.token}` },
+        params
+      }
+    )
     searchResults.value = data.map(transformUser)
   } catch {
     searchResults.value = []
   }
 }
 
+// Lifecycle
 onMounted(async () => {
   await loadUser()
   if (profileComplete.value) {
@@ -317,20 +376,20 @@ onMounted(async () => {
   }
 })
 
-watch(
-  [tab, page, sortBy, sortDesc],
-  ([newTab]) => {
-    if (!profileComplete.value) return
-    if (newTab === 'search')      performSearch()
-  }
-)
+watch([tab, page, sortBy, sortDesc], ([newTab]) => {
+  if (!profileComplete.value) return
+  if (newTab === 'search') performSearch()
+})
 </script>
 
 <style scoped>
 .full-width { width: 100%; }
 .search-wrapper, .home-card, .loading-state {
-  display: flex; justify-content: center; padding: 24px 0;
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
 }
 .no-break :deep(.v-label) { white-space: nowrap; }
 .ml-4 { margin-left: 16px !important; }
+.ga-4 { gap: 16px; }
 </style>

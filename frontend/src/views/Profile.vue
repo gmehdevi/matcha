@@ -5,7 +5,7 @@
       <!-- PROFILE CARD -->
       <v-card class="pa-4">
         <v-card-title>
-          <div class>
+          <div>
             <span>My Profile</span>
             <div class="action-buttons">
               <v-btn text v-if="!editMode" @click="startEdit">Edit Profile</v-btn>
@@ -74,11 +74,9 @@ const router = useRouter()
 // Helper: normalize incoming data.location into { x: number, y: number }
 function normalizeLocation(loc) {
   if (!loc) return { x: null, y: null }
-  // already an object?
   if (typeof loc === 'object' && 'x' in loc && 'y' in loc) {
     return { x: Number(loc.x), y: Number(loc.y) }
   }
-  // e.g. "(123.45,67.89)" or "123.45,67.89"
   const str = String(loc).replace(/[()]/g, '')
   const [x, y] = str.split(',').map(s => parseFloat(s.trim()))
   if (!isNaN(x) && !isNaN(y)) return { x, y }
@@ -87,17 +85,18 @@ function normalizeLocation(loc) {
 
 // reactive user data
 const user = reactive({
-  email:        '',
-  bio:          '',
-  first_name:   '',
-  last_name:    '',
-  gender:       '',
-  preference:   '',
-  interests:    [],
-  profile:      '',
-  pictures:     [],
-  location:     { x: null, y: null },
-  birthday:     '',
+  email:         '',
+  bio:           '',
+  first_name:    '',
+  last_name:     '',
+  gender:        '',
+  preference:    '',
+  interests:     [],
+  profile:       '',
+  pictures:      [],
+  location:      { x: null, y: null },
+  birthday:      '',
+  last_connect:  ''          // <-- added field
 })
 
 const editMode   = ref(false)
@@ -117,7 +116,7 @@ const editForm   = reactive({
 const editError   = ref('')
 const editSuccess = ref('')
 
-// validation rules (including the 18+ rule you already have)
+// validation rules
 const rules = {
   required: v => !!v || 'Required',
   email:    v => /.+@.+\..+/.test(v) || 'E-mail must be valid',
@@ -147,16 +146,17 @@ onMounted(async () => {
     )
     Object.assign(user, {
       email:        data.email,
-      bio:          data.bio       || '',
+      bio:          data.bio        || '',
       first_name:   data.first_name,
       last_name:    data.last_name,
-      gender:       data.gender    || '',
-      preference:   data.preference|| '',
+      gender:       data.gender     || '',
+      preference:   data.preference || '',
       interests:    Array.isArray(data.interests) ? data.interests : [],
-      profile:      data.profile   || '',
-      pictures:     Array.isArray(data.pictures)  ? data.pictures  : [],
+      profile:      data.profile    || '',
+      pictures:     Array.isArray(data.pictures) ? data.pictures : [],
       location:     normalizeLocation(data.location),
-      birthday:     data.birthday  || ''
+      birthday:     data.birthday   || '',
+      last_connect: data.last_connect || ''    // <-- assign last_connect
     })
   } catch (err) {
     console.error('Failed to fetch profile', err)
@@ -186,7 +186,7 @@ function cancelEdit() {
   editMode.value = false
 }
 
-// geolocation → { x: lon, y: lat }
+// geolocation
 function getLocation() {
   editError.value = ''
   if (!navigator.geolocation) {
@@ -206,7 +206,7 @@ function getLocation() {
   )
 }
 
-// IP-based fallback
+// IP-based location
 async function useIpLocation() {
   editError.value = ''
   try {
@@ -226,7 +226,6 @@ async function saveEdit() {
   try {
     editError.value   = ''
     editSuccess.value = ''
-    //swap location indices
     const payload = {
       bio:         editForm.bio,
       firstName:   editForm.firstName,
@@ -242,21 +241,21 @@ async function saveEdit() {
     const { data } = await axios.put(
       `${import.meta.env.VITE_API_URL}/users/me`,
       payload,
-      { headers:{ Authorization:`Bearer ${authStore.token}` }}
+      { headers: { Authorization:`Bearer ${authStore.token}` } }
     )
 
-    // update reactive user
     Object.assign(user, {
-      bio:         data.bio      || user.bio,
-      first_name:  data.firstName|| user.first_name,
-      last_name:   data.lastName || user.last_name,
-      gender:      data.gender   || user.gender,
-      preference:  data.preference||user.preference,
+      bio:         data.bio        || user.bio,
+      first_name:  data.firstName  || user.first_name,
+      last_name:   data.lastName   || user.last_name,
+      gender:      data.gender     || user.gender,
+      preference:  data.preference || user.preference,
       interests:   Array.isArray(data.interests) ? data.interests : user.interests,
-      profile:     data.profile  || user.profile,
-      pictures:    Array.isArray(data.pictures)  ? data.pictures  : user.pictures,
+      profile:     data.profile    || user.profile,
+      pictures:    Array.isArray(data.pictures) ? data.pictures : user.pictures,
       location:    normalizeLocation(data.location),
-      birthday:    data.birthday || user.birthday,
+      birthday:    data.birthday   || user.birthday,
+      // last_connect is read-only, so we leave it unchanged
     })
 
     editSuccess.value = 'Profile updated successfully.'
@@ -272,10 +271,10 @@ async function deleteProfile() {
   try {
     await axios.delete(
       `${import.meta.env.VITE_API_URL}/auth/me`,
-      { headers:{ Authorization:`Bearer ${authStore.token}` }}
+      { headers: { Authorization:`Bearer ${authStore.token}` } }
     )
     authStore.removeToken()
-    router.push({ name:'Register' })
+    router.push({ name: 'Register' })
   } catch (err) {
     console.error('Delete failed', err)
   }

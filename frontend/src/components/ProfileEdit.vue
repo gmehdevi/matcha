@@ -59,9 +59,9 @@
       label="Preference"
     />
 
-    <!-- Interests -->
+    <!-- Interests (with hashtags) -->
     <v-combobox
-      v-model="editForm.interests"
+      v-model="hashedInterests"
       label="Interests"
       multiple
       chips
@@ -87,14 +87,6 @@
       @change="onProfileFileSelected"
     />
 
-    <!-- Display Profile URL -->
-    <v-list dense two-line>
-      <v-list-item v-if="editForm.profile">
-        <v-list-item-title>Profile URL</v-list-item-title>
-        <v-list-item-subtitle>{{ editForm.profile }}</v-list-item-subtitle>
-      </v-list-item>
-    </v-list>
-
     <!-- Additional Pictures (URLs or Upload) -->
     <v-combobox
       v-model="editForm.pictures"
@@ -117,15 +109,6 @@
       class="d-none"
       @change="onAdditionalFilesSelected"
     />
-
-    <!-- Display list of Picture URLs -->
-    <v-list dense two-line>
-      <v-list-item v-for="(pic, idx) in editForm.pictures" :key="idx">
-        <v-list-item-title>Picture {{ idx + 1 }}</v-list-item-title>
-        <v-list-item-subtitle>{{ pic }}</v-list-item-subtitle>
-      </v-list-item>
-    </v-list>
-
     <!-- Location (editable) -->
     <v-text-field
       v-model="locationString"
@@ -170,6 +153,20 @@ const formattedBirthday = computed(() => {
 })
 function onDateSelected() { menu.value = false }
 
+// Interests with hashtag normalization
+const hashedInterests = computed({
+  get() {
+    return props.editForm.interests || []
+  },
+  set(vals) {
+    // Ensure each tag starts with '#'
+    props.editForm.interests = vals.map(v => {
+      const raw = v.trim()
+      return raw.startsWith('#') ? raw : `#${raw}`
+    })
+  }
+})
+
 // File input refs
 const profileFileInput    = ref(null)
 const additionalFileInput = ref(null)
@@ -184,7 +181,7 @@ function triggerAdditionalUpload() {
 // Base URL for API (should include /api prefix if used)
 const uploadBaseUrl = import.meta.env.VITE_API_URL
 
-// Upload handlers now point to /upload route
+// Upload handlers 
 async function onProfileFileSelected(e) {
   const file = e.target.files?.[0]
   if (!file) return

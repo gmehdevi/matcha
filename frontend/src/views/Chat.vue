@@ -267,6 +267,7 @@ async function handleNewMessage(wsMsg) {
 
   // fetch the single newest chat_message for that convo
   const m = await fetchLatestChat(convId)
+
   if (!m) return
 
   // append into the open chat
@@ -287,6 +288,14 @@ async function handleNewMessage(wsMsg) {
       conv,
       ...conversations.value.filter(c => c.conversationId !== convId)
     ]
+
+    await axios.put(
+    `${API}/notifications/viewed`,
+    { ids: [m.message_id] },
+    { headers: { Authorization: `Bearer ${authStore.token}` } }
+  )
+  console.log('Notification marked as viewed from here:', m.message_id);
+
   }
 }
 
@@ -312,6 +321,9 @@ function handleUserAction(status) {
   }
   showUserModal.value = false
 }
+
+
+
 </script>
 
 <style scoped>
