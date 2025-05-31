@@ -20,7 +20,7 @@ exports[`Users interaction testing API : /chat to generate chat messages should 
 exports[`Users interaction testing API : /relations to generate notifications should be the correct shape for a message 1`] = `
 {
   "by_user_id": Any<Number>,
-  "content": "❤️ Bobby liked your profile",
+  "content": "❤️ liked your profile",
   "created_on": Any<String>,
   "for_user_id": Any<Number>,
   "kind": "notification",
@@ -48,12 +48,12 @@ exports[`Users interaction testing API : /relations to generate notifications sh
 exports[`Users interaction testing API : /relations to generate notifications should get "notification" notifications for Fanny 1`] = `
 [
   {
-    "content": "👀 Alice viewed your profile",
+    "content": "👀 viewed your profile",
     "kind": "notification",
     "seen": false,
   },
   {
-    "content": "❤️ Bobby liked your profile",
+    "content": "❤️ liked your profile",
     "kind": "notification",
     "seen": false,
   },
@@ -65,12 +65,12 @@ exports[`Users interaction testing API : /relations to generate notifications sh
 exports[`Users interaction testing API : /relations to generate notifications should get all message for Fanny 1`] = `
 [
   {
-    "content": "👀 Alice viewed your profile",
+    "content": "👀 viewed your profile",
     "kind": "notification",
     "seen": false,
   },
   {
-    "content": "❤️ Bobby liked your profile",
+    "content": "❤️ liked your profile",
     "kind": "notification",
     "seen": false,
   },
@@ -80,12 +80,12 @@ exports[`Users interaction testing API : /relations to generate notifications sh
 exports[`Users interaction testing API : /relations to generate notifications should set notifications as seen 1`] = `
 [
   {
-    "content": "👀 Alice viewed your profile",
+    "content": "👀 viewed your profile",
     "kind": "notification",
     "seen": true,
   },
   {
-    "content": "❤️ Bobby liked your profile",
+    "content": "❤️ liked your profile",
     "kind": "notification",
     "seen": true,
   },

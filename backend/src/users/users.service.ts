@@ -12,28 +12,31 @@ export class UsersService {
   async create(createUserDto: CreateAccountDto) {
     const { email, password, firstName, lastName } = createUserDto;
     const hashedPassword = await bcrypt.hash(password, 10);
+    const client = await pool.connect();
     try {
-      await pool.query("BEGIN"); // IF there is an error before COMMIT, postgress roles everything back.
-      const step = await pool.query(
+      await client.query("BEGIN"); // IF there is an error before COMMIT, postgress roles everything back.
+      const step = await client.query(
         `
         INSERT INTO auth_users (email, password)
         VALUES ($1, $2) RETURNING id`,
         [email, hashedPassword],
       );
       const authId = step.rows[0].id;
-      await pool.query(`SET LOCAL rls.authId = '${authId}'`);
-      await pool.query(
+      await client.query(`SET LOCAL rls.authId = '${authId}'`);
+      await client.query(
         `
         INSERT INTO users (auth_user_id, first_name, last_name)
         VALUES ($1, $2, $3)`,
         [authId, firstName, lastName],
       );
-      await pool.query("COMMIT;");
+      await client.query("COMMIT;");
       // TODO could set the JWT token here, so the user is already logged in.
       return { message: "User created successfully" };
     } catch (error) {
-      await pool.query("ROLLBACK");
+      await client.query("ROLLBACK");
       throw error;
+    } finally {
+      client.release();
     }
   }
 
@@ -98,17 +101,23 @@ export class UsersService {
     } else {
       // Have to do this bullshit because the login request wont have the authId and thus RLS fails
       const client = await pool.connect();
-      await client.query("BEGIN");
-      await client.query(`SET LOCAL rls.authId = '${authId}'`);
-      await client.query(
-        `
-        UPDATE users SET last_connect = $1 
-        WHERE auth_user_id = $2
-        `,
-        [new Date(), authId],
-      );
-      await client.query("COMMIT;");
-      client.release();
+      try {
+        await client.query("BEGIN");
+        await client.query(`SET LOCAL rls.authId = '${authId}'`);
+        await client.query(
+          `
+          UPDATE users SET last_connect = $1 
+          WHERE auth_user_id = $2
+          `,
+          [new Date(), authId],
+        );
+        await client.query("COMMIT;");
+      } catch (e) {
+        await client.query("ROLLBACK;");
+        throw e;
+      } finally {
+        client.release();
+      }
     }
   }
 

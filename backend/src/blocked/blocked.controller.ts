@@ -25,9 +25,6 @@ export class BlockedController {
     @Req() req: Request,
     @Body() dto: BlockDto,
   ) {
-    const status = dto.status || "blocked";
-    const client = await pool.connect();
-
     if (
       !(
         req.user &&
@@ -37,6 +34,9 @@ export class BlockedController {
     ) {
       throw new HttpException("Missing auth id", HttpStatus.FORBIDDEN);
     }
+
+    const status = dto.status || "blocked";
+    const client = await pool.connect();
 
     try {
       await client.query("BEGIN");

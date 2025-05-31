@@ -76,48 +76,59 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
     // console.log("EMMITING messagxe to", client.data.user.id, message);
 
-    if (client) {
-      if (message.by_user_id) {
-        const dbClient = await pool.connect();
-        await dbClient.query("BEGIN");
-        await dbClient.query(`SET LOCAL rls.authId = '${userId}'`);
-
-        // TODO finish this and test it
-        // if (message.kind === "chat_message") {
-        //   const matchRes = await dbClient.query(
-        //     `SELECT 1 FROM matches_view 
-        //       WHERE (user1_id = $1 AND user2_id = $2)
-        //           OR (user1_id = $2 AND user2_id = $1)
-        //       LIMIT 1`,
-        //     [userId, message.by_user_id],
-        //   );
-
-        //   if (matchRes.rowCount !== 1) {
-        //     console.log(
-        //       "Users are not matched are not allowed to send/receive chat_message.",
-        //     );
-        //     return;
-        //   }
-        // }
-
-        const res = await dbClient.query(
-          `SELECT u.first_name FROM users u WHERE u.auth_user_id = $1`,
-          [message.by_user_id],
-        );
-        if (res.rowCount != 1) {
-          console.log("USER NOT allowed to see notif");
-          return;
-        }
-        client.emit("new_message", {
-          ...message,
-          sender_name: res.rows[0].first_name,
-        });
-      } else {
-        console.log("NO BY user id!");
-        client.emit("new_message", message);
-      }
-    } else {
+    if (!client) {
       console.log(`User ${userId} is not connected`);
+      return;
     }
+    if (message.by_user_id === undefined) {
+      console.log("NO BY user id!");
+      client.emit("new_message", message);
+      return;
+    }
+
+    const dbClient = await pool.connect();
+    try {
+      await dbClient.query("BEGIN;");
+      await dbClient.query(`SET LOCAL rls.authId = '${userId}';`);
+
+      const res = await dbClient.query(
+        `SELECT u.first_name FROM users u WHERE u.auth_user_id = $1;`,
+        [message.by_user_id],
+      );
+      await dbClient.query("COMMIT;");
+      if (res.rowCount != 1) {
+        console.log("USER NOT allowed to see notif");
+        return;
+      }
+
+      client.emit("new_message", {
+        ...message,
+        sender_name: res.rows[0].first_name,
+      });
+    } catch (e) {
+      dbClient.query("ROLLEBACK;");
+      console.log("Error in socket query");
+      throw e;
+    } finally {
+      dbClient.release();
+    }
+
+    // TODO finish this and test it
+    // if (message.kind === "chat_message") {
+    //   const matchRes = await dbClient.query(
+    //     `SELECT 1 FROM matches_view
+    //       WHERE (user1_id = $1 AND user2_id = $2)
+    //           OR (user1_id = $2 AND user2_id = $1)
+    //       LIMIT 1`,
+    //     [userId, message.by_user_id],
+    //   );
+
+    //   if (matchRes.rowCount !== 1) {
+    //     console.log(
+    //       "Users are not matched are not allowed to send/receive chat_message.",
+    //     );
+    //     return;
+    //   }
+    // }
   }
 }

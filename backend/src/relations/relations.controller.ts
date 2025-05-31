@@ -25,9 +25,6 @@ export class RelationsController {
     @Req() req: Request,
     @Body() dto: RelationDto,
   ) {
-    const status = dto.status || "viewed";
-    const client = await pool.connect();
-
     if (
       !(
         req.user &&
@@ -37,6 +34,10 @@ export class RelationsController {
     ) {
       throw new HttpException("Missing auth id", HttpStatus.FORBIDDEN);
     }
+
+    const status = dto.status || "viewed";
+    const client = await pool.connect();
+
     try {
       await client.query("BEGIN");
       await client.query(`SET LOCAL rls.authId = '${req.user.authUserId}'`);

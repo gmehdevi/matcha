@@ -4,9 +4,9 @@ exports[`Websocket communicaiton : notification & chat messages should generate 
 [
   "📢 Someone has reported your profile",
   "🚫 Someone has blocked your profile",
-  "💔 Dianna unliked your profile",
-  "👀 Dianna viewed your profile",
-  "❤️ Bobby liked your profile",
+  "💔 unliked your profile",
+  "👀 viewed your profile",
+  "❤️ liked your profile",
 ]
 `;
 
@@ -27,16 +27,16 @@ exports[`Websocket communicaiton : notification & chat messages should get notif
 [
   "📢 Someone has reported your profile",
   "🚫 Someone has blocked your profile",
-  "💔 Dianna unliked your profile",
-  "👀 Dianna viewed your profile",
-  "❤️ Bobby liked your profile",
+  "💔 unliked your profile",
+  "👀 viewed your profile",
+  "❤️ liked your profile",
 ]
 `;
 
 exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 1`] = `
 {
   "by_user_id": Any<Number>,
-  "content": "❤️ Bobby liked your profile",
+  "content": "❤️ liked your profile",
   "created_on": Any<String>,
   "for_user_id": Any<Number>,
   "kind": "notification",
