@@ -314,6 +314,7 @@ describe("Users interaction testing API :", () => {
 
   describe("/chat to generate chat messages", () => {
     it("should send a chat message successfully", async () => {
+      await store.as('a').like('b');
       await request(app)
         .post(`/chat`)
         .auth(store.a.token, { type: "bearer" })

@@ -32,3 +32,31 @@ BEGIN
       OR m.user2_id = get_current_auth_user_id();
 END;
 $$ LANGUAGE plpgsql;
+
+DROP POLICY "either user can only INSERT own row on messages table" on messages;
+
+CREATE POLICY "can only INSERT on message table if not blocked & chat_message is matched"
+ON messages
+FOR INSERT
+TO public
+WITH CHECK (
+  (
+    get_current_auth_user_id() = for_user_id 
+    OR get_current_auth_user_id() = by_user_id
+    OR kind = 'system_message'
+  ) AND (
+    kind = 'system_message'
+    OR EXISTS (
+      SELECT 2 FROM users u WHERE u.auth_user_id = for_user_id OR u.auth_user_id = by_user_id
+    )
+  ) AND (
+    kind != 'chat_message'
+    OR EXISTS (
+      SELECT 1 FROM matches_view mv
+      WHERE (
+        (mv.user1_id = by_user_id AND mv.user2_id = for_user_id)
+        OR (mv.user1_id = for_user_id AND mv.user2_id = by_user_id)
+      )
+    )
+  )
+);

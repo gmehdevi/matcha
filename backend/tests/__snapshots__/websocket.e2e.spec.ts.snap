@@ -10,6 +10,21 @@ exports[`Websocket communicaiton : notification & chat messages should generate 
 ]
 `;
 
+exports[`Websocket communicaiton : notification & chat messages should get all notificaitons for interactions 1`] = `
+[
+  "Fanny Hello, Nice profile",
+  "Fanny 💞 matched with you",
+  "Fanny ❤️ liked your profile",
+  "Bobby Hello test",
+  "Bobby 💞 matched with you",
+  "System 📢 Someone has reported your profile",
+  "System 🚫 Someone has blocked your profile",
+  "Dianna 💔 unliked your profile",
+  "Dianna 👀 viewed your profile",
+  "Bobby ❤️ liked your profile",
+]
+`;
+
 exports[`Websocket communicaiton : notification & chat messages should get conversations where there are new messages 1`] = `
 [
   {
@@ -33,17 +48,6 @@ exports[`Websocket communicaiton : notification & chat messages should get notif
 ]
 `;
 
-exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 1`] = `
-{
-  "by_user_id": Any<Number>,
-  "content": "❤️ liked your profile",
-  "created_on": Any<String>,
-  "for_user_id": Any<Number>,
-  "kind": "notification",
-  "message_id": Any<Number>,
-  "sender_name": "Bobby",
-}
-`;
 
 exports[`Websocket communicaiton : test matches endpoint should get a list of matches 1`] = `
 [

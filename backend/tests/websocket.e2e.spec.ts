@@ -70,6 +70,13 @@ describe("Websocket communicaiton :", () => {
       });
       expect(resParsed).toMatchSnapshot();
     });
+
+    it("should get all notificaitons for interactions", async () => {
+      const resA = await store.as("a").get("/notifications").expect(200);
+      expect(
+        resA.body.map((m: any) => m.sent_by + " " + m.content),
+      ).toMatchSnapshot();
+    });
   });
 
   describe("push notificaions via websocket", () => {
@@ -86,7 +93,7 @@ describe("Websocket communicaiton :", () => {
       message_id: expect.any(Number),
     };
 
-    it("should connect to socket as fanny", (done) => {
+    it("should connect to socket  as fanny", (done) => {
       socket = io(app, { auth: { token: store.f.token } });
 
       socket.on("connect", () => {
@@ -100,6 +107,7 @@ describe("Websocket communicaiton :", () => {
       await store.as("b").like("f").expect(201);
       const res = await waitForSocketEvent(socket, "new_message");
 
+      // TODO fix this crap
       expect(res).toMatchSnapshot(messageIgnore);
     });
 
@@ -114,20 +122,17 @@ describe("Websocket communicaiton :", () => {
       const res = await store.as("a").get("/matches").expect(200);
       expect(res.body.map((m: any) => m.first_name)).toMatchSnapshot();
     });
-  });
 
-  // TODO fix this test case
-  // describe("matches tests", () => {
-  //   it("blocking should remove from matches", async () => {
-  //     await store.as("e").like("d").expect(201);
-  //     await store.as("d").like("e").expect(201);
-  //     const res = await store.as("d").get("/matches").expect(200);
-  //     expect(res.body[0].first_name).toBe('Ethan');
-  //     await store.as("e").block("e").expect(201);
-  //     const res2 = await store.as("d").get("/matches").expect(200);
-  //     expect(res2.body.length).toBe(0);
-  //   });
-  // });
+    it("should remove from matches when blocked", async () => {
+      await store.as("e").like("d").expect(201);
+      await store.as("d").like("e").expect(201);
+      const res = await store.as("d").get("/matches").expect(200);
+      expect(res.body[0].first_name).toBe('Ethan');
+      await store.as("e").block("d").expect(201);
+      const res2 = await store.as("d").get("/matches").expect(200);
+      expect(res2.body).toEqual([]);
+    });
+  });
 });
 
 const waitForSocketEvent = <T = any>(

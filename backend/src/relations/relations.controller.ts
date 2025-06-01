@@ -42,10 +42,6 @@ export class RelationsController {
       await client.query("BEGIN");
       await client.query(`SET LOCAL rls.authId = '${req.user.authUserId}'`);
 
-      const emoji =
-        status === "liked" ? "❤️" : status === "viewed" ? "👀" : "💔";
-      const content = `${emoji} ${status} your profile`;
-
       // TODO when scrolling around viewing profiles, it's constantly posting viewed and this is overwriting the status!
       await client.query(
         `INSERT INTO relations (liker_id, liked_id, status) VALUES ($1, $2, $3)
@@ -55,16 +51,42 @@ export class RelationsController {
         [req.user!.authUserId, id, status],
       );
 
+      const mutualLike = await client.query(
+        `
+        SELECT 1 FROM matches_view mv
+          WHERE (
+            (mv.user1_id = $1 AND mv.user2_id = $2) OR
+            (mv.user1_id = $2 AND mv.user2_id = $1)
+          )`,
+        [id, req.user!.authUserId],
+      );
+
+      const emoji =
+        status === "liked" ? "❤️" : status === "viewed" ? "👀" : "💔";
+
+      const content = `${emoji} ${status} your profile`;
+
       const query = `
         INSERT INTO messages (by_user_id, for_user_id, kind, content) VALUES ($1, $2, $3, $4)`;
       const values = [req.user.authUserId, id, "notification", content];
 
-      // TODO : check if seond like if yes, also insret mutual like message
-      // do for both users
-
-      // console.log("MESSAGES QUERY", query, values);
-
       await client.query(query, values);
+
+      if (mutualLike.rowCount === 1) {
+        const mutual = `💞 matched with you`;
+        await client.query(query, [
+          req.user.authUserId,
+          id,
+          "notification",
+          mutual,
+        ]);
+        await client.query(query, [
+          id,
+          req.user.authUserId,
+          "notification",
+          mutual,
+        ]);
+      }
 
       await client.query("COMMIT;");
       return { message: "success" };
