@@ -10,9 +10,9 @@ import { AppController } from "./app.controller";
 import { NotificationsController } from "./notifications/notifications.controller";
 import { ChatController } from "./chat/chat.controller";
 import { EventsModule } from "./events/events.module";
-import { PostgresListenerService } from './postgres-listener/postgres-listener.service';
-import { MatchesController } from './matches/matches.controller';
-import { UploadController } from './upload/upload.controller';
+import { PostgresListenerService } from "./postgres-listener/postgres-listener.service";
+import { MatchesController } from "./matches/matches.controller";
+import { UploadController } from "./upload/upload.controller";
 
 @Module({
   imports: [UsersModule, AuthModule, DbModule, EventsModule],

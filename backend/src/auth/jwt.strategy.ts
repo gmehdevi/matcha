@@ -25,4 +25,3 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     return { authUserId: payload.sub, email: payload.email };
   }
 }
-  

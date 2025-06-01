@@ -67,7 +67,7 @@ export class NotificationsController {
           m.by_user_id = get_current_auth_user_id() AND m.for_user_id = $${values.length})`,
       );
     } else {
-      whereClauses.push('m.for_user_id = get_current_auth_user_id()')
+      whereClauses.push("m.for_user_id = get_current_auth_user_id()");
     }
 
     const PAGE_LIMIT = 10;

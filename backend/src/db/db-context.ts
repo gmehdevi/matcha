@@ -42,7 +42,7 @@ export class DbContext {
     } catch (error) {
       await client.query("ROLLBACK;");
       // with still go to finally
-      // console.log("callback for error"); 
+      // console.log("callback for error");
       throw error;
     } finally {
       // console.log("release called!");

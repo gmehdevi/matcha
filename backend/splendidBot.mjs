@@ -50,7 +50,7 @@ if (res.rowCount === 0) {
   } else {
     targetId = user.id;
     console.log("Target user ID", targetId);
-  } 
+  }
 }
 
 console.log("Connecting to notification stream");
@@ -113,7 +113,12 @@ function as(id) {
     like: async (target) =>
       run(async () => {
         const res = await login();
-        await request("POST", `relations/${target}`, { status: "liked" }, res.token);
+        await request(
+          "POST",
+          `relations/${target}`,
+          { status: "liked" },
+          res.token,
+        );
       }),
   };
 }
@@ -131,7 +136,7 @@ async function request(method, path, body, token) {
     method: method,
     headers: {
       "Content-Type": "application/json",
-      "Authorization": token ? "Bearer " + token : undefined,
+      Authorization: token ? "Bearer " + token : undefined,
     },
     body: JSON.stringify(body),
   });

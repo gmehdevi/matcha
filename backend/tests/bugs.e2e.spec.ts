@@ -88,8 +88,12 @@ describe("Websocket communicaiton :", () => {
       ).toMatchSnapshot();
       expect(
         justNames(
-          (await store.as("a").get("/users/?relationToMe=undecided").expect(200))
-            .body,
+          (
+            await store
+              .as("a")
+              .get("/users/?relationToMe=undecided")
+              .expect(200)
+          ).body,
         ),
       ).toMatchSnapshot();
     });

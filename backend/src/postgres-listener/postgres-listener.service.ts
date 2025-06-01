@@ -22,7 +22,6 @@ export class PostgresListenerService implements OnModuleInit, OnModuleDestroy {
       }
     });
 
-
     this.client.on("error", (err) => {
       console.error("❌  Postgres LISTEN client error:", err);
     });

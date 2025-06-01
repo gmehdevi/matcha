@@ -32,11 +32,11 @@ export class AuthService {
             [email],
           )
         : authId !== undefined
-        ? await pool.query(
-            "SELECT id, password FROM auth_users WHERE id = $1",
-            [authId],
-          )
-        : null;
+          ? await pool.query(
+              "SELECT id, password FROM auth_users WHERE id = $1",
+              [authId],
+            )
+          : null;
     if (result == null || result.rowCount == 0) {
       throw new HttpException("Invalid credentials", HttpStatus.UNAUTHORIZED);
     }
