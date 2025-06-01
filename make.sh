@@ -143,7 +143,7 @@ fi
 
 if [ "$1" == 'bot' ]; then
   echo "Starting interaction bot"
-  docker exec backend node splendidBot.mjs "$2"
+  docker exec -it backend node splendidBot.mjs "$2"
   exit
 fi
 
