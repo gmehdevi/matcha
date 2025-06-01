@@ -82,12 +82,10 @@ describe("Websocket communicaiton :", () => {
   describe("push notificaions via websocket", () => {
     let socket: Socket;
 
-    const nm = jest.fn((m: any) => {
-      console.log("callback called!", m);
-    });
+    const nm = jest.fn((m: any) => {});
 
     const messageIgnore = {
-      by_user_id: expect.any(Number),
+      by_user_id: expect.not.stringMatching("just be defined"),
       for_user_id: expect.any(Number),
       created_on: expect.any(String),
       message_id: expect.any(Number),
@@ -106,9 +104,27 @@ describe("Websocket communicaiton :", () => {
     it("should push relevant new notifications for user", async () => {
       await store.as("b").like("f").expect(201);
       const res = await waitForSocketEvent(socket, "new_message");
-
-      // TODO fix this crap
       expect(res).toMatchSnapshot(messageIgnore);
+
+      await store.as("c").unlike("f").expect(201);
+      expect(await waitForSocketEvent(socket, "new_message")).toMatchSnapshot(
+        messageIgnore,
+      );
+
+      await store.as("e").block("f").expect(201);
+      expect(await waitForSocketEvent(socket, "new_message")).toMatchSnapshot(
+        messageIgnore,
+      );
+
+      await store.as("f").like("b").expect(201);
+      expect(await waitForSocketEvent(socket, "new_message")).toMatchSnapshot(
+        messageIgnore,
+      );
+
+      await store.as("b").message("f", "Hello fanny");
+      expect(await waitForSocketEvent(socket, "new_message")).toMatchSnapshot(
+        messageIgnore,
+      );
     });
 
     it("should disconnect", () => {
@@ -127,7 +143,7 @@ describe("Websocket communicaiton :", () => {
       await store.as("e").like("d").expect(201);
       await store.as("d").like("e").expect(201);
       const res = await store.as("d").get("/matches").expect(200);
-      expect(res.body[0].first_name).toBe('Ethan');
+      expect(res.body[0].first_name).toBe("Ethan");
       await store.as("e").block("d").expect(201);
       const res2 = await store.as("d").get("/matches").expect(200);
       expect(res2.body).toEqual([]);

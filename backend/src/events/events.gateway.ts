@@ -74,15 +74,10 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   async sendMessageToUser(userId: number, message: any) {
     const client = this.clients.get(userId);
 
-    // console.log("EMMITING messagxe to", client.data.user.id, message);
+    console.log("EMMITING messagxe to", client?.data.user.id, message);
 
     if (!client) {
       console.log(`User ${userId} is not connected`);
-      return;
-    }
-    if (message.by_user_id === undefined) {
-      console.log("NO BY user id!");
-      client.emit("new_message", message);
       return;
     }
 
@@ -91,20 +86,52 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       await dbClient.query("BEGIN;");
       await dbClient.query(`SET LOCAL rls.authId = '${userId}';`);
 
-      const res = await dbClient.query(
-        `SELECT u.first_name FROM users u WHERE u.auth_user_id = $1;`,
-        [message.by_user_id],
+      const fullMessage = await dbClient.query(
+        `SELECT * FROM messages m WHERE m.message_id = $1
+          AND (
+            m.kind != 'chat_message'
+            OR EXISTS (
+              SELECT 1 FROM matches_view mv
+              WHERE (
+                (mv.user1_id = m.by_user_id AND mv.user2_id = m.for_user_id) OR
+                (mv.user1_id = m.for_user_id AND mv.user2_id = m.by_user_id)
+              )
+            )
+          )`,
+        [message.message_id],
       );
-      await dbClient.query("COMMIT;");
-      if (res.rowCount != 1) {
-        console.log("USER NOT allowed to see notif");
+
+      if (fullMessage.rowCount === 0) {
+        console.log("NOT allowed to see message");
+        await dbClient.query("COMMIT;");
         return;
       }
 
+      const m = fullMessage.rows[0];
+      var sent_by = undefined;
+
+      if (m.by_user_id) {
+        const res = await dbClient.query(
+          `SELECT u.first_name FROM users u WHERE u.auth_user_id = $1;`,
+          [m.by_user_id],
+        );
+        if (res.rowCount != 1) {
+          console.log("USER NOT allowed to see notif");
+          await dbClient.query("COMMIT;");
+          return;
+        } else {
+          sent_by = res.rows[0].first_name;
+        }
+      } else {
+        sent_by = "System";
+      }
+
       client.emit("new_message", {
-        ...message,
-        sender_name: res.rows[0].first_name,
+        ...m,
+        sent_by,
       });
+
+      await dbClient.query("COMMIT;");
     } catch (e) {
       dbClient.query("ROLLEBACK;");
       console.log("Error in socket query");

@@ -48,6 +48,70 @@ exports[`Websocket communicaiton : notification & chat messages should get notif
 ]
 `;
 
+exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 1`] = `
+{
+  "by_user_id": StringNotMatching /just be defined/,
+  "content": "❤️ liked your profile",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "notification",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "Bobby",
+}
+`;
+
+exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 2`] = `
+{
+  "by_user_id": StringNotMatching /just be defined/,
+  "content": "💔 unliked your profile",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "notification",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "Clyve",
+}
+`;
+
+exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 3`] = `
+{
+  "by_user_id": StringNotMatching /just be defined/,
+  "content": "🚫 Someone has blocked your profile",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "system_message",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "System",
+}
+`;
+
+exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 4`] = `
+{
+  "by_user_id": StringNotMatching /just be defined/,
+  "content": "💞 matched with you",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "notification",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "Bobby",
+}
+`;
+
+exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 5`] = `
+{
+  "by_user_id": StringNotMatching /just be defined/,
+  "content": "Hello fanny",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "chat_message",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "Bobby",
+}
+`;
 
 exports[`Websocket communicaiton : test matches endpoint should get a list of matches 1`] = `
 [
