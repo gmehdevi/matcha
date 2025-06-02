@@ -1,5 +1,12 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`Websocket communicaiton : Chat messages should get chat messages from both sides 1`] = `
+[
+  "seen[false] Fanny: Hello, Nice profile",
+  "seen[false] Bobby: Hello test",
+]
+`;
+
 exports[`Websocket communicaiton : notification & chat messages should generate then get a list of notifications 1`] = `
 [
   "📢 Someone has reported your profile",

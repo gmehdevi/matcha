@@ -149,6 +149,19 @@ describe("Websocket communicaiton :", () => {
       expect(res2.body).toEqual([]);
     });
   });
+
+  describe("Chat messages", () => {
+    it("should get chat messages from both sides", async () => {
+      await store.as("c").like("b");
+      await store.as("b").like("c");
+      await store.as("c").message("b", "Hello, how are you?");
+      await store.as("b").message("c", "I'm fine, and you?");
+
+      const res = await store.as("a").get("/notifications/?kind=chat_message");
+
+      expect(res.body.map((m:any) => `seen[${m.seen}] ${m.sent_by}: ${m.content}`)).toMatchSnapshot();
+    });
+  });
 });
 
 const waitForSocketEvent = <T = any>(
