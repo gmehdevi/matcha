@@ -159,7 +159,9 @@ describe("Websocket communicaiton :", () => {
 
       const res = await store.as("a").get("/notifications/?kind=chat_message");
 
-      expect(res.body.map((m:any) => `seen[${m.seen}] ${m.sent_by}: ${m.content}`)).toMatchSnapshot();
+      expect(
+        res.body.map((m: any) => `seen[${m.seen}] ${m.sent_by}: ${m.content}`),
+      ).toMatchSnapshot();
     });
   });
 });

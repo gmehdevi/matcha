@@ -18,7 +18,7 @@ export class NotificationsController {
 
   // GET /api/notifications/
   @UseGuards(JwtAuthGuard)
-  @Get() 
+  @Get()
   async notifications(
     @Query(new ValidationPipe({ transform: true })) query: MessageQueryDto,
   ) {
