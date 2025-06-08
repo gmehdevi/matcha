@@ -35,7 +35,7 @@ export class MessageQueryDto {
   kind?: Message[];
 
   @IsOptional()
-  seen: boolean = false;
+  seen: boolean;
 
   @IsOptional()
   from: number; // TODO implement this filtering

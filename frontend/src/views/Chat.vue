@@ -178,7 +178,6 @@ async function selectConversation(conv) {
           kind: 'chat_message',
           from: conv.conversationId,
           page,
-          seen: true
         }
       })
       if (!data.length) break

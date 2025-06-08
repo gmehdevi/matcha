@@ -18,7 +18,7 @@ export class NotificationsController {
 
   // GET /api/notifications/
   @UseGuards(JwtAuthGuard)
-  @Get()
+  @Get() 
   async notifications(
     @Query(new ValidationPipe({ transform: true })) query: MessageQueryDto,
   ) {
@@ -49,9 +49,9 @@ export class NotificationsController {
           )
           `);
       }
-      whereClauses.push(
-        kindClauses.length ? `(${kindClauses.join(" OR ")})` : "",
-      );
+      if (kindClauses.length > 0) {
+        whereClauses.push(`(${kindClauses.join(" OR ")})`);
+      }
     }
 
     if (seen !== undefined) {
@@ -59,12 +59,22 @@ export class NotificationsController {
       whereClauses.push(`m.seen = $${values.length}`);
     }
 
-    if (from !== undefined) {
+    if (
+      from !== undefined &&
+      kind !== undefined &&
+      kind.length === 1 &&
+      kind.includes("chat_message")
+    ) {
       values.push(from);
       whereClauses.push(
-        `(m.by_user_id = $${values.length} AND m.for_user_id = get_current_auth_user_id()
+        `((m.by_user_id = $${values.length} AND m.for_user_id = get_current_auth_user_id())
           OR 
-          m.by_user_id = get_current_auth_user_id() AND m.for_user_id = $${values.length})`,
+          (m.by_user_id = get_current_auth_user_id() AND m.for_user_id = $${values.length}))`,
+      );
+    } else if (from !== undefined) {
+      values.push(from);
+      whereClauses.push(
+        `m.by_user_id = $${values.length} AND m.for_user_id = get_current_auth_user_id()`,
       );
     } else {
       whereClauses.push("m.for_user_id = get_current_auth_user_id()");
@@ -87,10 +97,13 @@ export class NotificationsController {
     ${where}
     ORDER BY m.created_on DESC
     LIMIT $${values.length - 1} OFFSET $${values.length}
-
     `;
 
-    // console.log("NOTIF QUERY", dbQuery);
+    // if (kind?.includes("chat_message")) {
+    //   console.log("values", values);
+    //   console.log("WHERE CLAUSES", whereClauses);
+    //   console.log("NOTIF QUERY", dbQuery);
+    // }
 
     const notifications = await this.dbContext.query(dbQuery, values);
     return notifications.rows;
