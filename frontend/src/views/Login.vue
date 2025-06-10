@@ -58,9 +58,13 @@
         email: form.email,
         password: form.password,
       });
-      const { token } = response.data;
+      const { token , mustVerify } = response.data;
       authStore.setToken(token);
-      router.push({ name: 'Home' });
+      if (mustVerify === true) {
+        router.push({ name: 'Verify'});
+      } else {
+        router.push({ name: 'Home' });
+      }
     } catch (err) {
       error.value = err.response?.data?.message || 'Login failed.';
     }

@@ -31,6 +31,14 @@ export class AuthController {
     try {
       const res = await this.authService.login(body);
       this.usersService.updateLastConnected(res.sub);
+      if ((await this.authService.isEmailVerified(res.sub)) === false) {
+        return {
+          success: false,
+          token: res.token,
+          id: res.sub,
+          mustVerify: true,
+        };
+      }
       return { success: true, token: res.token, id: res.sub };
     } catch {
       throw new HttpException("Error logging in", HttpStatus.UNAUTHORIZED);
@@ -41,7 +49,11 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Get("me")
   async me(@Req() req: Request) {
-    return this.usersService.findOne(req.user!.authUserId);
+    const user = req.user!.authUserId;
+    if ((await this.authService.isEmailVerified(user)) === false) {
+      return { mustVerify: true };
+    }
+    return this.usersService.findOne(user);
   }
 
   // PUT /api/auth/me

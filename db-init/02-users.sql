@@ -3,6 +3,7 @@
 CREATE TABLE auth_users (
   id SERIAL PRIMARY KEY,
   email VARCHAR(255) UNIQUE NOT NULL,
+  verified BOOLEAN NOT NULL DEFAULT false,
   password VARCHAR(255) NOT NULL
 );
 
@@ -16,8 +17,6 @@ CREATE TABLE auth_users (
 -- LAST CONNECTED
 -- NEED TO TELL IF A USER IS CURRETLY CONNECTED, TIED TO WS
 
--- SPECIAL MESSAGE FOR LIKE BACK
-
 -- ON PROFILE VIEW
 -- THE GET TO USER/ID should return relation status between then, i viewed 
 
@@ -28,6 +27,7 @@ CREATE TABLE users (
   gender VARCHAR(20) CHECK (gender IN ('other', 'male', 'female')),
   preference VARCHAR(20) CHECK (preference IN ('other', 'male', 'female')),
   last_connect TIMESTAMP,
+  is_connected BOOLEAN NOT NULL DEFAULT false,
   bio TEXT,
   profile TEXT,
   birthday DATE,

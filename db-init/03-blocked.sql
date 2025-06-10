@@ -24,13 +24,17 @@ USING (
   is_authenticated()
   AND (
     auth_user_id = get_current_auth_user_id()
-    OR NOT EXISTS (
+    OR ( 
+      EXISTS ( SELECT 1 FROM auth_users au WHERE au.id = auth_user_id AND au.verified = true)
+      AND profile IS NOT NULL AND profile <> ''
+      AND NOT EXISTS (
       SELECT 1 
       FROM blocked 
       WHERE 
         (blocker_id = get_current_auth_user_id() AND blocked_id = auth_user_id)
         OR 
         (blocker_id = auth_user_id AND blocked_id = get_current_auth_user_id())
+      )
     )
   )
 );

@@ -96,4 +96,16 @@ export class AuthService {
       message: `User credentials updated successfully`,
     };
   }
+
+  async isEmailVerified(authId: number) {
+    const res = await pool.query(
+      "SELECT u.verified FROM auth_users u WHERE u.id = $1",
+      [authId],
+    );
+    if (res == null || res.rowCount !== 1) {
+      throw new HttpException("Invalid credentials", HttpStatus.UNAUTHORIZED);
+    }
+    console.log("VERIFIED", res.rows);
+    return res.rows[0].verified === true;
+  }
 }
