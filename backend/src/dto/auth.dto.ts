@@ -37,3 +37,9 @@ export class UpdeteAuthUserDto {
   @IsOptional()
   newEmail?: string;
 }
+
+
+export class VerifyDto {
+  @IsString()
+  code: string;
+}

@@ -10,10 +10,12 @@ import {
   Delete,
   Put,
   HttpException,
+  Query,
+  ValidationPipe,
 } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { UsersService } from "../users/users.service";
-import { UpdeteAuthUserDto, LoginDto } from "../dto/auth.dto";
+import { UpdeteAuthUserDto, LoginDto, VerifyDto } from "../dto/auth.dto";
 import { Request, Response } from "express";
 import "../auth/auth-user.types";
 import { JwtAuthGuard } from "./jwt-auth.guard";
@@ -68,11 +70,31 @@ export class AuthController {
   @Delete("me")
   async deleteMe(
     @Req() req: Request,
-    @Res({ passthrough: true }) res: Response, // TODO : figure out wht this
+    @Res({ passthrough: true }) res: Response,
   ) {
     const authUserId = req.user!.authUserId;
     console.log("DELETE /auth/me: authUserId=", authUserId);
     await this.usersService.remove(authUserId);
     res.status(HttpStatus.NO_CONTENT);
+  }
+
+  // GET /api/auth/verify
+
+  @Get("verify")
+  async verify(
+    // @Req() req: Request,
+    // @Res() res: Response,
+    @Query(new ValidationPipe({ transform: true })) code: VerifyDto,
+  ) {
+    console.log("verification code", code);
+    // res.redirect("/email-verified");
+    // return { ok: "ok" };
+    return { success: true };
+  }
+
+  @Post("send_verification_email")
+  async send_verification_email() {
+    console.log("email should be sent");
+    return { success: true };
   }
 }

@@ -105,7 +105,6 @@ export class AuthService {
     if (res == null || res.rowCount !== 1) {
       throw new HttpException("Invalid credentials", HttpStatus.UNAUTHORIZED);
     }
-    console.log("VERIFIED", res.rows);
     return res.rows[0].verified === true;
   }
 }
