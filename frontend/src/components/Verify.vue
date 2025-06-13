@@ -1,5 +1,5 @@
 <template>
-  <v-container class="d-flex flex-column align-center justify-center py-12">
+  <v-container class="d-flex flex-column align-center justify-center">
     <v-card v-if="state !== 'verifying'" max-width="500" class="pa-6 text-center" elevation="2">
       <v-alert v-if="state === 'verified'" type="success" class="mb-6" variant="tonal">
         Email verified successfully!
@@ -9,8 +9,12 @@
         Failed to verify email with this code. Please try again.
       </v-alert>
 
+      <v-alert v-else-if="state === 'unauthorized'" type="warning" class="mb-6" variant="tonal">
+        You need to be logged in to verify your email.
+      </v-alert>
+
       <v-alert v-else-if="state === 'email-sent'" type="success" class="mb-6" variant="tonal">
-        Verification email sent! Check your inbox and click the link.
+        Verification email sent!
       </v-alert>
 
       <v-alert v-else-if="state === 'email-send-failed'" type="error" class="mb-6" variant="tonal">
@@ -52,6 +56,16 @@
           height="4" rounded class="mt-2"></v-progress-linear>
       </div>
 
+      <div v-else-if="state === 'unauthorized'" class="mb-4">
+        <h3 class="text-h5 mb-4">Login Required</h3>
+        <p class="text-subtitle-1 mb-6">
+          You need to be logged in before you can verify your email. Please login first, then click the verification link again.
+        </p>
+        <v-btn color="primary" @click="goToLogin" size="large" block>
+          Go to Login
+        </v-btn>
+      </div>
+
       <div v-else-if="state === 'verified'" class="mt-4">
         <v-btn color="success" @click="goHome" size="large" block>Go Home</v-btn>
       </div>
@@ -80,7 +94,7 @@ import axios from 'axios'
 
 const API = import.meta.env.VITE_API_URL
 
-const state = ref('idle') // possible values: idle, verifying, verified, verification-failed, email-sent, email-send-failed
+const state = ref('idle') // possible values: idle, verifying, verified, verification-failed, email-sent, email-send-failed, unauthorized
 const resendCountdown = ref(0)
 const countdownInterval = ref(null)
 
@@ -111,10 +125,10 @@ const startResendCountdown = () => {
 const sendVerificationEmail = async () => {
   try {
     state.value = 'email-sent' // Set to loading state immediately for better UX
-    const { data } = await axios.post(`${API}/auth/send_verification_email`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${authStore.token}` }
-    })
+    const { data } = await axios.post(`${API}/auth/send_verification_email`,
+      {},
+      { headers: { Authorization: `Bearer ${authStore.token}` } }
+    )
     if (data.success) {
       state.value = 'email-sent'
       startResendCountdown()
@@ -123,12 +137,32 @@ const sendVerificationEmail = async () => {
     }
   } catch (e) {
     console.error('Error sending verification email:', e)
-    state.value = 'email-send-failed'
+    // Check if the error is due to unauthorized access
+    if (e.response && e.response.status === 401) {
+      state.value = 'unauthorized'
+    } else {
+      state.value = 'email-send-failed'
+    }
   }
 }
 
 const goHome = () => {
-  router.push({ name: 'home' })
+  router.push({ name: 'Home' })
+}
+
+// New function to navigate to login page
+const goToLogin = () => {
+  // Save the verification code in localStorage if it exists
+  const code = route.query.code
+  if (code) {
+    localStorage.setItem('verificationCode', code)
+  }
+  
+  router.push({ name: 'Login' })
+  // router.push({ 
+  //   name: 'login',
+  //   // query: { redirect: route.fullPath } // Pass the current path as redirect parameter
+  // })
 }
 
 onMounted(async () => {
@@ -136,9 +170,9 @@ onMounted(async () => {
   if (code) {
     state.value = 'verifying'
     try {
-      const { data } = await axios.get(`${API}/auth/verify?code=${encodeURIComponent(code)}`, {
-        headers: { Authorization: `Bearer ${authStore.token}` }
-      })
+      const { data } = await axios.get(`${API}/auth/verify?code=${encodeURIComponent(code)}`,
+        { headers: { Authorization: `Bearer ${authStore.token}` } }
+      )
       if (data.success) {
         state.value = 'verified'
       } else {
@@ -146,7 +180,21 @@ onMounted(async () => {
       }
     } catch (err) {
       console.error('Error verifying email:', err)
-      state.value = 'verification-failed'
+      
+      // Check if the error is due to unauthorized access (401)
+      if (err.response && err.response.status === 401) {
+        state.value = 'unauthorized'
+      } else {
+        state.value = 'verification-failed'
+      }
+    }
+  } else {
+    // Check if there's a saved verification code from a previous attempt
+    const savedCode = localStorage.getItem('verificationCode')
+    if (savedCode && authStore.token) {
+      // If user is now logged in and has a saved code, try to verify again
+      localStorage.removeItem('verificationCode') // Clear the saved code
+      router.replace({ query: { ...route.query, code: savedCode }})
     }
   }
 })

@@ -79,7 +79,7 @@ export class AuthController {
   }
 
   // GET /api/auth/verify
-
+  @UseGuards(JwtAuthGuard)
   @Get("verify")
   async verify(
     // @Req() req: Request,
@@ -87,11 +87,11 @@ export class AuthController {
     @Query(new ValidationPipe({ transform: true })) code: VerifyDto,
   ) {
     console.log("verification code", code);
-    // res.redirect("/email-verified");
-    // return { ok: "ok" };
     return { success: true };
   }
 
+  // POST /api/auth/send_verification_email
+  @UseGuards(JwtAuthGuard)
   @Post("send_verification_email")
   async send_verification_email() {
     console.log("email should be sent");
