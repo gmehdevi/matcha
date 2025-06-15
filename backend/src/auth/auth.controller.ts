@@ -19,12 +19,14 @@ import { UpdeteAuthUserDto, LoginDto, VerifyDto } from "../dto/auth.dto";
 import { Request, Response } from "express";
 import "../auth/auth-user.types";
 import { JwtAuthGuard } from "./jwt-auth.guard";
+import { JwtService } from "@nestjs/jwt";
 
 @Controller("auth")
 export class AuthController {
   constructor(
     private readonly authService: AuthService,
     private readonly usersService: UsersService,
+    private readonly jwtService: JwtService,
   ) {}
 
   // POST /api/auth/login
@@ -86,12 +88,28 @@ export class AuthController {
     // @Res() res: Response,
     @Query(new ValidationPipe({ transform: true })) params: VerifyDto,
   ) {
-    const user = req.user!.authUserId;
-    console.log("verification code", params);
-    if (params.code === "dev_mode_override") {
-      this.authService.verifyEmail(user);
+    const userId = req.user!.authUserId;
+    const code = params.code;
+
+    if (!process.env.PRODUCTION && code === "dev_mode_override") {
+      this.authService.verifyEmail(userId);
+      return { success: true };
     }
-    return { success: true };
+
+    try {
+      const decoded = this.jwtService.verify<{ id: number; verified: boolean }>(
+        code,
+      );
+
+      if (decoded.id !== userId || decoded.verified !== true) {
+        throw new Error("Invalid token payload");
+      }
+
+      this.authService.verifyEmail(userId);
+      return { success: true };
+    } catch (err) {
+      throw new HttpException("Invalid or expired verification code", HttpStatus.BAD_REQUEST);
+    }
   }
 
   // POST /api/auth/send_verification_email
