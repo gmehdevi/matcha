@@ -80,7 +80,7 @@ describe("User CRUD actions", () => {
       .auth(token, { type: "bearer" })
       .expect(200);
 
-    expect(res.body).toMatchSnapshot(userMatchIgnore);
+    expect(res.body).toMatchSnapshot();
 
     const updateUser: UpdateUserDto = {
       profile: "https://picsum.photos/id/237/200/300",

@@ -21,5 +21,7 @@ exports[`Test unauthenticated access for entire API should block access to unaut
   "get /api/auth/me -> 401 Unauthorized",
   "put /api/auth/me -> 401 Unauthorized",
   "delete /api/auth/me -> 401 Unauthorized",
+  "post /api/auth/verify -> 401 Unauthorized",
+  "post /api/auth/send_verification_email -> 401 Unauthorized",
 ]
 `;

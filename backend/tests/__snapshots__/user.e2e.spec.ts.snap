@@ -16,19 +16,7 @@ exports[`User CRUD actions should fail to make user with exsiting account 1`] = 
 
 exports[`User CRUD actions should fetch and update user info 1`] = `
 {
-  "auth_user_id": Any<Number>,
-  "bio": null,
-  "birthday": null,
-  "fame_rating": "0.000",
-  "first_name": "Alice",
-  "gender": null,
-  "interests": [],
-  "last_connect": Any<String>,
-  "last_name": "Test",
-  "location": null,
-  "pictures": [],
-  "preference": null,
-  "profile": null,
+  "mustVerify": true,
 }
 `;
 
@@ -43,6 +31,7 @@ exports[`User CRUD actions should fetch and update user info 2`] = `
     "Food",
     "Sports",
   ],
+  "is_connected": false,
   "last_connect": Any<String>,
   "last_name": "Test",
   "location": null,
