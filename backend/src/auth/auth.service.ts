@@ -107,4 +107,10 @@ export class AuthService {
     }
     return res.rows[0].verified === true;
   }
+
+  async verifyEmail(authId: number) {
+    await pool.query("UPDATE auth_users SET verified = true WHERE id = $1", [
+      authId,
+    ]);
+  }
 }

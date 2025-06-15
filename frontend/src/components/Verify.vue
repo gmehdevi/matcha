@@ -59,7 +59,9 @@
       <div v-else-if="state === 'unauthorized'" class="mb-4">
         <h3 class="text-h5 mb-4">Login Required</h3>
         <p class="text-subtitle-1 mb-6">
-          You need to be logged in before you can verify your email. Please login first, then click the verification link again.
+          You need to be logged in before you can verify your email. Please login first, then click the verification
+          link
+          again.
         </p>
         <v-btn color="primary" @click="goToLogin" size="large" block>
           Go to Login
@@ -157,7 +159,7 @@ const goToLogin = () => {
   if (code) {
     localStorage.setItem('verificationCode', code)
   }
-  
+
   router.push({ name: 'Login' })
   // router.push({ 
   //   name: 'login',
@@ -170,7 +172,8 @@ onMounted(async () => {
   if (code) {
     state.value = 'verifying'
     try {
-      const { data } = await axios.get(`${API}/auth/verify?code=${encodeURIComponent(code)}`,
+      const { data } = await axios.post(`${API}/auth/verify?code=${encodeURIComponent(code)}`,
+        {},
         { headers: { Authorization: `Bearer ${authStore.token}` } }
       )
       if (data.success) {
@@ -180,7 +183,7 @@ onMounted(async () => {
       }
     } catch (err) {
       console.error('Error verifying email:', err)
-      
+
       // Check if the error is due to unauthorized access (401)
       if (err.response && err.response.status === 401) {
         state.value = 'unauthorized'
@@ -194,7 +197,7 @@ onMounted(async () => {
     if (savedCode && authStore.token) {
       // If user is now logged in and has a saved code, try to verify again
       localStorage.removeItem('verificationCode') // Clear the saved code
-      router.replace({ query: { ...route.query, code: savedCode }})
+      router.replace({ query: { ...route.query, code: savedCode } })
     }
   }
 })

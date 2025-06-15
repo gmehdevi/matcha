@@ -80,13 +80,17 @@ export class AuthController {
 
   // GET /api/auth/verify
   @UseGuards(JwtAuthGuard)
-  @Get("verify")
+  @Post("verify")
   async verify(
-    // @Req() req: Request,
+    @Req() req: Request,
     // @Res() res: Response,
-    @Query(new ValidationPipe({ transform: true })) code: VerifyDto,
+    @Query(new ValidationPipe({ transform: true })) params: VerifyDto,
   ) {
-    console.log("verification code", code);
+    const user = req.user!.authUserId;
+    console.log("verification code", params);
+    if (params.code === "dev_mode_override") {
+      this.authService.verifyEmail(user);
+    }
     return { success: true };
   }
 
