@@ -51,3 +51,8 @@ docker run --rm -v .:/app -w/app node npm i
 
 
 
+### Setting up Gmail to send emails
+
+We are using gmail as the email client, the account needs to have 2fa enabled. Then you give nodemailer the email address and the app password, generated with this https://myaccount.google.com/apppasswords
+
+This stuff needs to be manually added to the .env once it's generated.

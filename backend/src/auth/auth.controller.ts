@@ -20,6 +20,8 @@ import { Request, Response } from "express";
 import "../auth/auth-user.types";
 import { JwtAuthGuard } from "./jwt-auth.guard";
 import { JwtService } from "@nestjs/jwt";
+import { EmailService } from "./email.service";
+import { pool } from "../db/db";
 
 @Controller("auth")
 export class AuthController {
@@ -27,6 +29,7 @@ export class AuthController {
     private readonly authService: AuthService,
     private readonly usersService: UsersService,
     private readonly jwtService: JwtService,
+    private readonly emailService: EmailService,
   ) {}
 
   // POST /api/auth/login
@@ -108,15 +111,36 @@ export class AuthController {
       this.authService.verifyEmail(userId);
       return { success: true };
     } catch (err) {
-      throw new HttpException("Invalid or expired verification code", HttpStatus.BAD_REQUEST);
+      throw new HttpException(
+        "Invalid or expired verification code",
+        HttpStatus.BAD_REQUEST,
+      );
     }
   }
 
   // POST /api/auth/send_verification_email
   @UseGuards(JwtAuthGuard)
   @Post("send_verification_email")
-  async send_verification_email() {
+  async send_verification_email(@Req() req: Request) {
     console.log("email should be sent");
+
+    if (!(await this.emailService.testConnection())) {
+      throw new HttpException(
+        "Error connecting to GmailClient",
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
+    }
+
+    const userId = req.user!.authUserId;
+    const res = await pool.query("SELECT email FROM auth_users WHERE id = $1", [userId]);
+    if (res.rowCount !== 1) {
+      throw new HttpException("Error fetching user", HttpStatus.FORBIDDEN);
+    }
+    const email = res.rows[0].email;
+    console.log("EMAIL to send to", email);
+
+    await this.emailService.sendVerificationEmail(email, "JAJA");
+
     return { success: true };
   }
 }
