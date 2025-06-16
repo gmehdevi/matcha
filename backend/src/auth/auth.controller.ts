@@ -15,7 +15,13 @@ import {
 } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import { UsersService } from "../users/users.service";
-import { UpdeteAuthUserDto, LoginDto, VerifyDto } from "../dto/auth.dto";
+import {
+  UpdeteAuthUserDto,
+  LoginDto,
+  VerifyDto,
+  ForgotPasswordDto,
+  SendPasswordResetEmailDto,
+} from "../dto/auth.dto";
 import { Request, Response } from "express";
 import "../auth/auth-user.types";
 import { JwtAuthGuard } from "./jwt-auth.guard";
@@ -100,12 +106,16 @@ export class AuthController {
     }
 
     try {
-      const decoded = this.jwtService.verify<{ id: number; verified: boolean }>(
-        code,
-      );
+      const decoded = this.jwtService.verify<{
+        id: number;
+        email_verified: boolean;
+      }>(code);
 
-      if (decoded.id !== userId || decoded.verified !== true) {
-        throw new Error("Invalid token payload");
+      if (decoded.id !== userId || decoded.email_verified !== true) {
+        throw new HttpException(
+          "Invalid token payload",
+          HttpStatus.BAD_REQUEST,
+        );
       }
 
       this.authService.verifyEmail(userId);
@@ -122,8 +132,6 @@ export class AuthController {
   @UseGuards(JwtAuthGuard)
   @Post("send_verification_email")
   async send_verification_email(@Req() req: Request) {
-    console.log("email should be sent");
-
     if (!(await this.emailService.testConnection())) {
       throw new HttpException(
         "Error connecting to GmailClient",
@@ -132,15 +140,80 @@ export class AuthController {
     }
 
     const userId = req.user!.authUserId;
-    const res = await pool.query("SELECT email FROM auth_users WHERE id = $1", [userId]);
+    const res = await pool.query("SELECT email FROM auth_users WHERE id = $1", [
+      userId,
+    ]);
     if (res.rowCount !== 1) {
       throw new HttpException("Error fetching user", HttpStatus.FORBIDDEN);
     }
     const email = res.rows[0].email;
-    console.log("EMAIL to send to", email);
 
-    await this.emailService.sendVerificationEmail(email, "JAJA");
+    const code = this.jwtService.sign({ email_verified: true, id: userId });
+
+    await this.emailService.sendVerificationEmail(email, code);
 
     return { success: true };
+  }
+
+  // POST /api/auth/send_password_reset_email
+  @Post("send_password_reset_email")
+  async send_password_reset_email(@Body() dto: SendPasswordResetEmailDto) {
+    if (!(await this.emailService.testConnection())) {
+      throw new HttpException(
+        "Error connecting to GmailClient",
+        HttpStatus.SERVICE_UNAVAILABLE,
+      );
+    }
+
+    const email = dto.email;
+
+    try {
+      const res = await pool.query(
+        "SELECT id FROM auth_users WHERE email = $1",
+        [email],
+      );
+      const userId = res.rows[0].id;
+
+      const code = this.jwtService.sign({ reset_password: true, id: userId });
+
+      await this.emailService.sendPasswordResetEmail(email, code);
+    } catch (e) {
+      console.error("Error send email, returning success to no leak emails", e);
+    } finally {
+      return { success: true };
+    }
+  }
+
+  // GET /api/auth/forgot_password
+  @UseGuards(JwtAuthGuard)
+  @Post("forgot_password")
+  async forgot_password(
+    @Req() req: Request,
+    // @Res() res: Response,
+    @Body() dto: ForgotPasswordDto,
+  ) {
+    const userId = req.user!.authUserId;
+    const { code, newPassword } = dto;
+
+    try {
+      const decoded = this.jwtService.verify<{
+        id: number;
+        reset_password: boolean;
+      }>(code);
+
+      if (decoded.id !== userId || decoded.reset_password !== true) {
+        throw new HttpException(
+          "Invalid token payload",
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+
+      return await this.authService.resetPassword(newPassword);
+    } catch (err) {
+      throw new HttpException(
+        "Invalid or expired verification code",
+        HttpStatus.BAD_REQUEST,
+      );
+    }
   }
 }

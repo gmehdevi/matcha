@@ -78,4 +78,51 @@ export class EmailService {
       return false;
     }
   }
+
+  async sendPasswordResetEmail(email: string, code: string) {
+    const verificationLink = `${process.env.APP_URL}/reset_password?code=${code}`;
+
+    const mailOptions = {
+      from: process.env.GMAIL_EMAIL,
+      to: email,
+      subject: "Password reset",
+      html: `
+        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+          <h2 style="color: #333;">Password reset</h2>
+          <p>To reset your password, please click the button:</p>
+          
+          <div style="text-align: center; margin: 30px 0;">
+            <a href="${verificationLink}" 
+               style="background-color: #007bff; color: white; padding: 12px 30px; 
+                      text-decoration: none; border-radius: 5px; display: inline-block;">
+              Reset Password
+            </a>
+          </div>
+          
+          <p>Or copy and paste this link into your browser:</p>
+          <p style="word-break: break-all; color: #666;">${verificationLink}</p>
+          
+          <p style="color: #666; font-size: 14px; margin-top: 30px;">
+            If you didn't request this reset, please ignore this email.
+          </p>
+        </div>
+      `,
+      text: `
+        Password reset
+        
+        To reset your password, please visit the following link:
+        ${verificationLink}
+        
+        If you didn't request this reset, please ignore this email.
+      `,
+    };
+
+    try {
+      await this.transporter.sendMail(mailOptions);
+      console.log(`Password reset email sent to ${email}`);
+    } catch (error) {
+      console.error("Error sending verification email:", error);
+      throw new Error("Failed to send verification email");
+    }
+  }
 }

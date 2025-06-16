@@ -93,7 +93,16 @@ export class AuthService {
       values,
     );
     return {
+      success: true,
       message: `User credentials updated successfully`,
+    };
+  }
+
+  async resetPassword(newPassword: string) {
+    await pool.query(`UPDATE auth_users SET password = $1`, [newPassword]);
+    return {
+      success: true,
+      message: `Password reset successfully`,
     };
   }
 
