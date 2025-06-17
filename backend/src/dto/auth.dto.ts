@@ -53,5 +53,5 @@ export class ForgotPasswordDto {
 
 export class SendPasswordResetEmailDto {
   @IsString()
-  email: string; 
+  email: string;
 }
