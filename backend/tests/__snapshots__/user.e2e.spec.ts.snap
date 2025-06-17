@@ -46,5 +46,6 @@ exports[`User CRUD actions should fetch and update user info 2`] = `
 exports[`User CRUD actions should update user password 1`] = `
 {
   "message": "User credentials updated successfully",
+  "success": true,
 }
 `;
