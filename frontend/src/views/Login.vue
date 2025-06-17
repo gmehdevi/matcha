@@ -22,6 +22,9 @@
         </v-card-text>
         <v-card-actions>
           <v-btn color="primary" @click="onLogin" :disabled="!valid">Login</v-btn>
+          <v-btn v-if="error" @click="goResetPassword" variant="plain">
+            reset password
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-container>
@@ -49,6 +52,10 @@
   
   const error = ref('');
   
+  const goResetPassword = () => {
+    router.push({ name: "ResetPassword" });
+  }
+
   const onLogin = async () => {
     if (formRef.value && !formRef.value.validate()) return;
   

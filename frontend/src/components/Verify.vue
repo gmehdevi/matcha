@@ -59,9 +59,8 @@
       <div v-else-if="state === 'unauthorized'" class="mb-4">
         <h3 class="text-h5 mb-4">Login Required</h3>
         <p class="text-subtitle-1 mb-6">
-          You need to be logged in before you can verify your email. Please login first, then click the verification
-          link
-          again.
+          You need to be logged in before you can verify your email. Please login first,
+          then click the verification link again.
         </p>
         <v-btn color="primary" @click="goToLogin" size="large" block>
           Go to Login
@@ -69,7 +68,7 @@
       </div>
 
       <div v-else-if="state === 'verified'" class="mt-4">
-        <v-btn color="success" @click="goHome" size="large" block>Go Home</v-btn>
+        <v-btn color="success" @click="goHome" size="large" block>Complete your profile</v-btn>
       </div>
 
       <div v-else-if="state === 'verification-failed'" class="mt-4">
@@ -161,10 +160,6 @@ const goToLogin = () => {
   }
 
   router.push({ name: 'Login' })
-  // router.push({ 
-  //   name: 'login',
-  //   // query: { redirect: route.fullPath } // Pass the current path as redirect parameter
-  // })
 }
 
 onMounted(async () => {

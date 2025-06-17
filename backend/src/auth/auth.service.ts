@@ -98,8 +98,11 @@ export class AuthService {
     };
   }
 
-  async resetPassword(newPassword: string) {
-    await pool.query(`UPDATE auth_users SET password = $1`, [newPassword]);
+  async resetPassword(newPassword: string, authId: number) {
+    await pool.query(`UPDATE auth_users SET password = $1 WHERE id = $2`, [
+      await bcrypt.hash(newPassword, 10),
+      authId,
+    ]);
     return {
       success: true,
       message: `Password reset successfully`,

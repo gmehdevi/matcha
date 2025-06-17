@@ -7,6 +7,7 @@ import Profile from '../views/Profile.vue'
 import Search from '../views/Search.vue'
 import Chat from '../views/Chat.vue'
 import Verify from '../components/Verify.vue'
+import PasswordReset from '../components/PasswordReset.vue'
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -16,6 +17,7 @@ const routes = [
   { path: '/search', name: 'Search', component: Search },
   { path: '/chat', name: 'Chat', component: Chat },
   { path: '/verify', name: "Verify", component: Verify},
+  { path: '/reset_password', name: "ResetPassword", component: PasswordReset},
 ]
 
 const router = createRouter({

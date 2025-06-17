@@ -134,7 +134,7 @@ export class AuthController {
   async send_verification_email(@Req() req: Request) {
     if (!(await this.emailService.testConnection())) {
       throw new HttpException(
-        "Error connecting to GmailClient",
+        "Error connecting to Gmail client",
         HttpStatus.SERVICE_UNAVAILABLE,
       );
     }
@@ -160,7 +160,7 @@ export class AuthController {
   async send_password_reset_email(@Body() dto: SendPasswordResetEmailDto) {
     if (!(await this.emailService.testConnection())) {
       throw new HttpException(
-        "Error connecting to GmailClient",
+        "Error connecting to Gmail client",
         HttpStatus.SERVICE_UNAVAILABLE,
       );
     }
@@ -172,8 +172,10 @@ export class AuthController {
         "SELECT id FROM auth_users WHERE email = $1",
         [email],
       );
+      if (res.rowCount === 0) {
+        throw new Error("User not found");
+      }
       const userId = res.rows[0].id;
-
       const code = this.jwtService.sign({ reset_password: true, id: userId });
 
       await this.emailService.sendPasswordResetEmail(email, code);
@@ -185,14 +187,8 @@ export class AuthController {
   }
 
   // GET /api/auth/forgot_password
-  @UseGuards(JwtAuthGuard)
   @Post("forgot_password")
-  async forgot_password(
-    @Req() req: Request,
-    // @Res() res: Response,
-    @Body() dto: ForgotPasswordDto,
-  ) {
-    const userId = req.user!.authUserId;
+  async forgot_password(@Body() dto: ForgotPasswordDto) {
     const { code, newPassword } = dto;
 
     try {
@@ -201,14 +197,14 @@ export class AuthController {
         reset_password: boolean;
       }>(code);
 
-      if (decoded.id !== userId || decoded.reset_password !== true) {
+      if (typeof decoded.id !== "number" || decoded.reset_password !== true) {
         throw new HttpException(
           "Invalid token payload",
           HttpStatus.BAD_REQUEST,
         );
       }
 
-      return await this.authService.resetPassword(newPassword);
+      return await this.authService.resetPassword(newPassword, decoded.id);
     } catch (err) {
       throw new HttpException(
         "Invalid or expired verification code",
