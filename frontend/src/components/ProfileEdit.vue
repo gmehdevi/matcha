@@ -125,6 +125,7 @@
 <script setup>
 import axios from 'axios'
 import { ref, watch, computed } from 'vue'
+import { authStore } from '../store/auth'
 
 const props = defineProps({
   editForm: { type: Object, required: true },
@@ -190,7 +191,7 @@ async function onProfileFileSelected(e) {
   try {
     const { data } = await axios.post(
       `${uploadBaseUrl}/upload`, formData,
-      { headers: { 'Content-Type': 'multipart/form-data' } }
+      { headers: { 'Content-Type': 'multipart/form-data', Authorization: `Bearer ${authStore.token}` } }
     )
     props.editForm.profile = `${uploadBaseUrl}/upload/${data.filename}`
   } catch (err) {
@@ -209,7 +210,7 @@ async function onAdditionalFilesSelected(e) {
     try {
       const { data } = await axios.post(
         `${uploadBaseUrl}/upload`, formData,
-        { headers: { 'Content-Type': 'multipart/form-data' } }
+        { headers: { 'Content-Type': 'multipart/form-data', Authorization: `Bearer ${authStore.token}` } }
       )
       uploaded.push(`${uploadBaseUrl}/upload/${data.filename}`)
     } catch (err) {
