@@ -89,38 +89,6 @@ export class UsersService {
     return res.rows[0];
   }
 
-  async updateLastConnected(authId?: number) {
-    // console.log("UPDATEING LAST CONNECTED");
-    if (!authId) {
-      await this.dbContext.query(
-        `
-        UPDATE users SET last_connect = $1 
-        WHERE auth_user_id = get_current_auth_user_id()`,
-        [new Date()],
-      );
-    } else {
-      // Have to do this bullshit because the login request wont have the authId and thus RLS fails
-      const client = await pool.connect();
-      try {
-        await client.query("BEGIN");
-        await client.query(`SET LOCAL rls.authId = '${authId}'`);
-        await client.query(
-          `
-          UPDATE users SET last_connect = $1 
-          WHERE auth_user_id = $2
-          `,
-          [new Date(), authId],
-        );
-        await client.query("COMMIT;");
-      } catch (e) {
-        await client.query("ROLLBACK;");
-        throw e;
-      } finally {
-        client.release();
-      }
-    }
-  }
-
   async remove(authUserId: number) {
     const result = await this.dbContext.query(
       `DELETE FROM auth_users WHERE id = $1 RETURNING *`,

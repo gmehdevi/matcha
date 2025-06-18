@@ -38,6 +38,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
       this.clients.set(decoded.sub, client);
 
       console.log("CLIENT WS CONNECTION", decoded);
+      this.setIsConnected(decoded.sub, true);
     } catch (err) {
       client.disconnect();
     }
@@ -46,6 +47,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
   handleDisconnect(client: Socket) {
     const userId = client.data.user?.id;
     if (userId) {
+      this.setIsConnected(userId, false);
       this.clients.delete(userId);
       console.log(`User ${userId} disconnected`);
     }
@@ -157,5 +159,23 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     //     return;
     //   }
     // }
+  }
+
+  async setIsConnected(authId: number, status: boolean) {
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(`SET LOCAL rls.authId = '${authId}'`);
+      await client.query(
+        "UPDATE users SET is_connected = $2, last_connect = $3 WHERE auth_user_id = $1",
+        [authId, status, new Date(Date.now())],
+      );
+      await client.query("COMMIT;");
+    } catch (e) {
+      await client.query("ROLLBACK;");
+      throw e;
+    } finally {
+      client.release();
+    }
   }
 }

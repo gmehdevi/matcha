@@ -26,7 +26,7 @@ CREATE TABLE users (
   last_name VARCHAR(255) NOT NULL,
   gender VARCHAR(20) CHECK (gender IN ('other', 'male', 'female')),
   preference VARCHAR(20) CHECK (preference IN ('other', 'male', 'female')),
-  last_connect TIMESTAMP,
+  last_connect TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   is_connected BOOLEAN NOT NULL DEFAULT false,
   bio TEXT,
   profile TEXT,
