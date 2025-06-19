@@ -43,10 +43,12 @@ export class UsersService {
   async findOne(authUserId: number) {
     const res = await this.dbContext.query(
       `
-    SELECT u.*, fv.fame_rating
+    SELECT r.status AS me_to_them, rr.status AS them_to_me, fv.fame_rating, u.*
     FROM users u
     LEFT JOIN fame_view fv ON u.auth_user_id = fv.auth_user_id
-    WHERE u.auth_user_id = $1
+    LEFT JOIN relations r ON r.liked_id = get_current_auth_user_id() AND r.liker_id = $1
+    LEFT JOIN relations rr ON rr.liked_id = $1 AND rr.liker_id = get_current_auth_user_id()
+    WHERE u.auth_user_id = $1;
     `,
       [authUserId],
     );
