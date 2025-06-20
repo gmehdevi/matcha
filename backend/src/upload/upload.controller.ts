@@ -57,6 +57,7 @@ export class UploadController {
     };
   }
 
+  @UseGuards(JwtAuthGuard)
   @Get(":filename")
   getFile(@Param("filename") filename: string, @Res() res: Response) {
     const filePath = `./uploads/${filename}`;

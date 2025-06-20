@@ -33,6 +33,7 @@ exports[`Websocket communicaiton : relation updates should get all users 1`] = `
       "Clementines",
       "InteractionTesting",
     ],
+    "is_connected": false,
     "last_name": "Bold",
     "location": {
       "x": 43.86364,
@@ -40,7 +41,7 @@ exports[`Websocket communicaiton : relation updates should get all users 1`] = `
     },
     "pictures": [],
     "preference": "female",
-    "profile": null,
+    "profile": "https://dummyimage.com/250/fdff35/000000",
   },
   {
     "bio": null,
@@ -53,6 +54,7 @@ exports[`Websocket communicaiton : relation updates should get all users 1`] = `
       "Durian",
       "InteractionTesting",
     ],
+    "is_connected": false,
     "last_name": "Clever",
     "location": {
       "x": 44.04387,
@@ -60,7 +62,7 @@ exports[`Websocket communicaiton : relation updates should get all users 1`] = `
     },
     "pictures": [],
     "preference": "other",
-    "profile": null,
+    "profile": "https://dummyimage.com/250/0eacf9/000000",
   },
   {
     "bio": null,
@@ -73,6 +75,7 @@ exports[`Websocket communicaiton : relation updates should get all users 1`] = `
       "Apples",
       "InteractionTesting",
     ],
+    "is_connected": false,
     "last_name": "Dinosaur",
     "location": {
       "x": 44.22401,
@@ -80,7 +83,7 @@ exports[`Websocket communicaiton : relation updates should get all users 1`] = `
     },
     "pictures": [],
     "preference": "other",
-    "profile": null,
+    "profile": "https://dummyimage.com/250/76f612/000000",
   },
   {
     "bio": null,
@@ -93,6 +96,7 @@ exports[`Websocket communicaiton : relation updates should get all users 1`] = `
       "Fig",
       "InteractionTesting",
     ],
+    "is_connected": false,
     "last_name": "Ethanol",
     "location": {
       "x": 44.40404,
@@ -100,7 +104,7 @@ exports[`Websocket communicaiton : relation updates should get all users 1`] = `
     },
     "pictures": [],
     "preference": "female",
-    "profile": null,
+    "profile": "https://dummyimage.com/250/6c0bd2/000000",
   },
   {
     "bio": null,
@@ -113,6 +117,7 @@ exports[`Websocket communicaiton : relation updates should get all users 1`] = `
       "Grapes",
       "InteractionTesting",
     ],
+    "is_connected": false,
     "last_name": "Fanatic",
     "location": {
       "x": 44.58398,
@@ -120,7 +125,7 @@ exports[`Websocket communicaiton : relation updates should get all users 1`] = `
     },
     "pictures": [],
     "preference": "female",
-    "profile": null,
+    "profile": "https://dummyimage.com/250/f01fff/000000",
   },
 ]
 `;

@@ -84,8 +84,8 @@ async function seed() {
       );
 
       const authUserInsert = `
-        INSERT INTO auth_users (email, password)
-        VALUES ($1, $2)
+        INSERT INTO auth_users (email, password, verified)
+        VALUES ($1, $2, true)
         RETURNING id
       `;
 

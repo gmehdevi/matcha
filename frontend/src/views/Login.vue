@@ -1,6 +1,6 @@
 <template>
-    <v-container>
-      <v-card class="pa-4" max-width="500" mx-auto>
+    <v-container class="d-flex flex-column align-center justify-center">
+      <v-card class="pa-4" max-width="500" width="100%">
         <v-card-title>Login</v-card-title>
         <v-card-text>
           <v-form ref="formRef" v-model="valid">
@@ -22,6 +22,9 @@
         </v-card-text>
         <v-card-actions>
           <v-btn color="primary" @click="onLogin" :disabled="!valid">Login</v-btn>
+          <v-btn v-if="error" @click="goResetPassword" variant="plain">
+            reset password
+          </v-btn>
         </v-card-actions>
       </v-card>
     </v-container>
@@ -49,6 +52,10 @@
   
   const error = ref('');
   
+  const goResetPassword = () => {
+    router.push({ name: "ResetPassword" });
+  }
+
   const onLogin = async () => {
     if (formRef.value && !formRef.value.validate()) return;
   
@@ -58,9 +65,26 @@
         email: form.email,
         password: form.password,
       });
-      const { token } = response.data;
+      const { token , mustVerify } = response.data;
       authStore.setToken(token);
-      router.push({ name: 'Home' });
+
+      // Check for saved verification code from localStorage
+      const savedVerificationCode = localStorage.getItem('verificationCode');
+      if (savedVerificationCode) {
+        localStorage.removeItem('verificationCode');
+
+        router.push({
+          name: 'Verify',
+          query: { code: savedVerificationCode }
+        });
+        return;
+      }
+
+      if (mustVerify === true) {
+        router.push({ name: 'Verify'});
+      } else {
+        router.push({ name: 'Home' });
+      }
     } catch (err) {
       error.value = err.response?.data?.message || 'Login failed.';
     }

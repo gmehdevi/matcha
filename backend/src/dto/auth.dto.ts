@@ -37,3 +37,21 @@ export class UpdeteAuthUserDto {
   @IsOptional()
   newEmail?: string;
 }
+
+export class VerifyDto {
+  @IsString()
+  code: string;
+}
+
+export class ForgotPasswordDto {
+  @IsString()
+  code: string;
+
+  @IsString()
+  newPassword: string;
+}
+
+export class SendPasswordResetEmailDto {
+  @IsString()
+  email: string;
+}

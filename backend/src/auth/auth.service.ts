@@ -93,7 +93,36 @@ export class AuthService {
       values,
     );
     return {
+      success: true,
       message: `User credentials updated successfully`,
     };
+  }
+
+  async resetPassword(newPassword: string, authId: number) {
+    await pool.query(`UPDATE auth_users SET password = $1 WHERE id = $2`, [
+      await bcrypt.hash(newPassword, 10),
+      authId,
+    ]);
+    return {
+      success: true,
+      message: `Password reset successfully`,
+    };
+  }
+
+  async isEmailVerified(authId: number) {
+    const res = await pool.query(
+      "SELECT u.verified FROM auth_users u WHERE u.id = $1",
+      [authId],
+    );
+    if (res == null || res.rowCount !== 1) {
+      throw new HttpException("Invalid credentials", HttpStatus.UNAUTHORIZED);
+    }
+    return res.rows[0].verified === true;
+  }
+
+  async verifyEmail(authId: number) {
+    await pool.query("UPDATE auth_users SET verified = true WHERE id = $1", [
+      authId,
+    ]);
   }
 }

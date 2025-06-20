@@ -12,6 +12,7 @@ create_env_file() {
 
 # --- General ---
 NODE_ENV=development
+APP_URL=http://localhost:5173
 
 # --- PostgreSQL Superuser Credentials ---
 POSTGRES_SUPERUSER=postgres_superuser
@@ -31,11 +32,16 @@ VITE_API_URL=http://localhost:3000/api
 # --- pgAdmin Credentials ---
 PGADMIN_EMAIL=admin@admin.com
 PGADMIN_PASSWORD=$(openssl rand -hex 2)
+
+# --- email credentials
+GMAIL_EMAIL=
+GOOGLE_APP_PASSWORD=
 "
   } > "$ENV_FILE"
 
   echo "$ENV_FILE generated successfully"
 
+  echo "MANUALLY ADD GMAIL EMAIL CREDENTIALS!!"
   # cp "$ENV_FILE" frontend/"$ENV_FILE"
   # cp "$ENV_FILE" backend/"$ENV_FILE"
 

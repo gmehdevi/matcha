@@ -152,6 +152,12 @@ export async function createAndLoginMockUsers(
     store[key].id = loginResponse.body.id;
 
     await request(apiUrl)
+      .post("/auth/verify")
+      .auth(store[key].token, { type: "bearer" })
+      .query({ code: "dev_mode_override" })
+      .expect(201);
+
+    await request(apiUrl)
       .put("/users/me")
       .auth(store[key].token, { type: "bearer" })
       .send(user.update)

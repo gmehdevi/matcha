@@ -234,7 +234,7 @@ describe("Users interaction testing API :", () => {
         .auth(store.f.token, { type: "bearer" })
         .expect(200);
       const res3 = await request(app)
-        .get(`/notifications`)
+        .get(`/notifications?seen=false`)
         .auth(store.f.token, { type: "bearer" })
         .expect(200);
       expect(res3.body.length).toBe(0);

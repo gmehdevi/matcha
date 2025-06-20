@@ -144,6 +144,10 @@ onMounted(async () => {
       `${import.meta.env.VITE_API_URL}/auth/me`,
       { headers: { Authorization: `Bearer ${authStore.token}` } }
     )
+    if (data.mustVerify) {
+      router.push({ name: 'Verify' });
+      return ;
+    }
     Object.assign(user, {
       email:        data.email,
       bio:          data.bio        || '',

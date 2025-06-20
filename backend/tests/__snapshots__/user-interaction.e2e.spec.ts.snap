@@ -105,6 +105,7 @@ exports[`Users interaction testing API : GET recommended should get user A data 
     "Bannanas",
     "InteractionTesting",
   ],
+  "is_connected": false,
   "last_connect": Any<String>,
   "last_name": "Alcove",
   "location": {
@@ -113,7 +114,7 @@ exports[`Users interaction testing API : GET recommended should get user A data 
   },
   "pictures": [],
   "preference": "male",
-  "profile": null,
+  "profile": "https://dummyimage.com/250/e11d1d/000000",
 }
 `;
 

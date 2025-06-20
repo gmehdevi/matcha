@@ -43,23 +43,20 @@ export class RelationsController {
       await client.query(`SET LOCAL rls.authId = '${req.user.authUserId}'`);
 
       // TODO when scrolling around viewing profiles, it's constantly posting viewed and this is overwriting the status!
-      await client.query(
+      const res = await client.query(
         `INSERT INTO relations (liker_id, liked_id, status) VALUES ($1, $2, $3)
         ON CONFLICT(liker_id, liked_id)
         DO UPDATE SET status = EXCLUDED.status
-        WHERE relations.status NOT IN ('liked', 'unliked') OR EXCLUDED.status != 'viewed'`,
+        WHERE (relations.status NOT IN ('liked', 'unliked') OR EXCLUDED.status != 'viewed')
+          AND relations.status IS DISTINCT FROM EXCLUDED.status
+        RETURNING *`,
         [req.user!.authUserId, id, status],
       );
 
-      const mutualLike = await client.query(
-        `
-        SELECT 1 FROM matches_view mv
-          WHERE (
-            (mv.user1_id = $1 AND mv.user2_id = $2) OR
-            (mv.user1_id = $2 AND mv.user2_id = $1)
-          )`,
-        [id, req.user!.authUserId],
-      );
+      if (res.rowCount === 0) {
+        await client.query("COMMIT;");
+        return { message: "success" };
+      }
 
       const emoji =
         status === "liked" ? "❤️" : status === "viewed" ? "👀" : "💔";
@@ -72,20 +69,32 @@ export class RelationsController {
 
       await client.query(query, values);
 
-      if (mutualLike.rowCount === 1) {
-        const mutual = `💞 matched with you`;
-        await client.query(query, [
-          req.user.authUserId,
-          id,
-          "notification",
-          mutual,
-        ]);
-        await client.query(query, [
-          id,
-          req.user.authUserId,
-          "notification",
-          mutual,
-        ]);
+      if (status === "liked") {
+        const mutualLike = await client.query(
+          `
+        SELECT 1 FROM matches_view mv
+          WHERE (
+            (mv.user1_id = $1 AND mv.user2_id = $2) OR
+            (mv.user1_id = $2 AND mv.user2_id = $1)
+          )`,
+          [id, req.user!.authUserId],
+        );
+
+        if (mutualLike.rowCount === 1) {
+          const mutual = `💞 matched with you`;
+          await client.query(query, [
+            req.user.authUserId,
+            id,
+            "notification",
+            mutual,
+          ]);
+          await client.query(query, [
+            id,
+            req.user.authUserId,
+            "notification",
+            mutual,
+          ]);
+        }
       }
 
       await client.query("COMMIT;");
