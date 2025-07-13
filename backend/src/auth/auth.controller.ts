@@ -43,7 +43,6 @@ export class AuthController {
   async login(@Body() body: LoginDto) {
     try {
       const res = await this.authService.login(body);
-      this.usersService.updateLastConnected(res.sub);
       if ((await this.authService.isEmailVerified(res.sub)) === false) {
         return {
           success: false,

@@ -43,10 +43,12 @@ export class UsersService {
   async findOne(authUserId: number) {
     const res = await this.dbContext.query(
       `
-    SELECT u.*, fv.fame_rating
+    SELECT r.status AS me_to_them, rr.status AS them_to_me, fv.fame_rating, u.*
     FROM users u
     LEFT JOIN fame_view fv ON u.auth_user_id = fv.auth_user_id
-    WHERE u.auth_user_id = $1
+    LEFT JOIN relations r ON r.liked_id = get_current_auth_user_id() AND r.liker_id = $1
+    LEFT JOIN relations rr ON rr.liked_id = $1 AND rr.liker_id = get_current_auth_user_id()
+    WHERE u.auth_user_id = $1;
     `,
       [authUserId],
     );
@@ -87,38 +89,6 @@ export class UsersService {
     }
     // this.updateLastConnected();
     return res.rows[0];
-  }
-
-  async updateLastConnected(authId?: number) {
-    // console.log("UPDATEING LAST CONNECTED");
-    if (!authId) {
-      await this.dbContext.query(
-        `
-        UPDATE users SET last_connect = $1 
-        WHERE auth_user_id = get_current_auth_user_id()`,
-        [new Date()],
-      );
-    } else {
-      // Have to do this bullshit because the login request wont have the authId and thus RLS fails
-      const client = await pool.connect();
-      try {
-        await client.query("BEGIN");
-        await client.query(`SET LOCAL rls.authId = '${authId}'`);
-        await client.query(
-          `
-          UPDATE users SET last_connect = $1 
-          WHERE auth_user_id = $2
-          `,
-          [new Date(), authId],
-        );
-        await client.query("COMMIT;");
-      } catch (e) {
-        await client.query("ROLLBACK;");
-        throw e;
-      } finally {
-        client.release();
-      }
-    }
   }
 
   async remove(authUserId: number) {
