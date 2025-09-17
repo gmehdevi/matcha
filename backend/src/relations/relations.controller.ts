@@ -14,6 +14,7 @@ import { Request } from "express";
 import "../auth/auth-user.types";
 import { RelationDto } from "../dto/user.dto";
 import { pool } from "../db/db";
+import format = require("pg-format");
 
 @Controller("relations")
 export class RelationsController {
@@ -40,7 +41,7 @@ export class RelationsController {
 
     try {
       await client.query("BEGIN");
-      await client.query(`SET LOCAL rls.authId = '${req.user.authUserId}'`);
+      await client.query(format("SET LOCAL rls.authId = %L", req.user.authUserId));
 
       // TODO when scrolling around viewing profiles, it's constantly posting viewed and this is overwriting the status!
       const res = await client.query(

@@ -4,6 +4,7 @@ import { UpdateUserDto, UserQueryDto } from "../dto/user.dto";
 import { CreateAccountDto } from "../dto/auth.dto";
 import * as bcrypt from "bcrypt";
 import { DbContext } from "../db/db-context";
+import format = require("pg-format");
 
 @Injectable()
 export class UsersService {
@@ -22,7 +23,7 @@ export class UsersService {
         [email, hashedPassword],
       );
       const authId = step.rows[0].id;
-      await client.query(`SET LOCAL rls.authId = '${authId}'`);
+        await client.query(format("SET LOCAL rls.authId = %L", authId));
       await client.query(
         `
         INSERT INTO users (auth_user_id, first_name, last_name)

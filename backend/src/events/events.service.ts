@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { pool } from "../db/db";
+import format = require("pg-format");
 
 @Injectable()
 export class EventsService {
@@ -9,7 +10,7 @@ export class EventsService {
     try {
       client.query("BEGIN");
 
-      await client.query(`SET LOCAL rls.authId = '${auth_user_id}'`);
+      await client.query(format("SET LOCAL rls.authId = %L", auth_user_id));
 
       const res = await client.query(
         `
@@ -40,7 +41,7 @@ export class EventsService {
     try {
       client.query("BEGIN");
 
-      await client.query(`SET LOCAL rls.authId = '${auth_user_id}'`);
+      await client.query(format("SET LOCAL rls.authId = %L", auth_user_id));
 
       const res = await client.query(
         `

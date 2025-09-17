@@ -14,6 +14,7 @@ import { Request } from "express";
 import "../auth/auth-user.types";
 import { BlockDto } from "../dto/user.dto";
 import { pool } from "../db/db";
+import format = require("pg-format");
 
 @Controller("blocked")
 export class BlockedController {
@@ -40,7 +41,7 @@ export class BlockedController {
 
     try {
       await client.query("BEGIN");
-      await client.query(`SET LOCAL rls.authId = '${req.user.authUserId}'`);
+      await client.query(format("SET LOCAL rls.authId = %L", req.user.authUserId));
 
       const emoji = status === "blocked" ? "🚫" : "📢";
       const content = `${emoji} Someone has ${status} your profile`;

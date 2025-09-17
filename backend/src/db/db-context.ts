@@ -3,6 +3,7 @@ import { Injectable, Scope, Inject } from "@nestjs/common";
 import { REQUEST } from "@nestjs/core";
 import { Request } from "express";
 import "../auth/auth-user.types";
+import format = require("pg-format");
 
 @Injectable({ scope: Scope.REQUEST })
 export class DbContext {
@@ -27,9 +28,7 @@ export class DbContext {
       ) {
         // console.log("AUTHUSERID", this.request.user.authUserId);
         // console.log("MAKING QUERY", text);
-        await client.query(
-          `SET LOCAL rls.authId = '${this.request.user.authUserId}'`,
-        );
+        await client.query(format("SET LOCAL rls.authId = %L", this.request.user.authUserId));
       }
 
       // console.log("QUERY", text);

@@ -10,6 +10,7 @@ import { Server, Socket } from "socket.io";
 import * as jwt from "jsonwebtoken";
 import { EventsService } from "./events.service";
 import { pool } from "../db/db";
+import format = require("pg-format");
 
 @WebSocketGateway({
   cors: {
@@ -86,7 +87,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const dbClient = await pool.connect();
     try {
       await dbClient.query("BEGIN;");
-      await dbClient.query(`SET LOCAL rls.authId = '${userId}';`);
+      await dbClient.query(format("SET LOCAL rls.authId = %L", userId));
 
       const fullMessage = await dbClient.query(
         `SELECT * FROM messages m WHERE m.message_id = $1
@@ -165,7 +166,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
-      await client.query(`SET LOCAL rls.authId = '${authId}'`);
+      await client.query(format("SET LOCAL rls.authId = %L", authId));
       await client.query(
         "UPDATE users SET is_connected = $2, last_connect = $3 WHERE auth_user_id = $1",
         [authId, status, new Date(Date.now())],
