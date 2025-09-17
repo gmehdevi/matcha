@@ -51,7 +51,7 @@
     <v-list-item v-if="user.profile">
       <v-list-item-title>Profile Picture</v-list-item-title>
       <v-list-item-subtitle>
-        <img
+        <secure-image
           :src="user.profile"
           alt="Profile"
           class="clickable-thumb"
@@ -65,7 +65,7 @@
       <v-list-item-title>Additional Pictures</v-list-item-title>
       <v-list-item-subtitle>
         <div class="d-flex flex-wrap">
-          <img
+          <secure-image
             v-for="(pic, idx) in user.pictures"
             :key="idx"
             :src="pic"
@@ -106,7 +106,7 @@
         </v-btn>
       </v-toolbar>
       <v-card-text class="lightbox-content">
-        <v-img
+        <secure-image
           :src="currentImage"
           contain
           class="lightbox-image"
@@ -118,6 +118,7 @@
 
 <script setup>
 import { ref, computed } from 'vue'
+import SecureImage from '../components/SecureImage.vue'
 
 const props = defineProps({
   user: { type: Object, required: true }

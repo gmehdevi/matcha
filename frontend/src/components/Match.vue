@@ -20,7 +20,7 @@
         </div>
 
         <v-card class="match-card no-pointer">
-          <v-img
+          <secure-image
             :src="currentImage"
             class="profile-img"
             draggable="false"
@@ -75,6 +75,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { onKeyStroke } from '@vueuse/core'
 import axios from 'axios'
 import { authStore } from '../store/auth'
+import SecureImage from './SecureImage.vue'
 
 const API_BASE        = import.meta.env.VITE_API_URL
 const perPage         = 5

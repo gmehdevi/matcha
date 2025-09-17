@@ -15,7 +15,7 @@
             >
               <template #prepend>
                 <v-avatar>
-                  <v-img :src="conv.profile" />
+                  <secure-image :src="conv.profile" />
                 </v-avatar>
               </template>
               <v-list-item-title>{{ conv.withUserName }}</v-list-item-title>
@@ -30,7 +30,7 @@
         <v-card flat class="flex-grow-1 d-flex flex-column">
           <v-card-title>
             <v-avatar class="mr-2">
-              <v-img :src="activeConversation?.profile" />
+              <secure-image  :src="activeConversation?.profile" />
             </v-avatar>
             <span
               v-if="activeConversation"
@@ -98,6 +98,7 @@ import {
   VAvatar, VImg, VDivider, VCardTitle, VCardText,
   VCardActions, VTextField, VBtn, VIcon, VDialog
 } from 'vuetify/components'
+import SecureImage from '../components/SecureImage.vue'
 
 const API = import.meta.env.VITE_API_URL.replace(/\/$/, '')
 
