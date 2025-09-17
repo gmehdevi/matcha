@@ -10,7 +10,7 @@ import { ref, watch, onBeforeUnmount } from 'vue'
 import { getImageUrl } from '../utils/getImageUrl.js'
 
 const props = defineProps({
-  src: { type: String, required: true },
+  src: { type: [String, null], default: '' },
   alt: { type: String, default: '' }
 })
 
