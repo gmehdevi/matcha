@@ -1,0 +1,207 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Users interaction testing API : /chat to generate chat messages should fetch chat messages for a spesific user 1`] = `
+[
+  {
+    "content": "Bobby says hello back to Alice",
+    "kind": "chat_message",
+    "seen": false,
+    "sent_by": "Bobby",
+  },
+  {
+    "content": "Hello from Alice to Bobby",
+    "kind": "chat_message",
+    "seen": false,
+    "sent_by": "Alice",
+  },
+]
+`;
+
+exports[`Users interaction testing API : /relations to generate notifications should be the correct shape for a message 1`] = `
+{
+  "by_user_id": Any<Number>,
+  "content": "❤️ liked your profile",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "notification",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "Bobby",
+}
+`;
+
+exports[`Users interaction testing API : /relations to generate notifications should display a message for blocked 1`] = `
+{
+  "by_user_id": null,
+  "content": "🚫 Someone has blocked your profile",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "system_message",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "System",
+}
+`;
+
+exports[`Users interaction testing API : /relations to generate notifications should get "chat_message" notifications for Fanny 1`] = `[]`;
+
+exports[`Users interaction testing API : /relations to generate notifications should get "notification" notifications for Fanny 1`] = `
+[
+  {
+    "content": "👀 viewed your profile",
+    "kind": "notification",
+    "seen": false,
+  },
+  {
+    "content": "❤️ liked your profile",
+    "kind": "notification",
+    "seen": false,
+  },
+]
+`;
+
+exports[`Users interaction testing API : /relations to generate notifications should get "system_message" notifications for Fanny 1`] = `[]`;
+
+exports[`Users interaction testing API : /relations to generate notifications should get all message for Fanny 1`] = `
+[
+  {
+    "content": "👀 viewed your profile",
+    "kind": "notification",
+    "seen": false,
+  },
+  {
+    "content": "❤️ liked your profile",
+    "kind": "notification",
+    "seen": false,
+  },
+]
+`;
+
+exports[`Users interaction testing API : /relations to generate notifications should set notifications as seen 1`] = `
+[
+  {
+    "content": "👀 viewed your profile",
+    "kind": "notification",
+    "seen": true,
+  },
+  {
+    "content": "❤️ liked your profile",
+    "kind": "notification",
+    "seen": true,
+  },
+]
+`;
+
+exports[`Users interaction testing API : GET recommended should get user A data 1`] = `
+{
+  "auth_user_id": Any<Number>,
+  "bio": null,
+  "birthday": "1980-01-01T00:00:00.000Z",
+  "fame_rating": "0.000",
+  "first_name": "Alice",
+  "gender": "female",
+  "interests": [
+    "Apples",
+    "Bannanas",
+    "InteractionTesting",
+  ],
+  "is_connected": false,
+  "last_connect": Any<String>,
+  "last_name": "Alcove",
+  "location": {
+    "x": 43.683331,
+    "y": 7.202573,
+  },
+  "pictures": [],
+  "preference": "male",
+  "profile": "https://dummyimage.com/250/e11d1d/000000",
+}
+`;
+
+exports[`Users interaction testing API : GET recommended should recommend all interaction test users, except self 1`] = `
+[
+  "Bobby",
+  "Ethan",
+  "Clyve",
+  "Fanny",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : GET users should filter users based off age query 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : GET users should filter users based off distance query 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : GET users should filter users based off interests query 1`] = `
+[
+  "Alice",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : GET users should order users based on fame & fame is calculated based off likes 1`] = `
+[
+  "Fanny",
+  "Bobby",
+  "Clyve",
+  "Dianna",
+  "Ethan",
+]
+`;
+
+exports[`Users interaction testing API : User object's returned should sort by age 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Dianna",
+  "Fanny",
+]
+`;
+
+exports[`Users interaction testing API : User object's returned should sort by distance 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Dianna",
+  "Fanny",
+]
+`;
+
+exports[`Users interaction testing API : User object's returned should sort by fame 1`] = `
+[
+  "Fanny",
+  "Bobby",
+  "Clyve",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : User object's returned should sort by matchScore 1`] = `
+[
+  "Bobby",
+  "Clyve",
+  "Fanny",
+  "Dianna",
+]
+`;
+
+exports[`Users interaction testing API : User object's returned should sort by numTagsMatched 1`] = `
+[
+  "Bobby",
+  "Dianna",
+  "Clyve",
+  "Fanny",
+]
+`;

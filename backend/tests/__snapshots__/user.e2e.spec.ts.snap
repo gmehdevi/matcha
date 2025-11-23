@@ -1,0 +1,51 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`User CRUD actions should fail changing email to existing one 1`] = `
+{
+  "message": "duplicate key value violates unique constraint "auth_users_email_key"",
+  "statusCode": 409,
+}
+`;
+
+exports[`User CRUD actions should fail to make user with exsiting account 1`] = `
+{
+  "message": "duplicate key value violates unique constraint "auth_users_email_key"",
+  "statusCode": 409,
+}
+`;
+
+exports[`User CRUD actions should fetch and update user info 1`] = `
+{
+  "mustVerify": true,
+}
+`;
+
+exports[`User CRUD actions should fetch and update user info 2`] = `
+{
+  "auth_user_id": Any<Number>,
+  "bio": "I just love testing stuff",
+  "birthday": "1900-01-01T00:00:00.000Z",
+  "first_name": "Alice",
+  "gender": "female",
+  "interests": [
+    "Food",
+    "Sports",
+  ],
+  "is_connected": false,
+  "last_connect": Any<String>,
+  "last_name": "Test",
+  "location": null,
+  "pictures": [
+    "https://picsum.photos/id/237/200/300",
+  ],
+  "preference": "female",
+  "profile": "https://picsum.photos/id/237/200/300",
+}
+`;
+
+exports[`User CRUD actions should update user password 1`] = `
+{
+  "message": "User credentials updated successfully",
+  "success": true,
+}
+`;

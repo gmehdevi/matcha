@@ -1,0 +1,128 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Websocket communicaiton : Chat messages should get chat messages from both sides 1`] = `
+[
+  "seen[false] Fanny: Hello, Nice profile",
+  "seen[false] Bobby: Hello test",
+]
+`;
+
+exports[`Websocket communicaiton : notification & chat messages should generate then get a list of notifications 1`] = `
+[
+  "📢 Someone has reported your profile",
+  "🚫 Someone has blocked your profile",
+  "💔 unliked your profile",
+  "👀 viewed your profile",
+  "❤️ liked your profile",
+]
+`;
+
+exports[`Websocket communicaiton : notification & chat messages should get all notificaitons for interactions 1`] = `
+[
+  "Fanny Hello, Nice profile",
+  "Fanny 💞 matched with you",
+  "Fanny ❤️ liked your profile",
+  "Bobby Hello test",
+  "Bobby 💞 matched with you",
+  "System 📢 Someone has reported your profile",
+  "System 🚫 Someone has blocked your profile",
+  "Dianna 💔 unliked your profile",
+  "Dianna 👀 viewed your profile",
+  "Bobby ❤️ liked your profile",
+]
+`;
+
+exports[`Websocket communicaiton : notification & chat messages should get conversations where there are new messages 1`] = `
+[
+  {
+    "by_first_name": "Bobby",
+    "latest_message": "Hello test",
+  },
+  {
+    "by_first_name": "Fanny",
+    "latest_message": "Hello, Nice profile",
+  },
+]
+`;
+
+exports[`Websocket communicaiton : notification & chat messages should get notifications from socket 1`] = `
+[
+  "📢 Someone has reported your profile",
+  "🚫 Someone has blocked your profile",
+  "💔 unliked your profile",
+  "👀 viewed your profile",
+  "❤️ liked your profile",
+]
+`;
+
+exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 1`] = `
+{
+  "by_user_id": StringNotMatching /just be defined/,
+  "content": "❤️ liked your profile",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "notification",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "Bobby",
+}
+`;
+
+exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 2`] = `
+{
+  "by_user_id": StringNotMatching /just be defined/,
+  "content": "💔 unliked your profile",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "notification",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "Clyve",
+}
+`;
+
+exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 3`] = `
+{
+  "by_user_id": StringNotMatching /just be defined/,
+  "content": "🚫 Someone has blocked your profile",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "system_message",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "System",
+}
+`;
+
+exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 4`] = `
+{
+  "by_user_id": StringNotMatching /just be defined/,
+  "content": "💞 matched with you",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "notification",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "Bobby",
+}
+`;
+
+exports[`Websocket communicaiton : push notificaions via websocket should push relevant new notifications for user 5`] = `
+{
+  "by_user_id": StringNotMatching /just be defined/,
+  "content": "Hello fanny",
+  "created_on": Any<String>,
+  "for_user_id": Any<Number>,
+  "kind": "chat_message",
+  "message_id": Any<Number>,
+  "seen": false,
+  "sent_by": "Bobby",
+}
+`;
+
+exports[`Websocket communicaiton : test matches endpoint should get a list of matches 1`] = `
+[
+  "Bobby",
+  "Fanny",
+]
+`;
