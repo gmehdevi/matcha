@@ -2,8 +2,9 @@
   "name": "matcha-backend",
   "version": "1.0.0",
   "scripts": {
-    "start": "node dist/main",
+    "start": "node dist/src/main",
     "start:dev": "nest start --watch",
+    "start:prod": "node dist/src/main",
     "build": "nest build",
     "seed": "node seed.mjs",
     "prettier": "prettier . --write",

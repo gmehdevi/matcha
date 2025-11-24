@@ -322,6 +322,11 @@ function buildUpdatePayloadFromEditForm() {
     payload.preference = pref
   }
 
+  const profileUrl = trimString(editForm.profile)
+  if (profileUrl) {
+    payload.profile = profileUrl
+  }
+
   // Arrays
   const interests = sanitizeStringArray(editForm.interests, { max: 10 })
   if (interests.length) {

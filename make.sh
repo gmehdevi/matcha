@@ -153,5 +153,12 @@ if [ "$1" == 'bot' ]; then
   exit
 fi
 
-echo "Usage    ./make.sh [dbreset | restart | cleanenv | genev | seed {?number} | test | bot]"
+if [ "$1" == 'prod' ]; then
+  echo "Starting stack in production mode"
+  NODE_ENV=production docker compose up --build
+  echo "Stack is starting with NODE_ENV=production"
+  exit
+fi
+
+echo "Usage    ./make.sh [dbreset | restart | cleanenv | genenv | seed {?number} | test | bot | prod]"
 echo "typicaly ./make.sh genenv"
