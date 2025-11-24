@@ -84,6 +84,16 @@ if [ "$1" == 'restart' ]; then
     exit
 fi
 
+if [ "$1" == 'clean' ]; then
+    echo "Cleaning project"
+    docker compose rm -s -v -f
+    docker volume rm matcha_postgres_data
+    docker volume rm matcha_pgadmin_data
+    docker network rm matcha_app-network
+    exit
+fi
+
+
 if [ "$1" == 'cleanenv' ]; then
   echo "Removing generated files: $ENV_FILE $INIT_USER_FILE"
   rm -f "$ENV_FILE" "$INIT_USER_FILE"
@@ -160,5 +170,5 @@ if [ "$1" == 'prod' ]; then
   exit
 fi
 
-echo "Usage    ./make.sh [dbreset | restart | cleanenv | genenv | seed {?number} | test | bot | prod]"
+echo "Usage    ./make.sh [dbreset | restart | cleanenv | clean | genenv | seed {?number} | test | bot | prod]"
 echo "typicaly ./make.sh genenv"
