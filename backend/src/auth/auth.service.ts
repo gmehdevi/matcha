@@ -22,9 +22,9 @@ export class AuthService {
     authId?: number;
     password: string;
   }) {
-    console.log(
-      `Validating user with email: ${email}, authId: ${authId}, password: ${password}`,
-    );
+    // console.log(
+    //   `Validating user with email: ${email}, authId: ${authId}, password: ${password}`,
+    // );
     const result =
       email !== undefined
         ? await pool.query(

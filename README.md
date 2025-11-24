@@ -23,6 +23,20 @@ Remove generated env files.
 ./make.sh clean
 ```
 
+Some links:
+```bash
+# frontend
+http://localhost:5173/
+
+# backend
+http://localhost:3000/api
+
+# pgadmin
+http://localhost:5050/
+```
+
+---
+
 ```bash
 # install on school pc
 docker run --rm -v .:/app -w/app node npm i

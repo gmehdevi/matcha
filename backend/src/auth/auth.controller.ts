@@ -83,7 +83,7 @@ export class AuthController {
     @Res({ passthrough: true }) res: Response,
   ) {
     const authUserId = req.user!.authUserId;
-    console.log("DELETE /auth/me: authUserId=", authUserId);
+    // console.log("DELETE /auth/me: authUserId=", authUserId);
     await this.usersService.remove(authUserId);
     res.status(HttpStatus.NO_CONTENT);
   }

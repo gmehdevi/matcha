@@ -50,7 +50,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
     if (userId) {
       this.setIsConnected(userId, false);
       this.clients.delete(userId);
-      console.log(`User ${userId} disconnected`);
+      console.log(`CLIENT WS CONNECTION ${userId} disconnected`);
     }
   }
 
