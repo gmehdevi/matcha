@@ -64,7 +64,7 @@
       <!-- hamburger to open drawer -->
       <v-app-bar-nav-icon @click.stop="drawer = !drawer" />
 
-      <v-toolbar-title>
+      <v-toolbar-title class="app-title">
         <router-link to="/" class="white--text text-decoration-none">
           Matcha
         </router-link>
@@ -131,7 +131,9 @@ export default {
 <style>
 html, body, #app {
   margin: 0; padding: 0;
-  width: 100vw; height: 100vh;
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
 }
 .v-application--wrap {
   display: flex; flex-direction: column; height: 100%;
@@ -144,4 +146,23 @@ html, body, #app {
 .pa-0 { padding: 0 !important; }
 .white--text { color: white !important; }
 .text-decoration-none { text-decoration: none !important; }
+.app-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  white-space: nowrap;
+  overflow: visible;
+  text-overflow: unset;
+  font-size: clamp(18px, 4vw, 26px);
+  min-width: max-content;
+}
+.app-title a { display: inline-block; }
+
+:deep(.v-navigation-drawer__scrim),
+:deep(.v-overlay__scrim) {
+  position: fixed ;
+  inset: 0 ;
+}
 </style>

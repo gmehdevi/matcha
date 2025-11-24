@@ -13,6 +13,7 @@ import { EventsModule } from "./events/events.module";
 import { PostgresListenerService } from "./postgres-listener/postgres-listener.service";
 import { MatchesController } from "./matches/matches.controller";
 import { UploadController } from "./upload/upload.controller";
+import { TagsController } from "./tags/tags.controller";
 
 @Module({
   imports: [UsersModule, AuthModule, DbModule, EventsModule],
@@ -26,6 +27,7 @@ import { UploadController } from "./upload/upload.controller";
     ChatController,
     MatchesController,
     UploadController,
+    TagsController,
   ],
   providers: [PostgresListenerService],
 })

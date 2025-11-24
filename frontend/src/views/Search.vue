@@ -107,6 +107,7 @@
                 <v-col cols="12">
                   <v-combobox
                     v-model="hashedTags"
+                    :items="mergedTags"
                     multiple
                     chips
                     clearable
@@ -132,7 +133,7 @@
           single-sort
           must-sort
           hide-default-footer
-          class="elevation-1"
+          class="elevation-1 search-table"
           :items-per-page="itemsPerPage"
           :page.sync="page"
           @click:row="(_, row) => openProfile(row)"
@@ -149,70 +150,37 @@
           </template>
         </v-data-table>
 
-        <div class="d-flex flex-wrap align-center ga-3 mt-4">
-          <v-chip color="primary" variant="tonal">Page {{ page }}</v-chip>
-
-          <v-btn
-            variant="text"
-            density="comfortable"
-            :disabled="page <= 1 || loading"
-            @click="jumpPage(-5)"
-          >
-            -5
-          </v-btn>
+        <div class="pagination-row">
           <v-btn
             variant="text"
             density="comfortable"
             :disabled="page <= 1 || loading"
             @click="jumpPage(-1)"
           >
-            -1
+            Prev
           </v-btn>
-
-          <v-text-field
-            v-model.number="targetPage"
-            type="number"
-            label="Go to page"
-            hide-details
-            density="compact"
-            class="page-input"
-            :min="1"
-            :max="1000"
-          />
-          <v-btn color="primary" :disabled="loading" @click="applyTargetPage">
-            Go
-          </v-btn>
-
+          <v-chip color="primary" variant="tonal">Page {{ page }}</v-chip>
           <v-btn
             variant="text"
             density="comfortable"
-            :disabled="loading"
+            :disabled="!hasNextPage || loading"
             @click="jumpPage(1)"
           >
-            +1
+            Next
           </v-btn>
-          <v-btn
-            variant="text"
-            density="comfortable"
-            :disabled="loading"
-            @click="jumpPage(5)"
-          >
-            +5
-          </v-btn>
-
           <v-chip
             v-if="hasNextPage"
             color="green"
             variant="outlined"
           >
-            More results available
+            More results
           </v-chip>
           <v-chip
             v-else
             color="grey"
             variant="text"
           >
-            End of results
+            End
           </v-chip>
         </div>
       </v-card>
@@ -241,6 +209,7 @@ import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { authStore } from '../store/auth'
 import UserModal from '../components/UserModal.vue'
+import { useTags } from '../composables/useTags'
 
 const router       = useRouter()
 const API_BASE     = import.meta.env.VITE_API_URL
@@ -300,6 +269,13 @@ const hashedTags = computed({
 
 // Search results
 const searchResults = ref([])
+const tagSuggestions = ref([])
+const { tags, loadTags } = useTags()
+const mergedTags = computed(() => {
+  const all = [...(tagSuggestions.value || []), ...(filters.tags || [])]
+  const normalized = all.map(t => (t.startsWith('#') ? t : `#${t}`))
+  return Array.from(new Set(normalized))
+})
 
 // Sorting config
 const sortBy   = ref(['distance'])
@@ -399,8 +375,11 @@ function goToProfile() {
 }
 
 // Perform search
-async function performSearch() {
-  targetPage.value = page.value
+async function performSearch(resetPage = true) {
+  if (resetPage) {
+    page.value = 1
+    targetPage.value = 1
+  }
   const params = {
     page:         page.value,
     limit:        apiPageLimit,
@@ -419,6 +398,7 @@ async function performSearch() {
   }
 
   try {
+    // fetch current page
     const { data } = await axios.get(
       `${API_BASE}/users`,
       {
@@ -426,9 +406,20 @@ async function performSearch() {
         params
       }
     )
-    hasNextPage.value = data.length > itemsPerPage
-    const trimmed = hasNextPage.value ? data.slice(0, itemsPerPage) : data
+    const len = Array.isArray(data) ? data.length : 0
+    const trimmed = len > itemsPerPage ? data.slice(0, itemsPerPage) : data
     searchResults.value = trimmed.map(transformUser)
+
+    // probe next page to determine hasNextPage
+    const nextParams = { ...params, page: page.value + 1 }
+    const { data: nextData } = await axios.get(
+      `${API_BASE}/users`,
+      {
+        headers: { Authorization: `Bearer ${authStore.token}` },
+        params: nextParams
+      }
+    )
+    hasNextPage.value = Array.isArray(nextData) && nextData.length > 0
   } catch {
     hasNextPage.value = false
     searchResults.value = []
@@ -439,6 +430,7 @@ function jumpPage(delta) {
   const next = Math.max(1, Math.min(1000, page.value + delta))
   if (next === page.value) return
   page.value = next
+  performSearch(false)
 }
 
 function applyTargetPage() {
@@ -447,10 +439,11 @@ function applyTargetPage() {
     : page.value
   targetPage.value = desired
   if (desired === page.value) {
-    performSearch()
+    performSearch(false)
     return
   }
   page.value = desired
+  performSearch(false)
 }
 
 // Lifecycle
@@ -459,11 +452,13 @@ onMounted(async () => {
   if (profileComplete.value) {
     await performSearch()
   }
+  await loadTags()
+  tagSuggestions.value = tags.value
 })
 
 watch([tab, page, sortBy, sortDesc], ([newTab]) => {
   if (!profileComplete.value) return
-  if (newTab === 'search') performSearch()
+  if (newTab === 'search') performSearch(false)
 })
 </script>
 
@@ -481,7 +476,16 @@ watch([tab, page, sortBy, sortDesc], ([newTab]) => {
   width: min(1100px, 100%);
   margin: 0 auto;
 }
-.page-input {
-  width: clamp(140px, 20vw, 220px);
+.pagination-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+}
+.search-table {
+  width: 100%;
+  overflow-x: auto;
 }
 </style>

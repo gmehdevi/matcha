@@ -10,7 +10,7 @@
             <div class="action-buttons">
               <v-btn text v-if="!editMode" @click="startEdit">Edit Profile</v-btn>
               <v-btn text color="error" v-if="!editMode" @click="deleteProfile">
-                Delete Profile
+                Delete
               </v-btn>
               <v-btn text v-if="editMode" @click="cancelEdit">Cancel</v-btn>
             </div>
@@ -55,6 +55,8 @@
           <CredentialsForm />
         </v-card-text>
       </v-card>
+
+      <RelationHistory class="mt-6 profile-card" />
     </div>
   </v-container>
 </template>
@@ -68,6 +70,7 @@ import { authStore } from '../store/auth'
 import ProfileView from '../components/ProfileView.vue'
 import ProfileEdit from '../components/ProfileEdit.vue'
 import CredentialsForm from '../components/CredentialsForm.vue'
+import RelationHistory from '../components/RelationHistory.vue'
 
 const router = useRouter()
 
@@ -256,6 +259,9 @@ function startEdit() {
   editSuccess.value = ''
   validEdit.value   = false
   editMode.value    = true
+  if (!editForm.location?.x && !editForm.location?.y) {
+    useIpLocation()
+  }
 }
 
 function cancelEdit() {
@@ -435,5 +441,11 @@ async function deleteProfile() {
 }
 .profile-card {
   width: min(900px, 95vw);
+}
+
+@media (max-width: 600px) {
+  .profile-card { width: 100%; }
+  .action-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+  .action-buttons > .v-btn { margin: 0; flex: 1 1 120px; }
 }
 </style>

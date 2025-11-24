@@ -293,26 +293,34 @@ onMounted(loadProfiles)
 <style scoped>
 .deck-wrapper {
   position: absolute;
-  top: 64px; /* keep clear of app bar */
+  top: 72px;
   left: 0;
   right: 0;
   bottom: 0;
   display: flex;
   justify-content: center;
-  align-items: center;
-  overflow: hidden;
+  align-items: flex-start;
+  overflow-y: auto;
+  overflow-x: hidden;
   z-index: 1000;
   border: 2px solid #ccc;
   border-radius: 8px;
-  padding: 1%;
+  padding: clamp(6px, 2vw, 14px);
   box-sizing: border-box;
 }
 
 .card-container {
-  width: min(90vw, 700px);
+  width: min(92vw, 720px);
+  max-height: calc(100vh - 120px);
+  min-height: calc(100vh - 180px);
   position: relative;
   z-index: 1001;
-  padding: 8px;
+  padding: clamp(6px, 2vw, 14px);
+  padding-bottom: clamp(16px, 4vw, 28px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(6px, 2vw, 12px);
+  box-sizing: border-box;
 }
 
 .card-wrapper {
@@ -324,6 +332,16 @@ onMounted(loadProfiles)
 .match-card {
   width: 100%;
   cursor: grab;
+  border-radius: 12px;
+  height: calc(100% - 140px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.match-card :deep(.v-card-title),
+.match-card :deep(.v-card-subtitle) {
+  font-size: clamp(14px, 2.5vw, 20px);
 }
 
 .profile-img {
@@ -333,36 +351,32 @@ onMounted(loadProfiles)
   user-select: none;
   -webkit-user-drag: none;
   pointer-events: none;
-}
-
-.no-select {
-  user-select: none !important;
-  -webkit-user-drag: none !important;
+  border-radius: 12px 12px 0 0;
+  flex: 0 0 auto;
 }
 
 .bio-text {
   width: 100%;
-  height: 6rem;
-  padding: 0.5rem;
-  margin: 1% auto 0;
-  background: rgba(255, 255, 255, 0.8);
-  border-radius: 4px;
+  max-height: 22vh;
+  min-height: 96px;
+  padding: clamp(6px, 2vw, 12px);
+  margin: clamp(6px, 2vw, 12px) auto 0;
+  background: rgba(255, 255, 255, 0.9);
+  border-radius: 8px;
   overflow-y: auto;
   word-break: break-word;
-  z-index: 1;
+  font-size: clamp(12px, 2.3vw, 16px);
+  line-height: 1.4;
+  overflow: auto;
 }
 
-.bio-text::-webkit-scrollbar {
-  width: 6px;
-}
-.bio-text::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 0, 0, 0.2);
-  border-radius: 3px;
-}
+.bio-text::-webkit-scrollbar { width: 6px; }
+.bio-text::-webkit-scrollbar-thumb { background-color: rgba(0, 0, 0, 0.2); border-radius: 3px; }
 
 .controls {
   width: 100%;
   display: flex;
+  align-items: center;
   justify-content: center;
   gap: 16px;
   margin-top: 2%;
@@ -371,13 +385,18 @@ onMounted(loadProfiles)
 }
 
 .controls .v-btn {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
+  width: clamp(48px, 12vw, 72px);
+  height: clamp(48px, 12vw, 72px);
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  display: inline-flex !important;
 }
 
-.controls .v-btn:hover {
-  background-color: rgba(0, 0, 0, 0.1) !important;
+.controls .v-btn .v-icon {
+  font-size: clamp(18px, 4.5vw, 26px);
+  line-height: 1;
+  vertical-align: middle;
 }
 
 .nav-overlay {
@@ -393,19 +412,15 @@ onMounted(loadProfiles)
 .nav-btn {
   pointer-events: auto;
   position: absolute;
-  top: 40%;
+  top: 45%;
   transform: translateY(-50%);
   background-color: rgba(255, 255, 255, 0.8);
   z-index: 4;
 }
 
-.nav-btn.left {
-  left: 0;
-}
+.nav-btn.left { left: 0; }
+.nav-btn.right { right: 0; }
 
-.nav-btn.right {
-  right: 0;
-}
 .error-banner {
   position: absolute;
   top: 8px;
@@ -413,5 +428,17 @@ onMounted(loadProfiles)
   transform: translateX(-50%);
   z-index: 1200;
   width: 80%;
+}
+
+@media (max-width: 600px) {
+  .deck-wrapper { top: 64px; padding: 10px; }
+  .card-container { width: 100vw; padding: 10px; max-height: calc(100vh - 130px); }
+  .controls { gap: 12px; }
+}
+
+@media (max-height: 700px) {
+  .deck-wrapper { top: 60px; }
+  .card-container { max-height: calc(100vh - 120px); }
+  .bio-text { max-height: 18vh; }
 }
 </style>
