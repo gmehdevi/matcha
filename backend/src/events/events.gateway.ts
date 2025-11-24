@@ -136,7 +136,7 @@ export class EventsGateway implements OnGatewayConnection, OnGatewayDisconnect {
 
       await dbClient.query("COMMIT;");
     } catch (e) {
-      dbClient.query("ROLLEBACK;");
+      await dbClient.query("ROLLBACK;");
       console.log("Error in socket query");
       throw e;
     } finally {

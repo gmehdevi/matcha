@@ -43,6 +43,22 @@ export class RelationsController {
       await client.query("BEGIN");
       await client.query(format("SET LOCAL rls.authId = %L", req.user.authUserId));
 
+      //disallow interact without a profile picture
+      const profileCheck = await client.query(
+        `SELECT profile FROM users WHERE auth_user_id = get_current_auth_user_id() LIMIT 1`,
+      );
+      if (
+        profileCheck.rowCount !== 1 ||
+        profileCheck.rows[0].profile === null ||
+        profileCheck.rows[0].profile === ""
+      ) {
+        await client.query("ROLLBACK");
+        throw new HttpException(
+          "Add a profile picture before interacting with other users",
+          HttpStatus.FORBIDDEN,
+        );
+      }
+
       // TODO when scrolling around viewing profiles, it's constantly posting viewed and this is overwriting the status!
       const res = await client.query(
         `INSERT INTO relations (liker_id, liked_id, status) VALUES ($1, $2, $3)

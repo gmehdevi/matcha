@@ -1,6 +1,6 @@
 <template>
   <v-container class="d-flex flex-column align-center justify-center">
-    <v-card v-if="state !== 'verifying'" max-width="500" class="pa-6 text-center" elevation="2">
+    <v-card v-if="state !== 'verifying'" class="pa-6 text-center auth-card" elevation="2">
       <v-alert v-if="state === 'verified'" type="success" class="mb-6" variant="tonal">
         Email verified successfully!
       </v-alert>
@@ -137,7 +137,6 @@ const sendVerificationEmail = async () => {
       state.value = 'email-send-failed'
     }
   } catch (e) {
-    console.error('Error sending verification email:', e)
     // Check if the error is due to unauthorized access
     if (e.response && e.response.status === 401) {
       state.value = 'unauthorized'
@@ -177,7 +176,6 @@ onMounted(async () => {
         state.value = 'verification-failed'
       }
     } catch (err) {
-      console.error('Error verifying email:', err)
 
       // Check if the error is due to unauthorized access (401)
       if (err.response && err.response.status === 401) {

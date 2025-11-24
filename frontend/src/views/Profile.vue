@@ -3,7 +3,7 @@
   <v-container fluid class="pa-0 profile-container">
     <div class="profile-wrapper">
       <!-- PROFILE CARD -->
-      <v-card class="pa-4">
+      <v-card class="pa-4 profile-card">
         <v-card-title>
           <div>
             <span>My Profile</span>
@@ -48,7 +48,7 @@
       </v-card>
 
       <!-- CREDENTIALS CARD -->
-      <v-card class="pa-4 mt-6" max-width="800">
+      <v-card class="pa-4 mt-6 profile-card">
         <v-card-title>Account Credentials</v-card-title>
         <v-divider />
         <v-card-text>
@@ -71,19 +71,78 @@ import CredentialsForm from '../components/CredentialsForm.vue'
 
 const router = useRouter()
 
-// Helper: normalize incoming data.location into { x: number, y: number }
+// --------- helpers ---------
+
+// normalize incoming data.location into { x: number|null, y: number|null }
 function normalizeLocation(loc) {
   if (!loc) return { x: null, y: null }
   if (typeof loc === 'object' && 'x' in loc && 'y' in loc) {
-    return { x: Number(loc.x), y: Number(loc.y) }
+    const x = Number(loc.x)
+    const y = Number(loc.y)
+    return {
+      x: Number.isFinite(x) ? x : null,
+      y: Number.isFinite(y) ? y : null
+    }
   }
   const str = String(loc).replace(/[()]/g, '')
-  const [x, y] = str.split(',').map(s => parseFloat(s.trim()))
-  if (!isNaN(x) && !isNaN(y)) return { x, y }
+  const [xRaw, yRaw] = str.split(',')
+  const x = parseFloat(xRaw)
+  const y = parseFloat(yRaw)
+  if (Number.isFinite(x) && Number.isFinite(y)) return { x, y }
   return { x: null, y: null }
 }
 
-// reactive user data
+// sanitize location *before* sending to backend
+// - returns { x, y } if both finite numbers
+// - returns undefined if invalid (so we don't include "location" in payload at all)
+function sanitizeOutgoingLocation(loc) {
+  if (!loc || typeof loc !== 'object') return undefined
+  const x = Number(loc.x)
+  const y = Number(loc.y)
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return undefined
+  return { x, y }
+}
+
+// safe trim helper
+function trimString(v) {
+  return typeof v === 'string' ? v.trim() : ''
+}
+
+// sanitize string array (interests, pictures, etc.)
+function sanitizeStringArray(arr, { max = 50 } = {}) {
+  if (!Array.isArray(arr)) return []
+  const seen = new Set()
+  const out = []
+  for (const item of arr) {
+    if (typeof item !== 'string') continue
+    const s = item.trim()
+    if (!s) continue
+    if (seen.has(s)) continue
+    seen.add(s)
+    out.push(s)
+    if (out.length >= max) break
+  }
+  return out
+}
+
+// validate/sanitize birthday (YYYY-MM-DD-ish)
+function sanitizeBirthday(v) {
+  const s = trimString(v)
+  if (!s) return undefined
+  const d = new Date(s)
+  if (Number.isNaN(d.getTime())) return undefined
+  // Keep original string format if backend expects date string
+  return s
+}
+
+// allowed genders & preferences (front-end guard)
+// adjust preferences list to whatever your backend expects
+const genders = ['male','female','other']
+const preferences = ['male','female','other','both']
+
+// --------- reactive state ---------
+
+// user data as used by view
 const user = reactive({
   email:         '',
   bio:           '',
@@ -91,12 +150,16 @@ const user = reactive({
   last_name:     '',
   gender:        '',
   preference:    '',
+  fame_rating:   null,
+  relation_to_me: null,
+  relation_by_me: null,
+  is_connected:  false,
   interests:     [],
   profile:       '',
   pictures:      [],
   location:      { x: null, y: null },
   birthday:      '',
-  last_connect:  ''          // <-- added field
+  last_connect:  ''
 })
 
 const editMode   = ref(false)
@@ -116,28 +179,29 @@ const editForm   = reactive({
 const editError   = ref('')
 const editSuccess = ref('')
 
-// validation rules
+// validation rules (used by ProfileEdit)
 const rules = {
   required: v => !!v || 'Required',
   email:    v => /.+@.+\..+/.test(v) || 'E-mail must be valid',
-  minLen:   v => v.length >= 3 || 'At least 3 characters',
+  minLen:   v => (v?.length ?? 0) >= 3 || 'At least 3 characters',
   maxLen:   max => v => (v?.length ?? 0) <= max || `At most ${max} chars`,
-  minTags:  v => v.length >= 1 || 'At least one tag',
-  maxTags:  v => v.length <= 10 || 'No more than 10 tags',
+  minTags:  v => (v?.length ?? 0) >= 1 || 'At least one tag',
+  maxTags:  v => (v?.length ?? 0) <= 10 || 'No more than 10 tags',
   birthday: v => {
     if (!v) return true
     const today = new Date()
     const bd = new Date(v)
+    if (Number.isNaN(bd.getTime())) return 'Invalid date'
     let age = today.getFullYear() - bd.getFullYear()
     const m = today.getMonth() - bd.getMonth()
     if (m < 0 || (m === 0 && today.getDate() < bd.getDate())) age--
     return age >= 18 || 'You must be at least 18 years old'
   }
 }
-const genders = ['male','female','other']
 
-// load profile on mount
-onMounted(async () => {
+// --------- load profile on mount ---------
+
+  onMounted(async () => {
   if (!authStore.token) return
   try {
     const { data } = await axios.get(
@@ -145,8 +209,8 @@ onMounted(async () => {
       { headers: { Authorization: `Bearer ${authStore.token}` } }
     )
     if (data.mustVerify) {
-      router.push({ name: 'Verify' });
-      return ;
+      router.push({ name: 'Verify' })
+      return
     }
     Object.assign(user, {
       email:        data.email,
@@ -155,19 +219,26 @@ onMounted(async () => {
       last_name:    data.last_name,
       gender:       data.gender     || '',
       preference:   data.preference || '',
+      fame_rating:  data.fame_rating ?? null,
+      relation_to_me: data.them_to_me ?? null,
+      relation_by_me: data.me_to_them ?? null,
+      is_connected: Boolean(data.is_connected),
       interests:    Array.isArray(data.interests) ? data.interests : [],
       profile:      data.profile    || '',
       pictures:     Array.isArray(data.pictures) ? data.pictures : [],
       location:     normalizeLocation(data.location),
       birthday:     data.birthday   || '',
-      last_connect: data.last_connect || ''    // <-- assign last_connect
+      last_connect: data.last_connect || ''
     })
   } catch (err) {
-    console.error('Failed to fetch profile', err)
+    editError.value = 'Unable to load your profile. Please sign in again.'
+    authStore.removeToken()
+    router.replace({ name: 'Home' })
   }
 })
 
-// edit-mode toggles
+// --------- edit-mode toggles ---------
+
 function startEdit() {
   Object.assign(editForm, {
     bio:         user.bio,
@@ -186,11 +257,13 @@ function startEdit() {
   validEdit.value   = false
   editMode.value    = true
 }
+
 function cancelEdit() {
   editMode.value = false
 }
 
-// geolocation
+// --------- geolocation ---------
+
 function getLocation() {
   editError.value = ''
   if (!navigator.geolocation) {
@@ -224,42 +297,100 @@ async function useIpLocation() {
   }
 }
 
-// save changes
+// --------- build strictly validated payload ---------
+
+function buildUpdatePayloadFromEditForm() {
+  const payload = {}
+
+  // Strings
+  const bio = trimString(editForm.bio)
+  if (bio) payload.bio = bio
+
+  const firstName = trimString(editForm.firstName)
+  if (firstName) payload.firstName = firstName
+
+  const lastName = trimString(editForm.lastName)
+  if (lastName) payload.lastName = lastName
+
+  const gender = trimString(editForm.gender)
+  if (genders.includes(gender)) {
+    payload.gender = gender
+  }
+
+  const pref = trimString(editForm.preference)
+  if (preferences.includes(pref)) {
+    payload.preference = pref
+  }
+
+  // Arrays
+  const interests = sanitizeStringArray(editForm.interests, { max: 10 })
+  if (interests.length) {
+    payload.interests = interests
+  } else {
+    // you can decide whether empty interests means "clear all" or "leave as is"
+    // leaving it out means "leave as is"
+  }
+
+  const pictures = sanitizeStringArray(editForm.pictures, { max: 10 })
+  if (pictures.length) {
+    payload.pictures = pictures
+  }
+
+  // Location
+  const safeLoc = sanitizeOutgoingLocation(editForm.location)
+  if (safeLoc) {
+    payload.location = safeLoc
+  }
+
+  // Birthday
+  const bd = sanitizeBirthday(editForm.birthday)
+  if (bd) {
+    payload.birthday = bd
+  }
+
+  return payload
+}
+
+// --------- save changes ---------
+
 async function saveEdit() {
-  if (!validEdit.value) return
+  // form-level rules already ran, but we still guard here
+  if (!validEdit.value) {
+    editError.value = 'Please fix validation errors before saving.'
+    return
+  }
+
   try {
     editError.value   = ''
     editSuccess.value = ''
-    const payload = {
-      bio:         editForm.bio,
-      firstName:   editForm.firstName,
-      lastName:    editForm.lastName,
-      gender:      editForm.gender,
-      preference:  editForm.preference,
-      interests:   editForm.interests,
-      profile:     editForm.profile,
-      pictures:    editForm.pictures,
-      location:    editForm.location,
-      birthday:    editForm.birthday
+
+    const payload = buildUpdatePayloadFromEditForm()
+
+    if (!Object.keys(payload).length) {
+      editError.value = 'Nothing to update.'
+      return
     }
+
     const { data } = await axios.put(
       `${import.meta.env.VITE_API_URL}/users/me`,
       payload,
       { headers: { Authorization:`Bearer ${authStore.token}` } }
     )
 
+    // map backend row back into user state
     Object.assign(user, {
-      bio:         data.bio        || user.bio,
-      first_name:  data.firstName  || user.first_name,
-      last_name:   data.lastName   || user.last_name,
-      gender:      data.gender     || user.gender,
-      preference:  data.preference || user.preference,
+      bio:         data.bio        ?? user.bio,
+      first_name:  data.first_name ?? user.first_name,
+      last_name:   data.last_name  ?? user.last_name,
+      gender:      data.gender     ?? user.gender,
+      preference:  data.preference ?? user.preference,
       interests:   Array.isArray(data.interests) ? data.interests : user.interests,
-      profile:     data.profile    || user.profile,
+      profile:     data.profile    ?? user.profile,
       pictures:    Array.isArray(data.pictures) ? data.pictures : user.pictures,
       location:    normalizeLocation(data.location),
-      birthday:    data.birthday   || user.birthday,
-      // last_connect is read-only, so we leave it unchanged
+      birthday:    data.birthday   ?? user.birthday,
+      is_connected: data.is_connected ?? user.is_connected,
+      // last_connect is read-only; we don't touch it here
     })
 
     editSuccess.value = 'Profile updated successfully.'
@@ -269,7 +400,8 @@ async function saveEdit() {
   }
 }
 
-// delete
+// --------- delete ---------
+
 async function deleteProfile() {
   if (!window.confirm('Delete your profile?')) return
   try {
@@ -280,7 +412,7 @@ async function deleteProfile() {
     authStore.removeToken()
     router.push({ name: 'Register' })
   } catch (err) {
-    console.error('Delete failed', err)
+    editError.value = 'Failed to delete profile. Please try again.'
   }
 }
 </script>
@@ -295,5 +427,8 @@ async function deleteProfile() {
 }
 .action-buttons > .v-btn {
   margin: 0 8px;
+}
+.profile-card {
+  width: min(900px, 95vw);
 }
 </style>

@@ -1,6 +1,6 @@
 <template>
   <v-container class="d-flex flex-column align-center justify-center fill-height">
-    <v-card max-width="500" class="pa-6 text-center" elevation="2">
+    <v-card class="pa-6 text-center auth-card" elevation="2">
       <v-alert v-if="state === 'reset-success'" type="success" class="mb-6" variant="tonal">
         Password reset successfully!
       </v-alert>
@@ -116,8 +116,7 @@ const sendResetEmail = async () => {
     state.value = 'email-sent';
   } catch (err) {
     state.value = 'email-failed';
-    console.log("ERR", err);
-    message.value = err.response.data.message;
+    message.value = err.response?.data?.message || ''
   } finally {
     loading.value = false;
   }
@@ -138,10 +137,15 @@ const submit = async () => {
 
   } catch (err) {
     state.value = 'reset-failed'
-    console.log("ERROR", err);
-    message.value = err.response.data.message;
+    message.value = err.response?.data?.message || ''
   } finally {
     loading.value = false
   }
 }
 </script>
+
+<style scoped>
+.auth-card {
+  width: min(520px, 90vw);
+}
+</style>

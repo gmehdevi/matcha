@@ -1,6 +1,6 @@
 <template>
-  <v-container>
-    <v-card class="pa-4" max-width="500" mx-auto>
+  <v-container class="d-flex justify-center">
+    <v-card class="pa-4 auth-card">
       <v-card-title>Register</v-card-title>
       <v-card-text>
         <v-form ref="formRef" v-model="valid">
@@ -107,3 +107,9 @@ const onRegister = async () => {
   }
 }
 </script>
+
+<style scoped>
+.auth-card {
+  width: min(520px, 90vw);
+}
+</style>

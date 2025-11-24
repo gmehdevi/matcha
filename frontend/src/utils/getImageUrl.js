@@ -14,7 +14,6 @@ export async function getImageUrl(url) {
     const blob = await res.blob()
     return URL.createObjectURL(blob)
   } catch (e) {
-    console.error('Image fetch failed:', e)
     return ''
   }
 }

@@ -9,7 +9,7 @@
       color="info"
       location="bottom left"
       :style="{ bottom: `${16 + idx * 72}px` }"
-      @after-leave="onClose()"
+      @after-leave="onClose(note.id)"
     >
       <div v-if="note.message">
         {{ note.message }}
@@ -25,31 +25,43 @@
 </template>
 
 <script setup>
-import { reactive, watch, onMounted } from "vue"
+import { reactive, watch, onMounted, onUnmounted } from "vue"
 import { notifications } from "../store/notifications"
 
 const visible = reactive({})
 
+// whenever the list of notification IDs changes, show the new ones
 watch(
   () => notifications.list.map(n => n.id),
   ids => {
-    ids.forEach(id => (visible[id] = true))
+    ids.forEach(id => {
+      // if it's a new notification, open its snackbar
+      if (!(id in visible)) {
+        visible[id] = true
+      }
+    })
   }
 )
 
-function onClose() {
-  const ids = notifications.list.map(n => n.id)
-  if (ids.length) {
-    notifications.markSeen(ids)
-  }
-  Object.keys(visible).forEach(id => delete visible[id])
+function onClose(id) {
+  if (!id) return
+
+  // mark only this notification as seen
+  notifications.markSeen([id])
+
+  // remove its visibility entry
+  delete visible[id]
 }
 
-
-
 onMounted(() => {
-  notifications.fetch()
+  // init will ensure socket, fetch initial list,
+  // and register its 'new_message' listener
   notifications.init()
+})
+
+onUnmounted(() => {
+  // clean up the notifications listener on logout / unmount
+  notifications.destroy()
 })
 </script>
 

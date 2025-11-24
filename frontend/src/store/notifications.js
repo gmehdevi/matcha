@@ -5,7 +5,12 @@ import axios from "axios";
 import { authStore } from "./auth";
 import { chatStore } from "./chatStore";
 
-const API = import.meta.env.VITE_API_URL.replace(/\/$/, "");
+const API = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
+// prevent re-attaching listeners / re-showing dismissed notifications
+let initialized = false;
+let newMsgHandler = null;
+const dismissed = new Set(); // IDs that were already closed on the client
 
 export const notifications = reactive({
   list: [],
@@ -30,13 +35,17 @@ export const notifications = reactive({
 
       this.list = res.data
         .filter(n =>
-          // always keep notification and system_message
-          n.kind === "notification" ||
-          n.kind === "system_message" ||
-          // include chat_message only if it's not for the active convo
-          (n.kind === "chat_message" &&
-            n.by_user_id  !== activeId &&
-            n.for_user_id !== activeId)
+          // do not show notifications the user already dismissed locally
+          !dismissed.has(n.message_id) &&
+          (
+            // always keep notification and system_message
+            n.kind === "notification" ||
+            n.kind === "system_message" ||
+            // include chat_message only if it's not for the active convo
+            (n.kind === "chat_message" &&
+              n.by_user_id  !== activeId &&
+              n.for_user_id !== activeId)
+          )
         )
         .map(n => ({
           id:      n.message_id,
@@ -44,8 +53,8 @@ export const notifications = reactive({
           raw:     n,
           timeout: 3000,
         }));
-    } catch (err) {
-      console.error("[notifications] fetch failed", err);
+    } catch {
+      this.list = [];
     }
   },
 
@@ -54,6 +63,10 @@ export const notifications = reactive({
    */
   async markSeen(ids) {
     if (!ids?.length) return;
+
+    // mark locally so fetch() never re-adds them
+    ids.forEach(id => dismissed.add(id));
+
     try {
       await axios.put(
         `${API}/notifications/viewed`,
@@ -64,32 +77,56 @@ export const notifications = reactive({
         const idx = this.list.findIndex(n => n.id === id);
         if (idx !== -1) this.list.splice(idx, 1);
       });
-    } catch (err) {
-      console.error("[notifications] markSeen failed", err);
+    } catch {
+      // Keep entries in the list so they can be retried on next fetch.
     }
   },
 
   /**
-   * Initialize: do an initial fetch, then bind WS.
+   * Initialize: ensure socket is connected, do an initial fetch,
+   * then bind WS exactly once.
    */
   init() {
     if (!authStore.token) return;
+    if (initialized) return;          // <-- prevent double init
+    initialized = true;
 
-    this.fetch();
+    // ensure socket is up (harmless if App already called connectSocket)
     connectSocket();
 
-    socket.on("new_message", msg => {
-      // skip re-fetch if it's a chat_message for the open convo
+    // initial load
+    this.fetch();
+
+    // store handler so we can off() it
+    newMsgHandler = (msg) => {
       const activeId = chatStore.activeConversationId.value;
+
+      // skip re-fetch if it's a chat_message for the open convo
       if (
         msg.kind === "chat_message" &&
         (msg.by_user_id === activeId || msg.for_user_id === activeId)
       ) {
         return;
       }
+
       // otherwise re-fetch all notifications
       this.fetch();
-    });
+    };
+
+    socket.on("new_message", newMsgHandler);
+  },
+
+  /**
+   * Optional: used on logout / NotificationCenter unmount.
+   */
+  destroy() {
+    if (!initialized) return;
+    initialized = false;
+
+    if (newMsgHandler) {
+      socket.off("new_message", newMsgHandler);
+      newMsgHandler = null;
+    }
   },
 });
 

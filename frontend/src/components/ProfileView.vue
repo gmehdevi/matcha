@@ -37,12 +37,24 @@
       <v-list-item-subtitle>{{ user.preference }}</v-list-item-subtitle>
     </v-list-item>
 
+    <!-- Fame rating -->
+    <v-list-item v-if="fameLabel">
+      <v-list-item-title>Fame rating</v-list-item-title>
+      <v-list-item-subtitle>{{ fameLabel }}</v-list-item-subtitle>
+    </v-list-item>
+
+    <!-- Relation status -->
+    <v-list-item v-if="relationLabel">
+      <v-list-item-title>Relation</v-list-item-title>
+      <v-list-item-subtitle>{{ relationLabel }}</v-list-item-subtitle>
+    </v-list-item>
+
     <!-- Interests -->
-    <v-list-item v-if="user.interests.length">
+    <v-list-item v-if="safeInterests.length">
       <v-list-item-title>Interests</v-list-item-title>
       <v-list-item-subtitle>
         <v-chip-group multiple>
-          <v-chip v-for="tag in user.interests" :key="tag">{{ tag }}</v-chip>
+          <v-chip v-for="tag in safeInterests" :key="tag">{{ tag }}</v-chip>
         </v-chip-group>
       </v-list-item-subtitle>
     </v-list-item>
@@ -61,12 +73,12 @@
     </v-list-item>
 
     <!-- Additional Pictures -->
-    <v-list-item v-if="user.pictures.length">
+    <v-list-item v-if="safePictures.length">
       <v-list-item-title>Additional Pictures</v-list-item-title>
       <v-list-item-subtitle>
         <div class="d-flex flex-wrap">
           <secure-image
-            v-for="(pic, idx) in user.pictures"
+            v-for="(pic, idx) in safePictures"
             :key="idx"
             :src="pic"
             alt="Pic"
@@ -85,10 +97,17 @@
       </v-list-item-subtitle>
     </v-list-item>
 
-    <!-- Last Connect -->
-    <v-list-item v-if="user.last_connect">
-      <v-list-item-title>Last Connect</v-list-item-title>
-      <v-list-item-subtitle>{{ formattedLastConnect }}</v-list-item-subtitle>
+    <!-- Status -->
+    <v-list-item v-if="connectionLabel">
+      <v-list-item-title>Status</v-list-item-title>
+      <v-list-item-subtitle class="d-flex align-center">
+        <v-icon
+          size="small"
+          class="mr-2"
+          :color="statusColor"
+        >mdi-circle</v-icon>
+        {{ connectionLabel }}
+      </v-list-item-subtitle>
     </v-list-item>
   </v-list>
 
@@ -126,6 +145,28 @@ const props = defineProps({
 
 const lightbox     = ref(false)
 const currentImage = ref('')
+const safeInterests = computed(() =>
+  Array.isArray(props.user.interests) ? props.user.interests : []
+)
+const safePictures = computed(() =>
+  Array.isArray(props.user.pictures) ? props.user.pictures : []
+)
+
+const fameLabel = computed(() => {
+  const fr = props.user.fame_rating
+  if (fr === null || fr === undefined) return ""
+  return Number(fr).toFixed(2)
+})
+
+const relationLabel = computed(() => {
+  const meToThem = props.user.me_to_them ?? props.user.relation_by_me
+  const themToMe = props.user.them_to_me ?? props.user.relation_to_me
+  if (!meToThem && !themToMe) return ""
+  const parts = []
+  if (meToThem) parts.push(`You -> them: ${meToThem}`)
+  if (themToMe) parts.push(`Them -> you: ${themToMe}`)
+  return parts.join(" | ")
+})
 
 function openLightbox(src) {
   currentImage.value = src
@@ -155,6 +196,18 @@ const formattedLastConnect = computed(() => {
     minute: '2-digit'
   })
 })
+
+const isOnline = computed(() => Boolean(props.user.is_connected))
+
+const connectionLabel = computed(() => {
+  if (isOnline.value) return "Online now"
+  if (formattedLastConnect.value) {
+    return `Last seen ${formattedLastConnect.value}`
+  }
+  return ""
+})
+
+const statusColor = computed(() => (isOnline.value ? "success" : "grey"))
 </script>
 
 <style scoped>

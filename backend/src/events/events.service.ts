@@ -8,7 +8,7 @@ export class EventsService {
     const client = await pool.connect();
 
     try {
-      client.query("BEGIN");
+      await client.query("BEGIN");
 
       await client.query(format("SET LOCAL rls.authId = %L", auth_user_id));
 
@@ -27,7 +27,7 @@ export class EventsService {
       );
       return res.rows;
     } catch (e) {
-      client.query("ROLLBACK");
+      await client.query("ROLLBACK");
       console.error("Error with ws request", e);
     } finally {
       client.release();
@@ -39,7 +39,7 @@ export class EventsService {
     const client = await pool.connect();
 
     try {
-      client.query("BEGIN");
+      await client.query("BEGIN");
 
       await client.query(format("SET LOCAL rls.authId = %L", auth_user_id));
 
@@ -66,7 +66,7 @@ export class EventsService {
       );
       return res.rows;
     } catch (e) {
-      client.query("ROLLBACK");
+      await client.query("ROLLBACK");
       console.error("Error with ws request", e);
     } finally {
       client.release();

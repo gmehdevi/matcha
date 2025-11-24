@@ -1,6 +1,15 @@
 <!-- File: ProfileEdit.vue -->
 <template>
   <v-form ref="formRef" v-model="localValid">
+    <v-alert
+      v-if="uploadError"
+      type="error"
+      density="compact"
+      class="mb-4"
+    >
+      {{ uploadError }}
+    </v-alert>
+
     <!-- Bio -->
     <v-textarea
       v-model="editForm.bio"
@@ -135,9 +144,10 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:valid', 'get-location', 'use-ip'])
 
-const formRef    = ref(null)
-const menu       = ref(false)
-const localValid = ref(props.valid)
+const formRef     = ref(null)
+const menu        = ref(false)
+const localValid  = ref(props.valid)
+const uploadError = ref('')
 watch(() => props.valid, v => (localValid.value = v))
 watch(localValid,    v => emit('update:valid', v))
 
@@ -186,6 +196,7 @@ const uploadBaseUrl = import.meta.env.VITE_API_URL
 async function onProfileFileSelected(e) {
   const file = e.target.files?.[0]
   if (!file) return
+  uploadError.value = ''
   const formData = new FormData()
   formData.append('file', file)
   try {
@@ -194,8 +205,8 @@ async function onProfileFileSelected(e) {
       { headers: { 'Content-Type': 'multipart/form-data', Authorization: `Bearer ${authStore.token}` } }
     )
     props.editForm.profile = `${uploadBaseUrl}/upload/${data.filename}`
-  } catch (err) {
-    console.error('Upload failed', err)
+  } catch {
+    uploadError.value = 'Upload failed. Please try again.'
   }
   e.target.value = ''
 }
@@ -203,6 +214,7 @@ async function onProfileFileSelected(e) {
 async function onAdditionalFilesSelected(e) {
   const files = Array.from(e.target.files || [])
   if (!files.length) return
+  uploadError.value = ''
   const uploaded = []
   for (const file of files) {
     const formData = new FormData()
@@ -213,8 +225,8 @@ async function onAdditionalFilesSelected(e) {
         { headers: { 'Content-Type': 'multipart/form-data', Authorization: `Bearer ${authStore.token}` } }
       )
       uploaded.push(`${uploadBaseUrl}/upload/${data.filename}`)
-    } catch (err) {
-      console.error('Upload failed', err)
+    } catch {
+      uploadError.value = 'One or more uploads failed. Please retry.'
     }
   }
   props.editForm.pictures = [...(props.editForm.pictures||[]), ...uploaded]

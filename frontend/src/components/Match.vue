@@ -1,5 +1,14 @@
 <template>
   <div class="deck-wrapper">
+    <v-alert
+      v-if="errorMessage"
+      type="error"
+      density="compact"
+      class="error-banner"
+    >
+      {{ errorMessage }}
+    </v-alert>
+
     <div v-if="current" class="card-container">
 
       <div
@@ -78,12 +87,13 @@ import { authStore } from '../store/auth'
 import SecureImage from './SecureImage.vue'
 
 const API_BASE        = import.meta.env.VITE_API_URL
-const perPage         = 5
 const refillThreshold = 2
 
 // profiles buffer & pagination
 const profiles = ref([])
 const page     = ref(1)
+const errorMessage = ref('')
+const currentUser  = ref(null)
 
 // track which profiles we've already marked viewed
 const viewedProfiles = new Set()
@@ -159,8 +169,11 @@ async function postRelation(userId, status) {
       { status },
       { headers: { Authorization: `Bearer ${authStore.token}` } }
     )
-  } catch (err) {
-    console.error('Failed to post relation', userId, status, err)
+    errorMessage.value = ''
+    return true
+  } catch {
+    errorMessage.value = 'Could not update relation. Please try again.'
+    return false
   }
 }
 
@@ -181,6 +194,13 @@ function onImageLoad() {
 async function handleSwipe(status) {
   if (!current.value) return
   const dbId = current.value.auth_user_id
+  if (
+    status === 'liked' &&
+    (!currentUser.value || !currentUser.value.profile)
+  ) {
+    errorMessage.value = 'Add a profile picture before liking users.'
+    return
+  }
   await postRelation(dbId, status)
   profiles.value.shift()
   imageIndex.value = 0
@@ -197,8 +217,9 @@ async function handleBlock() {
       { status: 'blocked' },
       { headers: { Authorization: `Bearer ${authStore.token}` } }
     )
-  } catch (err) {
-    console.error('Failed to block user', dbId, err)
+    errorMessage.value = ''
+  } catch {
+    errorMessage.value = 'Could not block user. Please try again.'
   }
   profiles.value.shift()
   imageIndex.value = 0
@@ -208,6 +229,7 @@ async function handleBlock() {
 // fetch a page of recommended profiles
 async function loadProfiles() {
   if (!authStore.token) return
+  errorMessage.value = ''
 
   let user_gender = ''
   let user_pref   = ''
@@ -221,6 +243,7 @@ async function loadProfiles() {
     .catch(() => null)
 
   if (user) {
+    currentUser.value = user
     user_gender = user.gender
     user_pref   = user.preference
   }
@@ -239,7 +262,6 @@ async function loadProfiles() {
     })
     // advance to next page regardless of result
     page.value += 1
-    console.log('Fetched profiles:', data.length, 'Page:', page.value)
 
     if (Array.isArray(data) && data.length) {
       data.forEach(u => {
@@ -249,9 +271,8 @@ async function loadProfiles() {
       })
       profiles.value.push(...data)
     }
-    console.log('Loaded profiles:', data.length, 'Total:', profiles.value.length)
-  } catch (err) {
-    console.error('Failed to load profiles', err)
+  } catch {
+    errorMessage.value = 'Could not load more profiles right now.'
   }
 }
 
@@ -272,7 +293,10 @@ onMounted(loadProfiles)
 <style scoped>
 .deck-wrapper {
   position: absolute;
-  inset: 0;
+  top: 64px; /* keep clear of app bar */
+  left: 0;
+  right: 0;
+  bottom: 0;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -285,10 +309,10 @@ onMounted(loadProfiles)
 }
 
 .card-container {
-  width: 50%;
-  max-width: 600px;
+  width: min(90vw, 700px);
   position: relative;
   z-index: 1001;
+  padding: 8px;
 }
 
 .card-wrapper {
@@ -342,6 +366,7 @@ onMounted(loadProfiles)
   justify-content: center;
   gap: 16px;
   margin-top: 2%;
+  padding: 8px;
   z-index: 1;
 }
 
@@ -380,5 +405,13 @@ onMounted(loadProfiles)
 
 .nav-btn.right {
   right: 0;
+}
+.error-banner {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1200;
+  width: 80%;
 }
 </style>

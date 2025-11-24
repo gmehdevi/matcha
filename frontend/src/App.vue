@@ -89,7 +89,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import axios from 'axios'
 import { authStore } from './store/auth'
-import { connectSocket } from './services/socket.js'
+import { connectSocket, disconnectSocket } from './services/socket.js'
 import NotificationCenter from './components/NotificationCenter.vue'
 
 export default {
@@ -116,6 +116,7 @@ export default {
     })
 
     function logout() {
+      disconnectSocket()
       authStore.removeToken()
       router.push({ name: 'Home' })
     }

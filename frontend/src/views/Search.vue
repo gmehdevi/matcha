@@ -21,7 +21,7 @@
 
     <!-- Search interface -->
     <div v-else class="search-wrapper">
-      <v-card class="pa-4" max-width="800" mx-auto>
+      <v-card class="pa-4 responsive-card" elevation="2">
           <v-divider class="mb-4" />
           <v-card-text>
             <v-form @submit.prevent="performSearch">
@@ -73,13 +73,6 @@
                     v-model="filters.order"
                     label="Order"
                     :items="['asc','desc']"
-                    thumb-label
-                  />
-                  <v-number-input
-                    v-model="filters.page"
-                    label="Page"
-                    :min="1"
-                    :max="1000"
                     thumb-label
                   />
                 </v-col>
@@ -155,6 +148,73 @@
             >{{ tag }}</v-chip>
           </template>
         </v-data-table>
+
+        <div class="d-flex flex-wrap align-center ga-3 mt-4">
+          <v-chip color="primary" variant="tonal">Page {{ page }}</v-chip>
+
+          <v-btn
+            variant="text"
+            density="comfortable"
+            :disabled="page <= 1 || loading"
+            @click="jumpPage(-5)"
+          >
+            -5
+          </v-btn>
+          <v-btn
+            variant="text"
+            density="comfortable"
+            :disabled="page <= 1 || loading"
+            @click="jumpPage(-1)"
+          >
+            -1
+          </v-btn>
+
+          <v-text-field
+            v-model.number="targetPage"
+            type="number"
+            label="Go to page"
+            hide-details
+            density="compact"
+            class="page-input"
+            :min="1"
+            :max="1000"
+          />
+          <v-btn color="primary" :disabled="loading" @click="applyTargetPage">
+            Go
+          </v-btn>
+
+          <v-btn
+            variant="text"
+            density="comfortable"
+            :disabled="loading"
+            @click="jumpPage(1)"
+          >
+            +1
+          </v-btn>
+          <v-btn
+            variant="text"
+            density="comfortable"
+            :disabled="loading"
+            @click="jumpPage(5)"
+          >
+            +5
+          </v-btn>
+
+          <v-chip
+            v-if="hasNextPage"
+            color="green"
+            variant="outlined"
+          >
+            More results available
+          </v-chip>
+          <v-chip
+            v-else
+            color="grey"
+            variant="text"
+          >
+            End of results
+          </v-chip>
+        </div>
       </v-card>
     </div>
 
@@ -185,6 +245,7 @@ import UserModal from '../components/UserModal.vue'
 const router       = useRouter()
 const API_BASE     = import.meta.env.VITE_API_URL
 const itemsPerPage = 10
+const apiPageLimit = itemsPerPage + 1 // fetch one extra to detect next page
 
 // Loading and current user
 const loading = ref(false)
@@ -206,6 +267,8 @@ const profileComplete = computed(() => {
 // Tabs & pagination
 const tab  = ref('search')
 const page = ref(1)
+const targetPage = ref(1)
+const hasNextPage = ref(false)
 
 // Filters
 const filters = reactive({
@@ -220,7 +283,6 @@ const filters = reactive({
   genderPref:   'any',
   relationToMe: 'any',
   relationByMe: 'any',
-  page:         1,
 })
 
 // Computed to ensure each tag starts with '#'
@@ -338,8 +400,10 @@ function goToProfile() {
 
 // Perform search
 async function performSearch() {
+  targetPage.value = page.value
   const params = {
-    page:         filters.page,
+    page:         page.value,
+    limit:        apiPageLimit,
     minAge:       filters.age[0],
     maxAge:       filters.age[1],
     minFame:      filters.fame[0] / 100,
@@ -362,10 +426,31 @@ async function performSearch() {
         params
       }
     )
-    searchResults.value = data.map(transformUser)
+    hasNextPage.value = data.length > itemsPerPage
+    const trimmed = hasNextPage.value ? data.slice(0, itemsPerPage) : data
+    searchResults.value = trimmed.map(transformUser)
   } catch {
+    hasNextPage.value = false
     searchResults.value = []
   }
+}
+
+function jumpPage(delta) {
+  const next = Math.max(1, Math.min(1000, page.value + delta))
+  if (next === page.value) return
+  page.value = next
+}
+
+function applyTargetPage() {
+  const desired = Number.isFinite(targetPage.value)
+    ? Math.min(1000, Math.max(1, targetPage.value))
+    : page.value
+  targetPage.value = desired
+  if (desired === page.value) {
+    performSearch()
+    return
+  }
+  page.value = desired
 }
 
 // Lifecycle
@@ -392,4 +477,11 @@ watch([tab, page, sortBy, sortDesc], ([newTab]) => {
 .no-break :deep(.v-label) { white-space: nowrap; }
 .ml-4 { margin-left: 16px !important; }
 .ga-4 { gap: 16px; }
+.responsive-card {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+}
+.page-input {
+  width: clamp(140px, 20vw, 220px);
+}
 </style>

@@ -1,6 +1,6 @@
 <template>
     <v-container class="d-flex flex-column align-center justify-center">
-      <v-card class="pa-4" max-width="500" width="100%">
+      <v-card class="pa-4 auth-card">
         <v-card-title>Login</v-card-title>
         <v-card-text>
           <v-form ref="formRef" v-model="valid">
@@ -90,4 +90,10 @@
     }
   };
   </script>
+  
+  <style scoped>
+  .auth-card {
+    width: min(520px, 90vw);
+  }
+  </style>
   
