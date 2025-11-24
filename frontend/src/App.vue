@@ -80,6 +80,7 @@
 
     <v-main>
       <router-view />
+      <GlobalError />
     </v-main>
   </v-app>
 </template>
@@ -91,10 +92,11 @@ import axios from 'axios'
 import { authStore } from './store/auth'
 import { connectSocket, disconnectSocket } from './services/socket.js'
 import NotificationCenter from './components/NotificationCenter.vue'
+import GlobalError from './components/GlobalError.vue'
 
 export default {
   name: 'App',
-  components: { NotificationCenter },
+  components: { NotificationCenter, GlobalError },
   setup() {
     const router = useRouter()
     const drawer = ref(false)
