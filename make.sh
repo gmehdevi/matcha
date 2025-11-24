@@ -153,5 +153,5 @@ if [ "$1" == 'bot' ]; then
   exit
 fi
 
-echo "Usage    ./gen_env.sh [dbreset | restart | cleanenv | genev | seed {?number} | test | bot]"
-echo "typicaly ./gen_env.sh genenv"
+echo "Usage    ./make.sh [dbreset | restart | cleanenv | genev | seed {?number} | test | bot]"
+echo "typicaly ./make.sh genenv"

@@ -3,7 +3,7 @@
 Start development with docker, you can also launch it from a wsl instance, but first run the env generation script, it also makes a database init sql script with a generated password, it's importatnt this file is present when initilising the database. You can follow the instruciton in [BACKEND_NOTES.md](BACKEND_NOTES.md) for setting up the conneciton to pgAdmin.
 
 ```
-./gen_env.sh
+./make.sh
 ```
 
 Then start the container in detached mode
@@ -20,7 +20,7 @@ docker compose rm -s -f
 
 Remove generated env files.
 ```
-./gen_env.sh clean
+./make.sh clean
 ```
 
 ```bash
