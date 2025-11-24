@@ -1,5 +1,17 @@
 import { Transform } from "class-transformer";
-import { IsEmail, IsOptional, IsString } from "class-validator";
+import {
+  IsEmail,
+  IsOptional,
+  IsString,
+  MinLength,
+  MaxLength,
+  Matches,
+} from "class-validator";
+
+const PASSWORD_REGEX =
+  /((?=.*\d)|(?=.*\W+))(?![.\n])(?=.*[A-Z])(?=.*[a-z]).*$/;
+const PASSWORD_MESSAGE =
+  "Password must have upper, lower, number/special char and be 8-20 chars long";
 
 export class CreateAccountDto {
   @Transform(({ value }) => value?.toLowerCase())
@@ -7,6 +19,9 @@ export class CreateAccountDto {
   email: string;
 
   @IsString()
+  @MinLength(8)
+  @MaxLength(20)
+  @Matches(PASSWORD_REGEX, { message: PASSWORD_MESSAGE })
   password: string;
 
   @IsString()
@@ -29,8 +44,11 @@ export class UpdeteAuthUserDto {
   @IsString()
   oldPassword: string;
 
-  @IsString()
   @IsOptional()
+  @IsString()
+  @MinLength(8)
+  @MaxLength(20)
+  @Matches(PASSWORD_REGEX, { message: PASSWORD_MESSAGE })
   newPassword?: string;
 
   @IsEmail()
@@ -48,10 +66,14 @@ export class ForgotPasswordDto {
   code: string;
 
   @IsString()
+  @MinLength(8)
+  @MaxLength(20)
+  @Matches(PASSWORD_REGEX, { message: PASSWORD_MESSAGE })
   newPassword: string;
 }
 
 export class SendPasswordResetEmailDto {
-  @IsString()
+  @Transform(({ value }) => value?.toLowerCase())
+  @IsEmail()
   email: string;
 }

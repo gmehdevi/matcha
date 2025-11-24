@@ -153,9 +153,40 @@ watch(localValid,    v => emit('update:valid', v))
 
 // Birthday helpers
 const today = computed(() => new Date().toISOString().split('T')[0])
-const localDate = ref(props.editForm.birthday || '')
-watch(() => props.editForm.birthday, v => { localDate.value = v || '' })
-watch(localDate, v => { props.editForm.birthday = v })
+function toIsoDateString(value) {
+  if (!value) return ''
+  if (value instanceof Date) {
+    return value.toISOString().split('T')[0]
+  }
+  if (typeof value === 'string') {
+    const trimmed = value.trim()
+    if (!trimmed) return ''
+    const isoMatch = /^\d{4}-\d{2}-\d{2}$/
+    if (isoMatch.test(trimmed)) return trimmed
+    const parsed = new Date(trimmed)
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed.toISOString().split('T')[0]
+    }
+  }
+  return ''
+}
+
+const localDate = ref(toIsoDateString(props.editForm.birthday))
+watch(
+  () => props.editForm.birthday,
+  v => {
+    const iso = toIsoDateString(v)
+    if (iso !== localDate.value) {
+      localDate.value = iso
+    }
+  },
+)
+watch(localDate, v => {
+  const iso = toIsoDateString(v)
+  if (iso !== (props.editForm.birthday || '')) {
+    props.editForm.birthday = iso
+  }
+})
 const formattedBirthday = computed(() => {
   const b = props.editForm.birthday
   if (!b) return ''
