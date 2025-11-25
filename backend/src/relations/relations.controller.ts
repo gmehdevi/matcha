@@ -5,7 +5,6 @@ import {
   HttpStatus,
   Param,
   ParseIntPipe,
-  Get,
   Post,
   Req,
   UseGuards,
@@ -19,51 +18,6 @@ import format = require("pg-format");
 
 @Controller("relations")
 export class RelationsController {
-  @UseGuards(JwtAuthGuard)
-  @Get("history")
-  async history(@Req() req: Request) {
-    if (
-      !(
-        req.user &&
-        req.user.authUserId &&
-        typeof req.user.authUserId === "number"
-      )
-    ) {
-      throw new HttpException("Missing auth id", HttpStatus.FORBIDDEN);
-    }
-
-    const client = await pool.connect();
-    try {
-      await client.query("BEGIN");
-      await client.query(format("SET LOCAL rls.authId = %L", req.user.authUserId));
-      const { rows } = await client.query(
-        `
-        SELECT
-          m.message_id,
-          m.content,
-          m.created_on,
-          m.by_user_id,
-          m.for_user_id,
-          u_by.first_name  AS by_first_name,
-          u_by.last_name   AS by_last_name,
-          u_for.first_name AS for_first_name,
-          u_for.last_name  AS for_last_name
-        FROM messages m
-        LEFT JOIN users u_by  ON u_by.auth_user_id  = m.by_user_id
-        LEFT JOIN users u_for ON u_for.auth_user_id = m.for_user_id
-        WHERE m.kind = 'notification'
-          AND (m.for_user_id = get_current_auth_user_id() OR m.by_user_id = get_current_auth_user_id())
-        ORDER BY m.created_on DESC
-        LIMIT 20
-        `,
-      );
-      await client.query("COMMIT");
-      return rows;
-    } finally {
-      client.release();
-    }
-  }
-
   // POST /api/relations/:id
   @UseGuards(JwtAuthGuard)
   @Post(":id")

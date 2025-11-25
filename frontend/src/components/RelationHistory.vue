@@ -36,34 +36,10 @@ function formatDate(ts) {
 }
 
 function describe(item) {
-  const actorName = [item.by_first_name, item.by_last_name].filter(Boolean).join(' ')
-  const targetName = [item.for_first_name, item.for_last_name].filter(Boolean).join(' ')
-  const actor = item.by_user_id === currentUserId.value ? 'You' : (actorName || 'Someone')
-  const target = item.for_user_id === currentUserId.value ? 'you' : (targetName || 'someone')
+  const actorName = [item.sent_by].filter(Boolean).filter(i => i != 'System').join(' ')
+  const actor = item.by_user_id === currentUserId.value ? 'You' : (actorName)
 
-  const likeEmoji = '❤️'
-  const unlikeEmoji = '💔'
-  const viewEmoji = '👀'
-  const blockEmoji = '🚫'
-  const reportEmoji = '🚩'
-
-  const lower = (item.content || '').toLowerCase()
-  if (lower.includes('viewed')) {
-    return `${viewEmoji} ${actor} viewed ${target}'s profile`
-  }
-  if (lower.includes('liked')) {
-    return `${likeEmoji} ${actor} liked ${target}'s profile`
-  }
-  if (lower.includes('unliked')) {
-    return `${unlikeEmoji} ${actor} unliked ${target}`
-  }
-  if (lower.includes('block')) {
-    return `${blockEmoji} ${actor} blocked ${target}`
-  }
-  if (lower.includes('report')) {
-    return `${reportEmoji} ${actor} reported ${target}`
-  }
-  return `${actor} → ${target}`
+  return `${actor} ${item.content}`;
 }
 
 async function load() {
@@ -77,9 +53,11 @@ async function load() {
     currentUserId.value = me.data?.auth_user_id ?? me.data?.id ?? null
 
     const { data } = await axios.get(
-      `${import.meta.env.VITE_API_URL}/relations/history`,
-      { headers: { Authorization: `Bearer ${authStore.token}` } }
-    )
+      `${import.meta.env.VITE_API_URL}/notifications`,
+      {
+        headers: { Authorization: `Bearer ${authStore.token}` },
+        params: { kind: 'notification, system_message', },
+      })
     items.value = Array.isArray(data) ? data : []
   } catch {
     error.value = 'Could not load activity.'
