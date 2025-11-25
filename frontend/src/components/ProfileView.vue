@@ -1,6 +1,7 @@
 <!-- src/components/ProfileView.vue -->
 <template>
-  <v-list two-line>
+  <div class="profile-view-root">
+    <v-list two-line>
     <!-- Bio -->
     <v-list-item v-if="user.bio">
       <v-list-item-title>Bio</v-list-item-title>
@@ -109,35 +110,39 @@
         {{ connectionLabel }}
       </v-list-item-subtitle>
     </v-list-item>
-  </v-list>
+    </v-list>
 
   <!-- Fullscreen lightbox dialog -->
-  <v-dialog
-    v-model="lightbox"
-    fullscreen
-    hide-overlay
-    transition="dialog-bottom-transition"
-  >
-    <v-card class="lightbox-card">
-      <v-toolbar flat dense>
-        <v-btn icon @click="lightbox = false">
-          <v-icon>mdi-close</v-icon>
-        </v-btn>
-      </v-toolbar>
-      <v-card-text class="lightbox-content">
-        <secure-image
-          :src="currentImage"
-          contain
-          class="lightbox-image"
-        />
-      </v-card-text>
-    </v-card>
-  </v-dialog>
+    <v-dialog
+      v-model="lightbox"
+      fullscreen
+      hide-overlay
+      transition="dialog-bottom-transition"
+    >
+      <v-card class="lightbox-card">
+        <v-toolbar flat dense>
+          <v-btn icon @click="lightbox = false">
+            <v-icon>mdi-close</v-icon>
+          </v-btn>
+        </v-toolbar>
+        <v-card-text class="lightbox-content">
+          <secure-image
+            :src="currentImage"
+            contain
+            class="lightbox-image"
+          />
+        </v-card-text>
+      </v-card>
+    </v-dialog>
+  </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import axios from 'axios'
 import SecureImage from '../components/SecureImage.vue'
+import socket from '../services/socket'
+import { authStore } from '../store/auth'
 
 const props = defineProps({
   user: { type: Object, required: true }
@@ -184,8 +189,9 @@ const formattedBirthday = computed(() => {
   })
 })
 
+const liveLastConnect = ref(null)
 const formattedLastConnect = computed(() => {
-  const lc = props.user.last_connect
+  const lc = liveLastConnect.value
   if (!lc) return ''
   const d = new Date(lc)
   return d.toLocaleString(undefined, {
@@ -197,7 +203,15 @@ const formattedLastConnect = computed(() => {
   })
 })
 
-const isOnline = computed(() => Boolean(props.user.is_connected))
+const socketReady = ref(socket.connected)
+let poll
+onMounted(() => {
+  poll = setInterval(() => (socketReady.value = socket.connected), 1000)
+})
+onBeforeUnmount(() => clearInterval(poll))
+
+const liveOnline = ref(false)
+const isOnline = computed(() => socketReady.value && liveOnline.value)
 
 const connectionLabel = computed(() => {
   if (isOnline.value) return "Online now"
@@ -208,6 +222,43 @@ const connectionLabel = computed(() => {
 })
 
 const statusColor = computed(() => (isOnline.value ? "success" : "grey"))
+
+let statusPoll
+
+async function refreshStatus() {
+  if (!authStore.token || !props.user?.auth_user_id) return
+  try {
+    const { data } = await axios.get(
+      `${import.meta.env.VITE_API_URL}/users/${props.user.auth_user_id}`,
+      { headers: { Authorization: `Bearer ${authStore.token}` } }
+    )
+    liveOnline.value = Boolean(data.is_connected)
+    liveLastConnect.value = data.last_connect || null
+  } catch {
+    /* ignore */
+  }
+}
+
+function updateSocketReady(state) {
+  socketReady.value = state
+  if (state) refreshStatus()
+}
+
+onMounted(() => {
+  socketReady.value = socket.connected
+  refreshStatus()
+  if (!socketReady.value) {
+    statusPoll = setInterval(refreshStatus, 10000)
+  }
+  socket.on('connect', () => updateSocketReady(true))
+  socket.on('disconnect', () => updateSocketReady(false))
+})
+
+onBeforeUnmount(() => {
+  socket.off('connect')
+  socket.off('disconnect')
+  if (statusPoll) clearInterval(statusPoll)
+})
 </script>
 
 <style scoped>
@@ -249,11 +300,50 @@ const statusColor = computed(() => (isOnline.value ? "success" : "grey"))
   padding: 0;
 }
 
-/* Ensure the image always fits in the viewport */
 .lightbox-image {
   max-width: 90vw !important;
   max-height: 90vh !important;
-  width: auto !important;
-  height: auto !important;
+  width: auto     !important;
+  height: auto    !important;
+}
+
+.profile-view-root {
+  max-height: calc(100vh - 160px);
+  overflow-y: auto;
+  margin: 0 auto;
+  max-width: min(760px, 100vw);
+  padding: 0 8px 24px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  width: 100%;
+  overflow-wrap: break-word;
+}
+
+.profile-view-root :deep(.v-list) {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  .clickable-thumb { max-width: 80px; max-height: 80px; }
+  :deep(.v-list-item-title) { font-size: 0.95rem; }
+  :deep(.v-list-item-subtitle) { font-size: 0.9rem; }
+}
+
+:deep(.v-list-item) {
+  width: 100%;
+}
+
+:deep(.v-container),
+:deep(.v-card) {
+  overflow-x: hidden;
+}
+
+:deep(.v-list-item-title),
+:deep(.v-list-item-subtitle) {
+  word-break: break-word;
+  font-size: 0.95rem;
 }
 </style>

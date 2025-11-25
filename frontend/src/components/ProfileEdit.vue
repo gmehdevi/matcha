@@ -1,6 +1,6 @@
 <!-- File: ProfileEdit.vue -->
 <template>
-  <v-form ref="formRef" v-model="localValid">
+  <v-form ref="formRef" v-model="localValid" class="profile-edit-form">
     <v-alert
       v-if="uploadError"
       type="error"
@@ -41,13 +41,13 @@
       offset-y
     >
       <template #activator="{ props: menuProps }">
-        <v-text-field
-          v-bind="menuProps"
-          label="Birthday"
-          readonly
-          :model-value="formattedBirthday"
-          @click="menu = true"
-        />
+    <v-text-field
+      v-bind="menuProps"
+      label="Birthday"
+      readonly
+      :model-value="formattedBirthday"
+      @click="menu = true"
+    />
       </template>
       <v-date-picker
         v-model="localDate"
@@ -71,6 +71,7 @@
     <!-- Interests (with hashtags) -->
     <v-combobox
       v-model="hashedInterests"
+      :items="mergedTags"
       label="Interests"
       multiple
       chips
@@ -124,7 +125,7 @@
       label="Location (lng, lat)"
       placeholder="e.g. -122.4194, 37.7749"
     />
-    <div class="d-flex gap-2">
+    <div class="location-actions gap-2">
       <v-btn text small @click="$emit('get-location')">Use Browser Location</v-btn>
       <v-btn text small @click="$emit('use-ip')">Use IP-based Location</v-btn>
     </div>
@@ -133,8 +134,9 @@
 
 <script setup>
 import axios from 'axios'
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, onMounted } from 'vue'
 import { authStore } from '../store/auth'
+import { useTags } from '../composables/useTags'
 
 const props = defineProps({
   editForm: { type: Object, required: true },
@@ -148,6 +150,13 @@ const formRef     = ref(null)
 const menu        = ref(false)
 const localValid  = ref(props.valid)
 const uploadError = ref('')
+const { tags: tagSuggestions, loadTags } = useTags()
+const mergedTags = computed(() => {
+  const existing = Array.isArray(props.editForm.interests) ? props.editForm.interests : []
+  const all = [...(tagSuggestions.value || []), ...existing]
+  const normalized = all.map(t => (t.startsWith('#') ? t : `#${t}`))
+  return Array.from(new Set(normalized))
+})
 watch(() => props.valid, v => (localValid.value = v))
 watch(localValid,    v => emit('update:valid', v))
 
@@ -223,6 +232,14 @@ function triggerAdditionalUpload() {
 // Base URL for API (should include /api prefix if used)
 const uploadBaseUrl = import.meta.env.VITE_API_URL
 
+// Default to IP-based location on mount for better UX
+onMounted(() => {
+  if (!props.editForm.location || props.editForm.location.x == null || props.editForm.location.y == null) {
+    emit('use-ip')
+  }
+  loadTags()
+})
+
 // Upload handlers 
 async function onProfileFileSelected(e) {
   const file = e.target.files?.[0]
@@ -278,7 +295,15 @@ const locationString = computed({
 </script>
 
 <style scoped>
+.profile-edit-form { display: flex; flex-direction: column; gap: 10px; }
 .d-flex > .v-btn { margin-right: 8px }
 .gap-2 { gap: 8px }
 .d-none { display: none }
+.location-actions { display: flex; flex-wrap: wrap; }
+
+@media (max-width: 600px) {
+  .profile-edit-form :deep(.v-input__control) { font-size: 0.95rem; }
+  .profile-edit-form :deep(.v-field__input) { font-size: 0.95rem; }
+  .location-actions { gap: 6px; }
+}
 </style>

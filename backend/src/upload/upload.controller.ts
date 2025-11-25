@@ -62,7 +62,7 @@ export class UploadController {
   getFile(@Param("filename") filename: string, @Res() res: Response) {
     const filePath = `./uploads/${filename}`;
     // Check if the file exists
-    if (!filename || !filename.match(/^[a-zA-Z0-9-_]+\.(jpg|jpeg|png|gif)$/)) {
+    if (!filename || !filename.match(/^[a-zA-Z0-9-_]+\.(jpg|jpeg|png|gif|JPG|JPEG|PNG|GIF)$/)) {
       throw new BadRequestException("Invalid filename");
     }
     res.sendFile(filePath, { root: "." }, (err: Error) => {

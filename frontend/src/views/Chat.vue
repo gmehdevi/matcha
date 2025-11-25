@@ -148,6 +148,7 @@ const draft              = ref('')
 const showUserModal      = ref(false)
 const errorMessage       = ref('')
 const myProfile          = ref(null)
+const socketReady        = ref(socket.connected)
 
 // ref to the scrollable message container (Vuetify component)
 const messagesContainer  = ref(null)
@@ -195,7 +196,7 @@ function formatLastSeen(ts) {
 
 function connectionStatus(conv) {
   if (!conv) return ''
-  if (conv.isOnline) return 'Online'
+  if (socketReady.value && conv.isOnline) return 'Online'
   const lastSeen = formatLastSeen(conv.lastConnect)
   return lastSeen ? `Last seen ${lastSeen}` : ''
 }
@@ -411,6 +412,14 @@ onMounted(async () => {
   if (!errorMessage.value) {
     await loadMatches()
   }
+
+  socket.on('connect', async () => {
+    socketReady.value = true
+    await loadMatches()
+  })
+  socket.on('disconnect', () => {
+    socketReady.value = false
+  })
 })
 
 watch(
