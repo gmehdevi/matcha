@@ -86,10 +86,12 @@ fi
 
 if [ "$1" == 'clean' ]; then
     echo "Cleaning project"
-    docker compose rm -s -v -f
-    docker volume rm matcha_postgres_data
-    docker volume rm matcha_pgadmin_data
-    docker network rm matcha_app-network
+    docker rm -f $(docker ps -aq)
+    docker compose rm -f -s -v 
+    docker volume  rm -f matcha_postgres_data
+    docker volume  rm -f matcha_pgadmin_data
+    docker network rm -f matcha_app-network
+
     exit
 fi
 
