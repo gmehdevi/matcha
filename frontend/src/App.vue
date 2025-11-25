@@ -48,6 +48,14 @@
           <v-list-item-title>Chat</v-list-item-title>
         </v-list-item>
 
+        <v-list-item
+          v-if="isAuthenticated"
+          :to="{ name: 'History' }"
+          link
+        >
+          <v-list-item-title>History</v-list-item-title>
+        </v-list-item>
+
         <v-divider v-if="isAuthenticated" class="my-2" />
 
         <v-list-item

@@ -56,7 +56,6 @@
         </v-card-text>
       </v-card>
 
-      <RelationHistory class="mt-6 profile-card" />
     </div>
   </v-container>
 </template>

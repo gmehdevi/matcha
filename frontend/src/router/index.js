@@ -10,6 +10,7 @@ import Chat from '../views/Chat.vue'
 import Verify from '../components/Verify.vue'
 import PasswordReset from '../components/PasswordReset.vue'
 import { authStore } from '../store/auth'
+import RelationHistory from '../components/RelationHistory.vue'
 
 const routes = [
   { path: '/', name: 'Home', component: Home },
@@ -18,6 +19,7 @@ const routes = [
   { path: '/profile', name: 'Profile', component: Profile, meta: { requiresAuth: true } },
   { path: '/search', name: 'Search', component: Search, meta: { requiresAuth: true, requiresProfile: true } },
   { path: '/chat', name: 'Chat', component: Chat, meta: { requiresAuth: true, requiresProfile: true } },
+  { path: '/history', name: 'History', component: RelationHistory, meta: { requiresAuth: true, requiresProfile: true } },
   { path: '/verify', name: "Verify", component: Verify, meta: { requiresAuth: true } },
   { path: '/reset_password', name: "ResetPassword", component: PasswordReset },
 ]
