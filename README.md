@@ -1,91 +1,94 @@
 # Matcha
 
-Start development with docker, you can also launch it from a wsl instance, but first run the env generation script, it also makes a database init sql script with a generated password, it's importatnt this file is present when initilising the database. You can follow the instruciton in [BACKEND_NOTES.md](BACKEND_NOTES.md) for setting up the conneciton to pgAdmin.
+A dating application built with Vue, NestJS and PostgreSQL. It combines profiles, search, recommendations, mutual matches and real-time messaging, with PostgreSQL row-level security used to centralise access checks.
 
-```
-./make.sh
-```
+## My role
 
-Then start the container in detached mode
-```
-docker compose up -d 
-```
+Led development and built the Vue frontend. Contributed to the backend's RLS-based access control and developed configurable automated scenarios for functional checks, stress testing and feature demonstrations.
 
-If you want to wipe and restart everything.
-```
-docker compose rm -s -f 
-# -s to stop containers
-# -f to remove generated volumes
-```
+![Matcha request, access-control and message-flow schematic](docs/images/overview.svg)
 
-Remove generated env files.
-```
-./make.sh clean
-```
+*Illustrative placeholder showing requests and live message updates.*
 
-Some links:
+## Features
+
+- Profiles with pictures, interests, preferences and location.
+- Search and sorting by criteria including age, distance, interests and fame.
+- Profile views, likes, mutual matches, blocking and reporting.
+- Chat, notifications, conversation summaries and connection status.
+- Account verification and password reset through email.
+
+## Architecture
+
+| Component | Role |
+| --- | --- |
+| `frontend/` | Vue 3, Vuetify and Vite interface |
+| `backend/` | NestJS HTTP API and Socket.IO gateway |
+| `db-init/` | PostgreSQL schema, policies, functions and notification triggers |
+| `shared/` | Shared types |
+| `backend/tests/` | API and WebSocket tests |
+
+[`DbContext`](backend/src/db/db-context.ts) runs queries inside a transaction and sets `rls.authId` from the authenticated request. PostgreSQL policies use that identity to filter user visibility and restrict operations on protected tables.
+
+The policies express rules such as access to a user's own profile and the effect of blocking on visibility. Keeping these checks close to the data reduces repeated filtering logic in application code. See [`db-init/02-users.sql`](db-init/02-users.sql), [`03-blocked.sql`](db-init/03-blocked.sql) and [`08-messages.sql`](db-init/08-messages.sql).
+
+For real-time updates, PostgreSQL emits `new_message` notifications. A backend listener passes them to the Socket.IO gateway, which checks access before delivering the message to a connected user.
+
+## Run locally
+
+Requirements: Docker with Compose, Bash and OpenSSL. The containers use Node 22 and PostgreSQL 17. Host Node installation is not needed for this route.
+
+Generate the local configuration from the repository root:
+
 ```bash
-# frontend
-http://localhost:5173/
-
-# backend
-http://localhost:3000/api
-
-# pgadmin
-http://localhost:5050/
+bash make.sh genenv
 ```
 
----
+This creates `.env` and `db-init/01-init-databases-users.sql`. Review the generated database, JWT and pgAdmin values. Set `GMAIL_EMAIL` and `GOOGLE_APP_PASSWORD` for email verification and reset flows, and check `APP_URL` and `VITE_API_URL` against your local addresses. Keep local credentials out of version control.
+
+Start the services:
 
 ```bash
-# install on school pc
-docker run --rm -v .:/app -w/app node npm i
+docker compose up -d --build
 ```
 
-# Chat sockets
+| Service | Local address |
+| --- | --- |
+| Frontend | `http://localhost:5173` |
+| Backend API | `http://localhost:3000/api` |
+| pgAdmin | `http://localhost:5050` |
 
-## Socket Events
-### Client → Server
+For pgAdmin, use the generated `PGADMIN_EMAIL` and `PGADMIN_PASSWORD`. The database hostname inside the Compose network is `postgres`; connection details are described in [`BACKEND_NOTES.md`](BACKEND_NOTES.md).
 
-`get_conversations`	none	ConversationSummary[]
+Use `docker compose down` for routine shutdown. The database and pgAdmin data are stored in named volumes.
 
-`get_messages`	{ conversationId: string } & MessageQueryDto	Message[]
+## Tests and demonstrations
 
-`mark_seen`	{ conversationId: string } & MarkMessagesSeenDto	none / updated summary
+[`backend/tests/`](backend/tests/) covers profile operations, filtering, recommendations, blocking, relationships, chat and notifications. The backend's `npm test` command runs Jest in watch mode.
 
-`new_message`	{ conversationId: string; content: string }	saved Message + broadcasts
+The repository helpers operate on local development data:
 
-### Server → Client
+| Command | Effect |
+| --- | --- |
+| `bash make.sh seed` | Adds generated profiles using `backend/seed.mjs` |
+| `bash make.sh bot "<existing-user-email>"` | Starts simulated interactions around an existing target user |
+| `bash make.sh test` | Clears authentication records and runs the backend tests |
 
-`conversations`	ConversationSummary[]	response to get_conversations and on update
+Use a disposable database for testing. The bot's action probabilities and delays are configured in [`backend/splendidBot.mjs`](backend/splendidBot.mjs), allowing the same interactions to demonstrate application features or exercise repeated activity.
 
-`messages`	Message[]	response to get_messages
+## Socket events
 
-`message`	single Message
+| Direction | Event | Purpose |
+| --- | --- | --- |
+| Client → server | `notifications` | Request the user's notifications |
+| Client → server | `conversations` | Request conversation summaries |
+| Server → client | `new_message` | Push a newly available message or notification |
 
+Chat requests also use the HTTP API. The current event definitions are in [`events.gateway.ts`](backend/src/events/events.gateway.ts).
 
+## Development notes
 
-### Setting up Gmail to send emails
+Schema initialisation scripts apply when PostgreSQL creates a new data directory; editing them does not migrate an existing volume. Review changes against a disposable database first.
 
-We are using gmail as the email client, the account needs to have 2fa enabled. Then you give nodemailer the email address and the app password, generated with this https://myaccount.google.com/apppasswords
-
-This stuff needs to be manually added to the .env once it's generated.
-
-## RLS policies
-
-Row Level Security policies allow filterning / access to be defined on a per row basis. We write an sql statment can needs to return true else access is blocked to the table.
-
-The backend uses a system of RLS policies to handle access rights to user data. You can see this most basic implementation in `db-init/02-user.sql`, subsequent init statments build on this.
-
-
-The idea is simple, create a bullet proof access policies for the users table, then whenever another resouce is accessed it's policy will first check for access to the user table. And the users table is accessed based on the blocked / authenticated status of the current user.
-
-As an example (untested sql)
-
-```psql
-SET LOCAL rls.authId = '42';
-SELECT * FROM users
-```
-
-The rls policy will use this info about the current user and apply it to each row of the table, if all uses in the table block/are blocked by user 42, then the statment will return empty.
+`make.sh clean` removes all Docker containers on the host. It is not a routine project shutdown command.
 
